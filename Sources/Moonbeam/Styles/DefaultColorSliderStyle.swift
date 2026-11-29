@@ -13,12 +13,12 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
     public var trackShadow: ShapeShadow?
     /// The shape of the draggable thumb.
     public var thumbShape: AnyShape?
-    /// The fill color of the draggable thumb.
-    public var thumbColor: Color
+    /// The fill style of the draggable thumb.
+    public var thumbFill: AnyShapeStyle
     /// The stroke styling applied to the draggable thumb.
     public var thumbStroke: ShapeStroke?
     /// The shadow applied to the draggable thumb.
-    public var thumbShadow: ShapeShadow
+    public var thumbShadow: ShapeShadow?
     /// Determines when to render the draggable thumb with Liquid Glass.
     public var liquidGlassThumb: LiquidGlassThumb
     /// The shape applied to the floating color preview.
@@ -26,7 +26,7 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
     /// The stroke styling applied to the floating color preview.
     public var previewStroke: ShapeStroke?
     /// The shadow applied to the floating color preview.
-    public var previewShadow: ShapeShadow
+    public var previewShadow: ShapeShadow?
 
     /// Initializes a default color slider style.
     ///
@@ -35,32 +35,36 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
     ///   - trackStroke: The stroke applied to the slider track.
     ///   - trackShadow: The shadow applied to the slider track.
     ///   - thumbShape: The shape of the draggable thumb.
-    ///   - thumbColor: The fill color of the draggable thumb.
+    ///   - thumbFill: The fill style of the draggable thumb. Defaults to
+    ///   `.white`.
     ///   - thumbStroke: The stroke styling applied to the draggable thumb.
-    ///   - thumbShadow: The shadow applied to the draggable thumb.
+    ///   - thumbShadow: The shadow applied to the draggable thumb. Pass `nil`
+    ///     for no shadow.
     ///   - liquidGlassThumb: Determines when to render the thumb with Liquid
-    ///     Glass.
+    ///     Glass. Defaults to `.dragging`.
     ///   - previewShape: The shape applied to the floating color preview.
-    ///   - previewStroke: The stroke styling applied to the floating color preview.
+    ///   - previewStroke: The stroke styling applied to the floating color
+    ///     preview.
     ///   - previewShadow: The shadow applied to the floating color preview.
+    ///     Pass `nil` for no shadow.
     public init(
         trackShape: AnyShape? = nil,
         trackStroke: ShapeStroke? = nil,
         trackShadow: ShapeShadow? = nil,
         thumbShape: AnyShape? = nil,
-        thumbColor: Color = .white,
+        thumbFill: AnyShapeStyle = AnyShapeStyle(.white),
         thumbStroke: ShapeStroke? = nil,
-        thumbShadow: ShapeShadow = ShapeShadow(),
+        thumbShadow: ShapeShadow? = ShapeShadow(),
         liquidGlassThumb: LiquidGlassThumb = .dragging,
         previewShape: AnyShape? = nil,
         previewStroke: ShapeStroke? = nil,
-        previewShadow: ShapeShadow = ShapeShadow()
+        previewShadow: ShapeShadow? = ShapeShadow()
     ) {
         self.trackShape = trackShape
         self.trackStroke = trackStroke
         self.trackShadow = trackShadow
         self.thumbShape = thumbShape
-        self.thumbColor = thumbColor
+        self.thumbFill = thumbFill
         self.thumbStroke = thumbStroke
         self.thumbShadow = thumbShadow
         self.liquidGlassThumb = liquidGlassThumb
@@ -71,6 +75,115 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         DefaultColorSliderStyleView(style: self, configuration: configuration)
+    }
+}
+
+public extension DefaultColorSliderStyle {
+    /// Sets a custom shape for the slider track.
+    func trackShape(_ shape: some Shape) -> Self {
+        var copy = self
+        copy.trackShape = AnyShape(shape)
+        return copy
+    }
+
+    /// Sets the stroke applied to the slider track.
+    func trackStroke(
+        _ style: some ShapeStyle,
+        lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
+    ) -> Self {
+        var copy = self
+        copy.trackStroke = ShapeStroke(style, lineWidth: lineWidth)
+        return copy
+    }
+
+    /// Sets or removes the stroke applied to the slider track.
+    func trackStroke(_ stroke: ShapeStroke?) -> Self {
+        var copy = self
+        copy.trackStroke = stroke
+        return copy
+    }
+
+    /// Sets or removes the shadow applied to the slider track.
+    func trackShadow(_ shadow: ShapeShadow?) -> Self {
+        var copy = self
+        copy.trackShadow = shadow
+        return copy
+    }
+
+    /// Sets a custom shape for the draggable thumb.
+    func thumbShape(_ shape: some Shape) -> Self {
+        var copy = self
+        copy.thumbShape = AnyShape(shape)
+        return copy
+    }
+
+    /// Sets the fill style of the draggable thumb.
+    func thumbFill(_ style: some ShapeStyle) -> Self {
+        var copy = self
+        copy.thumbFill = AnyShapeStyle(style)
+        return copy
+    }
+
+    /// Sets the stroke applied to the draggable thumb.
+    func thumbStroke(
+        _ style: some ShapeStyle,
+        lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
+    ) -> Self {
+        var copy = self
+        copy.thumbStroke = ShapeStroke(style, lineWidth: lineWidth)
+        return copy
+    }
+
+    /// Sets or removes the stroke applied to the draggable thumb.
+    func thumbStroke(_ stroke: ShapeStroke?) -> Self {
+        var copy = self
+        copy.thumbStroke = stroke
+        return copy
+    }
+
+    /// Sets or removes the shadow applied to the draggable thumb.
+    func thumbShadow(_ shadow: ShapeShadow?) -> Self {
+        var copy = self
+        copy.thumbShadow = shadow
+        return copy
+    }
+
+    /// Sets when the draggable thumb renders with Liquid Glass.
+    func liquidGlassThumb(_ mode: LiquidGlassThumb) -> Self {
+        var copy = self
+        copy.liquidGlassThumb = mode
+        return copy
+    }
+
+    /// Sets a custom shape for the floating color preview.
+    func previewShape(_ shape: some Shape) -> Self {
+        var copy = self
+        copy.previewShape = AnyShape(shape)
+        return copy
+    }
+
+    /// Sets the stroke applied to the floating color preview.
+    func previewStroke(
+        _ style: some ShapeStyle,
+        lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
+    ) -> Self {
+        var copy = self
+        copy.previewStroke = ShapeStroke(style, lineWidth: lineWidth)
+        return copy
+    }
+
+    /// Sets or removes the stroke applied to the floating color preview.
+    func previewStroke(_ stroke: ShapeStroke?) -> Self {
+        var copy = self
+        copy.previewStroke = stroke
+        return copy
+    }
+
+    /// Sets or removes the shadow applied to the floating color preview.
+    func previewShadow(_ shadow: ShapeShadow?) -> Self {
+        var copy = self
+        copy.previewShadow = shadow
+        return copy
     }
 }
 
@@ -116,7 +229,7 @@ private struct DefaultColorSliderStyleView: View {
                     Group {
                         switch resolvedThumbStyle {
                         case .colorOutline(let lineWidth, let padding):
-                            let strokeStyle = style.thumbStroke?.style ?? AnyShapeStyle(style.thumbColor)
+                            let strokeStyle = style.thumbStroke?.style ?? style.thumbFill
                             let strokeWidth = style.thumbStroke?.lineWidth ?? lineWidth
                             if let customShape = style.thumbShape {
                                 customShape.stroke(strokeStyle, lineWidth: strokeWidth)
@@ -147,15 +260,15 @@ private struct DefaultColorSliderStyleView: View {
                                         .glassEffect(
                                             isLiquidGlassActive ? .regular.interactive(true) : .identity, in: shape
                                         )
-                                        .overlay(shape.fill(style.thumbColor).opacity(isLiquidGlassActive ? 0.0 : 1.0))
+                                        .overlay(shape.fill(style.thumbFill).opacity(isLiquidGlassActive ? 0.0 : 1.0))
                                         .transaction(value: isLiquidGlassActive) { transaction in
                                             transaction.animation = resolvedAnimation
                                         }
                                 } else {
-                                    shape.fill(style.thumbColor)
+                                    shape.fill(style.thumbFill)
                                 }
 #else
-                                shape.fill(style.thumbColor)
+                                shape.fill(style.thumbFill)
 #endif
                             }
                             .overlay {
@@ -169,10 +282,10 @@ private struct DefaultColorSliderStyleView: View {
                         content.scaleEffect(dynamicScale)
                     }
                     .shadow(
-                        color: style.thumbShadow.color,
-                        radius: style.thumbShadow.radius,
-                        x: style.thumbShadow.x,
-                        y: style.thumbShadow.y
+                        color: style.thumbShadow?.color ?? .clear,
+                        radius: style.thumbShadow?.radius ?? 0,
+                        x: style.thumbShadow?.x ?? 0,
+                        y: style.thumbShadow?.y ?? 0
                     )
                     .allowsHitTesting(false)
                 }
@@ -190,10 +303,10 @@ private struct DefaultColorSliderStyleView: View {
                     }
                 }
                 .shadow(
-                    color: style.previewShadow.color,
-                    radius: style.previewShadow.radius,
-                    x: style.previewShadow.x,
-                    y: style.previewShadow.y
+                    color: style.previewShadow?.color ?? .clear,
+                    radius: style.previewShadow?.radius ?? 0,
+                    x: style.previewShadow?.x ?? 0,
+                    y: style.previewShadow?.y ?? 0
                 )
                 .animation(resolvedAnimation) { content in
                     content

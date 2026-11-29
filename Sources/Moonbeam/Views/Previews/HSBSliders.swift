@@ -10,7 +10,7 @@ import SwiftUI
     }
 }
 
-#Preview("Vertical HSB spectrum slider (AnyShape)") {
+#Preview("Vertical HSB spectrum slider (custom shapes)") {
     PreviewContainer { selection, progress in
         ColorSlider(
             value: progress,
@@ -20,14 +20,15 @@ import SwiftUI
             ),
             axis: .vertical
         )
-        .colorSliderStyle(DefaultColorSliderStyle(
-            trackShape: AnyShape(Rectangle()),
-            trackStroke: ShapeStroke(style: AnyShapeStyle(.white), lineWidth: 2),
-            thumbShape: AnyShape(Rectangle()),
-            thumbStroke: ShapeStroke(style: AnyShapeStyle(.white), lineWidth: 2),
-            previewShape: AnyShape(Circle()),
-            previewStroke: ShapeStroke(style: AnyShapeStyle(.white), lineWidth: 2)
-        ))
+        .colorSliderStyle(
+            .automatic
+                .trackShape(Rectangle())
+                .trackStroke(.white, lineWidth: 2)
+                .thumbShape(Rectangle())
+                .thumbStroke(.white, lineWidth: 2)
+                .previewShape(Circle())
+                .previewStroke(.white, lineWidth: 2)
+        )
     }
 }
 
@@ -86,9 +87,7 @@ import SwiftUI
             ),
             axis: .horizontal
         )
-        .colorSliderStyle(DefaultColorSliderStyle(
-            thumbShape: AnyShape(Circle())
-        ))
+        .colorSliderStyle(.automatic.thumbShape(Circle()))
         .colorSliderDimensions(thumbLength: 25)
     }
 }
@@ -103,9 +102,7 @@ import SwiftUI
             ),
             axis: .vertical
         )
-        .colorSliderStyle(DefaultColorSliderStyle(
-            thumbShape: AnyShape(Circle())
-        ))
+        .colorSliderStyle(.automatic.thumbShape(Circle()))
         .colorSliderDimensions(thumbLength: 25)
     }
 }
@@ -117,7 +114,7 @@ import SwiftUI
             colorProvider: Spectrum<HSB>(),
             axis: .horizontal
         )
-        .colorSliderStyle(DefaultColorSliderStyle(liquidGlassThumb: .disabled))
+        .colorSliderStyle(.automatic.liquidGlassThumb(.disabled))
     }
 }
 

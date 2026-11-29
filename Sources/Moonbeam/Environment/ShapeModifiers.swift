@@ -17,9 +17,13 @@ public struct ShapeStroke: Sendable {
     ///
     /// - Parameters:
     ///   - style: The styling applied to the stroke.
-    ///   - lineWidth: The thickness of the stroke in points.
-    public init(style: AnyShapeStyle, lineWidth: CGFloat) {
-        self.style = style
+    ///   - lineWidth: The thickness of the stroke in points. Defaults to
+    ///     `ColorSliderDefaults.strokeLineWidth`.
+    public init<S: ShapeStyle>(
+        _ style: S,
+        lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
+    ) {
+        self.style = AnyShapeStyle(style)
         self.lineWidth = lineWidth
     }
 }
