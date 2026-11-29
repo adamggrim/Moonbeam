@@ -98,14 +98,12 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         ColorSliderThumbStyle.resolved(thumbStyle, colorCount: colorCount)
     }
 
-    /// The resolved rubber banding configuration, defaulting to enabled for
-    /// `.colorOutline` hard-edge sliders and disabled otherwise.
-    private var resolvedRubberBanding: ColorSliderRubberBandingConfiguration {
+    /// Whether boundary rubber banding is active, defaulting to `true` for
+    /// `.colorOutline` thumbs on hard-edge sliders and `false` otherwise.
+    private var resolvedRubberBanding: Bool {
         if let rubberBanding { return rubberBanding }
-        if case .colorOutline = resolvedThumbStyle, colorCount > 0 {
-            return ColorSliderRubberBandingConfiguration(isEnabled: true)
-        }
-        return ColorSliderRubberBandingConfiguration(isEnabled: false)
+        if case .colorOutline = resolvedThumbStyle, colorCount > 0 { return true }
+        return false
     }
 
     /// The cross-axis length of the slider's outer frame, clamped to at least
@@ -347,7 +345,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
 
             return .interpolatingSpring(
                 duration: ColorSliderDefaults.releaseSpringDuration,
-                bounce: resolvedRubberBanding.isEnabled ? ColorSliderDefaults.releaseSpringBounce : 0.0,
+                bounce: resolvedRubberBanding ? ColorSliderDefaults.releaseSpringBounce : 0.0,
                 initialVelocity: normalizedVelocity
             )
         }()

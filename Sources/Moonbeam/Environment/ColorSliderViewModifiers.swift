@@ -44,18 +44,6 @@ public enum LiquidGlassThumb: Sendable, Equatable {
     case disabled
 }
 
-/// Encapsulates the boundary resistance parameters applied when dragging past
-/// the ends of the slider track.
-internal struct ColorSliderRubberBandingConfiguration: Sendable, Equatable {
-    /// Indicates whether boundary rubber banding is enabled.
-    var isEnabled: Bool = false
-    /// The asymptotic maximum displacement in points past a track boundary.
-    var limit: CGFloat = ColorSliderDefaults.rubberBandLimit
-    /// The resistance coefficient controlling drag deceleration past a
-    /// boundary.
-    var resistance: CGFloat = ColorSliderDefaults.rubberBandResistance
-}
-
 // MARK: - Environment keys
 
 private struct LiquidGlassThumbKey: EnvironmentKey { static let defaultValue: LiquidGlassThumb = .dragging }
@@ -76,7 +64,7 @@ private struct AccessibilityFormatterKey: EnvironmentKey {
 private struct ThumbStyleKey: EnvironmentKey { static let defaultValue: ColorSliderThumbStyle? = nil }
 private struct SnapToColorKey: EnvironmentKey { static let defaultValue: Bool? = nil }
 private struct RubberBandingKey: EnvironmentKey {
-    static let defaultValue: ColorSliderRubberBandingConfiguration? = nil
+    static let defaultValue: Bool? = nil
 }
 private struct TapToSeekKey: EnvironmentKey { static let defaultValue: Bool = false }
 
@@ -91,7 +79,7 @@ extension EnvironmentValues {
         set { self[SnapToColorKey.self] = newValue }
     }
 
-    var colorSliderRubberBanding: ColorSliderRubberBandingConfiguration? {
+    var colorSliderRubberBanding: Bool? {
         get { self[RubberBandingKey.self] }
         set { self[RubberBandingKey.self] = newValue }
     }
@@ -262,10 +250,7 @@ public extension View {
     /// Defaults to `true` for `.colorOutline` hard-edge sliders and `false`
     /// otherwise.
     func colorSliderRubberBanding(_ enabled: Bool = true) -> some View {
-        environment(
-            \.colorSliderRubberBanding,
-            ColorSliderRubberBandingConfiguration(isEnabled: enabled)
-        )
+        environment(\.colorSliderRubberBanding, enabled)
     }
 
     /// Determines whether tapping directly on the slider track jumps to that

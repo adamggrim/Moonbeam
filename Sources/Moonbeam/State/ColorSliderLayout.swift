@@ -14,7 +14,7 @@ internal struct ColorSliderLayout {
     var layoutDirection: LayoutDirection = .leftToRight
     var thumbStyle: ColorSliderThumbStyle = .standard
     var colorCount: Int = 0
-    var rubberBanding: ColorSliderRubberBandingConfiguration = ColorSliderRubberBandingConfiguration()
+    var rubberBanding: Bool = false
 
     var resolvedLength: CGFloat { dimensions.length ?? 0 }
     var resolvedTrackThickness: CGFloat { dimensions.resolvedTrackThickness(for: controlSize) }
@@ -127,7 +127,7 @@ internal struct ColorSliderLayout {
         let minPosition = mainAxisThumbInset
         let maxPosition = resolvedLength - resolvedThumbThickness - mainAxisThumbInset
 
-        guard rubberBanding.isEnabled, state.isDragging, maxPosition >= minPosition else {
+        guard rubberBanding, state.isDragging, maxPosition >= minPosition else {
             return min(max(liveContainerThumbDrag, minPosition), maxPosition)
         }
 
@@ -135,15 +135,15 @@ internal struct ColorSliderLayout {
             let overflow = minPosition - liveContainerThumbDrag
             return minPosition - Self.rubberBandOffset(
                 overflow,
-                limit: rubberBanding.limit,
-                resistance: rubberBanding.resistance
+                limit: ColorSliderDefaults.rubberBandLimit,
+                resistance: ColorSliderDefaults.rubberBandResistance
             )
         } else if liveContainerThumbDrag > maxPosition {
             let overflow = liveContainerThumbDrag - maxPosition
             return maxPosition + Self.rubberBandOffset(
                 overflow,
-                limit: rubberBanding.limit,
-                resistance: rubberBanding.resistance
+                limit: ColorSliderDefaults.rubberBandLimit,
+                resistance: ColorSliderDefaults.rubberBandResistance
             )
         }
 
