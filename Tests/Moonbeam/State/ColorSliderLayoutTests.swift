@@ -185,8 +185,7 @@ import SwiftUI
         let dimensions = ColorSliderDimensions(
             length: 100.0,
             thickness: 10.0,
-            previewSize: 30.0,
-            previewOffset: 50.0
+            previewSize: 30.0
         )
 
         let horizontalMid = ColorSliderLayout(
@@ -196,7 +195,7 @@ import SwiftUI
             controlSize: .regular,
             dimensions: dimensions,
             previewPosition: .topLeading,
-            previewSpacing: nil,
+            previewSpacing: 30.0,
             layoutDirection: .rightToLeft
         )
         #expect(horizontalMid.thumbOffsetSize == CGSize(width: -15.0, height: 0.0))
@@ -209,7 +208,7 @@ import SwiftUI
             controlSize: .regular,
             dimensions: dimensions,
             previewPosition: .topLeading,
-            previewSpacing: nil,
+            previewSpacing: 30.0,
             layoutDirection: .rightToLeft
         )
         #expect(abs(horizontalMin.previewScaleAnchor.x - (5.0 / 6.0)) < 0.001)
@@ -222,7 +221,7 @@ import SwiftUI
             controlSize: .regular,
             dimensions: dimensions,
             previewPosition: .topLeading,
-            previewSpacing: nil,
+            previewSpacing: 30.0,
             layoutDirection: .rightToLeft
         )
         #expect(vertical.thumbOffsetSize == CGSize(width: 0.0, height: -15.0))

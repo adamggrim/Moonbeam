@@ -50,15 +50,8 @@ internal struct ColorSliderLayout {
     /// Negative values place the preview on the `.topLeading` (default) side;
     /// positive values place it on the `.bottomTrailing` side.
     var resolvedPreviewOffset: CGFloat {
-        let fallbackOffset = abs(dimensions.previewOffset ?? ColorSliderDefaults.previewOffset(for: controlSize))
-
-        let spacingOffset: CGFloat
-        if let spacing = previewSpacing {
-            spacingOffset = (resolvedTrackThickness / 2) + (resolvedPreviewSize / 2) + abs(spacing)
-        } else {
-            spacingOffset = fallbackOffset
-        }
-
+        let spacing = abs(previewSpacing ?? ColorSliderDefaults.previewSpacing(for: controlSize))
+        let spacingOffset = (resolvedTrackThickness / 2) + (resolvedPreviewSize / 2) + spacing
         return previewPosition == .bottomTrailing ? spacingOffset : -spacingOffset
     }
 

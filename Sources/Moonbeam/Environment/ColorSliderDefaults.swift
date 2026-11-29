@@ -27,25 +27,24 @@ public enum ColorSliderDefaults {
         }
     }
 
-    /// Returns the default spacing offset between the track and the floating
-    /// color preview.
-    public static func previewOffset(for controlSize: ControlSize) -> CGFloat {
+    /// Returns the default edge-to-edge spacing between the track and the
+    /// floating color preview for a given control size.
+    public static func previewSpacing(for controlSize: ControlSize) -> CGFloat {
         switch controlSize {
-        case .mini: return 40.0
-        case .small: return 52.0
-        case .regular: return 70.0
-        case .large: return 94.0
-        case .extraLarge: return 118.0
-        @unknown default: return 70.0
+        case .mini: return 18.0
+        case .small: return 22.0
+        case .regular: return 28.0
+        case .large: return 38.0
+        case .extraLarge: return 48.0
+        @unknown default: return 28.0
         }
     }
 
     /// The multiplier used to calculate the corner radius of the preview based
     /// on its size.
     public static let cornerRadiusMultiplier: CGFloat = 0.225
-    /// The default scale ratio of the floating color preview when not actively
-    /// dragged.
-    public static let previewScale: CGFloat = 0.25
+    /// The default scale ratio of the floating color preview when hidden.
+    public static let previewHiddenScale: CGFloat = 0.25
     /// The scale applied to the thumb during an active drag interaction.
     public static let thumbDragScale: CGFloat = 1.1
     /// The default percentage step for VoiceOver adjustments.

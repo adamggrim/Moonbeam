@@ -46,7 +46,6 @@ public enum LiquidGlassThumb: Sendable, Equatable {
 
 // MARK: - Environment keys
 
-private struct LiquidGlassThumbKey: EnvironmentKey { static let defaultValue: LiquidGlassThumb = .dragging }
 private struct DimensionsKey: EnvironmentKey { static let defaultValue = ColorSliderDimensions() }
 private struct DragMinimumDistanceKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
 private struct AccessibilityStepKey: EnvironmentKey {
@@ -94,11 +93,6 @@ extension EnvironmentValues {
         set { self[AccessibilityFormatterKey.self] = newValue }
     }
 
-    var colorSliderLiquidGlassThumb: LiquidGlassThumb {
-        get { self[LiquidGlassThumbKey.self] }
-        set { self[LiquidGlassThumbKey.self] = newValue }
-    }
-
     var colorSliderPreviewPosition: PreviewPosition? {
         get { self[PreviewPositionKey.self] }
         set { self[PreviewPositionKey.self] = newValue }
@@ -144,14 +138,12 @@ public extension View {
     ///
     /// - Parameters:
     ///   - length: The length of the slider track along the main axis.
-    ///   - thickness: The thickness of cross axis.
+    ///   - thickness: The thickness of the cross axis.
     ///   - cornerRadius: The corner radius of the slider track.
     ///   - thumbThickness: The thickness of the draggable thumb.
     ///   - thumbLength: The length of the draggable thumb.
     ///   - previewSize: The width and height of the floating color preview.
-    ///   - previewOffset: The distance between the floating color preview and
-    ///     the thumb.
-    ///   - previewScale: The scale of the preview when not actively being
+    ///   - previewHiddenScale: The scale of the preview when not actively being
     ///     dragged.
     ///   - thumbDragScale: The scale applied to the thumb during an active
     ///     drag.
@@ -162,8 +154,7 @@ public extension View {
         thumbThickness: CGFloat? = nil,
         thumbLength: CGFloat? = nil,
         previewSize: CGFloat? = nil,
-        previewOffset: CGFloat? = nil,
-        previewScale: CGFloat? = nil,
+        previewHiddenScale: CGFloat? = nil,
         thumbDragScale: CGFloat? = nil
     ) -> some View {
         transformEnvironment(\.colorSliderDimensions) { dimensions in
@@ -174,8 +165,7 @@ public extension View {
                 thumbThickness: thumbThickness,
                 thumbLength: thumbLength,
                 previewSize: previewSize,
-                previewOffset: previewOffset,
-                previewScale: previewScale,
+                previewHiddenScale: previewHiddenScale,
                 thumbDragScale: thumbDragScale
             )
         }
@@ -207,11 +197,6 @@ public extension View {
         self
             .environment(\.colorSliderPreviewPosition, position)
             .environment(\.colorSliderPreviewSpacing, spacing)
-    }
-
-    /// Customizes when to render the draggable thumb with Liquid Glass.
-    func colorSliderLiquidGlassThumb(_ mode: LiquidGlassThumb) -> some View {
-        environment(\.colorSliderLiquidGlassThumb, mode)
     }
 
     /// Determines whether the slider announces its value as a percentage in

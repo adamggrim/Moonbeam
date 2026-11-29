@@ -27,12 +27,9 @@ public struct ColorSliderDimensions: Sendable, Equatable {
     /// to the native control size.
     public var previewSize: CGFloat? = nil
 
-    /// The distance between the floating color preview and the slider thumb.
-    public var previewOffset: CGFloat? = nil
-
     /// The scale of the floating color preview when it is hidden and not
     /// actively being dragged.
-    public var previewScale: CGFloat = ColorSliderDefaults.previewScale
+    public var previewHiddenScale: CGFloat = ColorSliderDefaults.previewHiddenScale
 
     /// The scale applied to the thumb during an active drag interaction.
     public var thumbDragScale: CGFloat = ColorSliderDefaults.thumbDragScale
@@ -77,8 +74,7 @@ public struct ColorSliderDimensions: Sendable, Equatable {
         thumbThickness: CGFloat? = nil,
         thumbLength: CGFloat? = nil,
         previewSize: CGFloat? = nil,
-        previewOffset: CGFloat? = nil,
-        previewScale: CGFloat? = nil,
+        previewHiddenScale: CGFloat? = nil,
         thumbDragScale: CGFloat? = nil
     ) {
         if let length { self.length = length }
@@ -87,8 +83,7 @@ public struct ColorSliderDimensions: Sendable, Equatable {
         if let thumbThickness { self.thumbThickness = thumbThickness }
         if let thumbLength { self.thumbLength = thumbLength }
         if let previewSize { self.previewSize = previewSize }
-        if let previewOffset { self.previewOffset = previewOffset }
-        if let previewScale { self.previewScale = previewScale }
+        if let previewHiddenScale { self.previewHiddenScale = previewHiddenScale }
         if let thumbDragScale { self.thumbDragScale = thumbDragScale }
     }
 }

@@ -117,7 +117,7 @@ import SwiftUI
             colorProvider: Spectrum<HSB>(),
             axis: .horizontal
         )
-        .colorSliderLiquidGlassThumb(.disabled)
+        .colorSliderStyle(DefaultColorSliderStyle(liquidGlassThumb: .disabled))
     }
 }
 

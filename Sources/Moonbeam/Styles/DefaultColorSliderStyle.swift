@@ -20,7 +20,7 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
     /// The shadow applied to the draggable thumb.
     public var thumbShadow: ShapeShadow
     /// Determines when to render the draggable thumb with Liquid Glass.
-    public var liquidGlassThumb: LiquidGlassThumb?
+    public var liquidGlassThumb: LiquidGlassThumb
     /// The shape applied to the floating color preview.
     public var previewShape: AnyShape?
     /// The stroke styling applied to the floating color preview.
@@ -51,7 +51,7 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
         thumbColor: Color = .white,
         thumbStroke: ShapeStroke? = nil,
         thumbShadow: ShapeShadow = ShapeShadow(),
-        liquidGlassThumb: LiquidGlassThumb? = nil,
+        liquidGlassThumb: LiquidGlassThumb = .dragging,
         previewShape: AnyShape? = nil,
         previewStroke: ShapeStroke? = nil,
         previewShadow: ShapeShadow = ShapeShadow()
@@ -78,7 +78,6 @@ private struct DefaultColorSliderStyleView: View {
     let style: DefaultColorSliderStyle
     let configuration: ColorSliderStyleConfiguration
 
-    @Environment(\.colorSliderLiquidGlassThumb) private var defaultLiquidGlassThumb
     @Environment(\.colorSliderThumbStyle) private var thumbStyle
     @Environment(\.colorSliderDimensions) private var dimensions
     @Environment(\.controlSize) private var controlSize
@@ -133,18 +132,17 @@ private struct DefaultColorSliderStyleView: View {
 
                         case .standard:
                             let shape = resolvedThumbShape
-                            let activeLiquidGlassThumb = style.liquidGlassThumb ?? defaultLiquidGlassThumb
                             let isLiquidGlassActive: Bool = {
                                 if #available(iOS 26.0, macOS 26.0, *) {
-                                    return activeLiquidGlassThumb == .always
-                                        || (activeLiquidGlassThumb == .dragging && configuration.isDragging)
+                                    return style.liquidGlassThumb == .always
+                                        || (style.liquidGlassThumb == .dragging && configuration.isDragging)
                                 }
                                 return false
                             }()
 
                             Group {
 #if compiler(>=6.2)
-                                if #available(iOS 26.0, macOS 26.0, *), activeLiquidGlassThumb != .disabled {
+                                if #available(iOS 26.0, macOS 26.0, *), style.liquidGlassThumb != .disabled {
                                     Color.clear
                                         .glassEffect(
                                             isLiquidGlassActive ? .regular.interactive(true) : .identity, in: shape
@@ -200,7 +198,7 @@ private struct DefaultColorSliderStyleView: View {
                 .animation(resolvedAnimation) { content in
                     content
                         .scaleEffect(
-                            (!configuration.isDragging) ? dimensions.previewScale : 1.0,
+                            (!configuration.isDragging) ? dimensions.previewHiddenScale : 1.0,
                             anchor: configuration.previewScaleAnchor
                         )
                         .opacity((!configuration.isDragging) ? 0.0 : 1.0)

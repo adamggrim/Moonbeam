@@ -40,9 +40,9 @@ import SwiftUI
         .colorSliderDimensions(
             length: 200,
             thickness: 40,
-            previewSize: 100,
-            previewOffset: 110
+            previewSize: 100
         )
+        .colorSliderPreviewPosition(.topLeading, spacing: 40)
     }
 }
 
