@@ -32,9 +32,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.colorSliderThumbStyle) private var thumbStyle
     @Environment(\.colorSliderSnapsToColor) private var snapsToColor
-    @Environment(\.colorSliderThumbBounce) private var thumbBounce
-    @Environment(\.colorSliderSpringDuration) private var springDuration
-    @Environment(\.colorSliderSpringBounce) private var springBounce
     @Environment(\.colorSliderRubberBanding) private var rubberBanding
     @Environment(\.colorSliderTapToSeek) private var tapToSeek
 
@@ -95,24 +92,46 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         return 0
     }
 
+    /// The resolved thumb style, defaulting to `.colorOutline()` for
+    /// hard-edge sliders and `.standard` for continuous sliders.
+    private var resolvedThumbStyle: ColorSliderThumbStyle {
+        ColorSliderThumbStyle.resolved(thumbStyle, colorCount: colorCount)
+    }
+
+    /// The resolved rubber banding configuration, defaulting to enabled for
+    /// `.colorOutline` hard-edge sliders and disabled otherwise.
+    private var resolvedRubberBanding: ColorSliderRubberBandingConfiguration {
+        if let rubberBanding { return rubberBanding }
+        if case .colorOutline = resolvedThumbStyle, colorCount > 0 {
+            return ColorSliderRubberBandingConfiguration(isEnabled: true)
+        }
+        return ColorSliderRubberBandingConfiguration(isEnabled: false)
+    }
+
     /// The cross-axis length of the slider's outer frame, clamped to at least
     /// the track thickness.
     private var resolvedCrossAxisLength: CGFloat {
         let thumbOuterLength: CGFloat
-        switch thumbStyle {
+        switch resolvedThumbStyle {
         case .colorOutline(let lineWidth, _):
-            thumbOuterLength = dimensions.resolvedThumbLength(for: controlSize, thumbStyle: thumbStyle) + lineWidth
+            thumbOuterLength = dimensions.resolvedThumbLength(
+                for: controlSize,
+                thumbStyle: resolvedThumbStyle
+            ) + lineWidth
         case .standard:
-            thumbOuterLength = dimensions.resolvedThumbLength(for: controlSize, thumbStyle: thumbStyle)
+            thumbOuterLength = dimensions.resolvedThumbLength(
+                for: controlSize,
+                thumbStyle: resolvedThumbStyle
+            )
         }
         return max(dimensions.resolvedTrackThickness(for: controlSize), thumbOuterLength)
     }
 
-    /// Whether the slider snaps to discrete color blocks. True for
-    /// `.colorOutline`, otherwise false.
+    /// Whether the slider snaps to discrete color blocks. Defaults to `true`
+    /// for `.colorOutline` hard-edge sliders, otherwise `false`.
     private var shouldSnapToColor: Bool {
         if let explicitlySet = snapsToColor { return explicitlySet }
-        if case .colorOutline = thumbStyle, colorCount > 0 { return true }
+        if case .colorOutline = resolvedThumbStyle, colorCount > 0 { return true }
         return false
     }
 
@@ -173,9 +192,9 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
                 previewPosition: previewPosition,
                 previewSpacing: previewSpacing,
                 layoutDirection: layoutDirection,
-                thumbStyle: thumbStyle,
+                thumbStyle: resolvedThumbStyle,
                 colorCount: colorCount,
-                rubberBanding: rubberBanding
+                rubberBanding: resolvedRubberBanding
             )
 
             let configuration = ColorSliderStyleConfiguration(
@@ -232,7 +251,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
                     if sliderState.isDragging || reduceMotion {
                         transaction.animation = nil
                     } else if transaction.animation == nil {
-                        transaction.animation = thumbMovementAnimation
+                        transaction.animation = resolvedAnimation
                     }
                 }
                 .opacity(isEnabled ? 1.0 : 0.5)
@@ -275,20 +294,8 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         }
     }
 
-    private var dragAnimation: Animation? {
+    private var resolvedAnimation: Animation? {
         reduceMotion ? nil : animation
-    }
-
-    /// The animation used for thumb and preview movement when tapping,
-    /// stepping or updating `value` externally.
-    private var thumbMovementAnimation: Animation? {
-        guard !reduceMotion else { return nil }
-        return thumbBounce
-            ? .spring(
-                duration: springDuration,
-                bounce: springBounce
-            )
-            : animation
     }
 
     /// Updates the view's state when the position of the `DragGesture`
@@ -307,7 +314,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         let translation = axis == .horizontal ? horizontalTranslation : -dragValue.translation.height
 
         if !sliderState.isDragging {
-            withAnimation(dragAnimation) { sliderState.isDragging = true }
+            withAnimation(resolvedAnimation) { sliderState.isDragging = true }
         }
 
         sliderState.updateDrag(translation: translation, currentValue: value)
@@ -320,12 +327,11 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         let targetValue = resolvedTargetValue(for: value, layout: layout)
 
         let releaseAnimation: Animation? = {
-            guard !reduceMotion else { return nil }
-            guard thumbBounce else { return animation }
+            guard let baseAnimation = resolvedAnimation else { return nil }
 
             let targetThumbPosition = layout.thumbPosition(for: targetValue)
             let distancePoints = targetThumbPosition - layout.liveThumbPosition
-            guard abs(distancePoints) >= 0.001 else { return animation }
+            guard abs(distancePoints) >= 0.001 else { return baseAnimation }
 
             let horizontalVelocity = layout.layoutDirection == .rightToLeft
                 ? -dragValue.velocity.width
@@ -340,8 +346,8 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             }
 
             return .interpolatingSpring(
-                duration: springDuration,
-                bounce: springBounce,
+                duration: ColorSliderDefaults.releaseSpringDuration,
+                bounce: resolvedRubberBanding.isEnabled ? ColorSliderDefaults.releaseSpringBounce : 0.0,
                 initialVelocity: normalizedVelocity
             )
         }()
@@ -360,7 +366,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         let rawValue = layout.normalizedValue(forTrackLocation: location)
         let targetValue = resolvedTargetValue(for: rawValue, layout: layout)
 
-        withAnimation(thumbMovementAnimation) {
+        withAnimation(resolvedAnimation) {
             value = targetValue
         }
     }
@@ -376,7 +382,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             targetValue = min(max(value + (Double(steps) * accessibilityStep), 0.0), 1.0)
         }
 
-        withAnimation(thumbMovementAnimation) {
+        withAnimation(resolvedAnimation) {
             value = targetValue
         }
     }
@@ -390,7 +396,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             targetValue = boundary
         }
 
-        withAnimation(thumbMovementAnimation) {
+        withAnimation(resolvedAnimation) {
             value = targetValue
         }
     }

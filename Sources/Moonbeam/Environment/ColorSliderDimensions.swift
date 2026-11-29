@@ -37,7 +37,7 @@ public struct ColorSliderDimensions: Sendable, Equatable {
     /// The scale applied to the thumb during an active drag interaction.
     public var thumbDragScale: CGFloat = ColorSliderDefaults.thumbDragScale
 
-    /// Calculates the effective track thickness, falling back to the control
+    /// Calculates the resolved track thickness, falling back to the control
     /// size default if there is no provided thickness.
     ///
     /// - Parameter controlSize: The active control size from the environment.
@@ -46,11 +46,11 @@ public struct ColorSliderDimensions: Sendable, Equatable {
         thickness ?? ColorSliderDefaults.trackThickness(for: controlSize)
     }
 
-    /// Calculates the effective thumb length along the cross axis.
+    /// Calculates the resolved thumb length along the cross axis.
     ///
-    /// For `.colorOutline`, equals the resolved track thickness plus both
-    /// sides' outline padding and stroke width. For `.standard`, defaults to
-    /// twice the resolved track thickness.
+    /// For `.colorOutline` thumbs, equals the resolved track thickness plus
+    /// both sides' outline padding and stroke width. For `.standard` thumbs,
+    /// defaults to twice the resolved track thickness.
     ///
     /// - Parameters:
     ///   - controlSize: The active control size from the environment.

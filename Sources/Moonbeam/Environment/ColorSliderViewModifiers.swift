@@ -23,6 +23,15 @@ public enum ColorSliderThumbStyle: Sendable, Equatable {
     ///   - lineWidth: The thickness of the outline stroke.
     ///   - padding: The empty space between the color section and the outline.
     case colorOutline(lineWidth: CGFloat = 2.0, padding: CGFloat = 4.0)
+
+    /// Resolves the effective thumb style, defaulting to `.colorOutline()` for
+    /// hard-edge sliders and `.standard` for continuous sliders.
+    internal static func resolved(
+        _ explicitStyle: ColorSliderThumbStyle?,
+        colorCount: Int
+    ) -> ColorSliderThumbStyle {
+        explicitStyle ?? (colorCount > 0 ? .colorOutline() : .standard)
+    }
 }
 
 /// Determines when the Liquid Glass effect is applied to the slider thumb.
@@ -56,7 +65,7 @@ private struct AccessibilityStepKey: EnvironmentKey {
     static let defaultValue: Double = ColorSliderDefaults.accessibilityStepPercentage
 }
 private struct AnimationKey: EnvironmentKey {
-    static let defaultValue: Animation = .easeInOut(duration: ColorSliderDefaults.animationDuration)
+    static let defaultValue: Animation? = ColorSliderDefaults.animation
 }
 private struct PreviewPositionKey: EnvironmentKey { static let defaultValue: PreviewPosition? = nil }
 private struct PreviewSpacingKey: EnvironmentKey { static let defaultValue: CGFloat? = nil }
@@ -64,23 +73,15 @@ private struct AccessibilityPercentageHiddenKey: EnvironmentKey { static let def
 private struct AccessibilityFormatterKey: EnvironmentKey {
     static let defaultValue: (@Sendable (Double, String?) -> String)? = nil
 }
-private struct ThumbStyleKey: EnvironmentKey { static let defaultValue: ColorSliderThumbStyle = .standard }
+private struct ThumbStyleKey: EnvironmentKey { static let defaultValue: ColorSliderThumbStyle? = nil }
 private struct SnapToColorKey: EnvironmentKey { static let defaultValue: Bool? = nil }
-private struct ThumbBounceKey: EnvironmentKey { static let defaultValue: Bool = false }
-private struct SpringDurationKey: EnvironmentKey {
-    static let defaultValue: Double = ColorSliderDefaults.thumbBounceDuration
-}
-private struct SpringBounceKey: EnvironmentKey {
-    static let defaultValue: Double = ColorSliderDefaults.thumbBounce
-}
-private struct ThumbScaleBounceKey: EnvironmentKey { static let defaultValue: Bool = true }
 private struct RubberBandingKey: EnvironmentKey {
-    static let defaultValue = ColorSliderRubberBandingConfiguration()
+    static let defaultValue: ColorSliderRubberBandingConfiguration? = nil
 }
 private struct TapToSeekKey: EnvironmentKey { static let defaultValue: Bool = false }
 
 extension EnvironmentValues {
-    var colorSliderThumbStyle: ColorSliderThumbStyle {
+    var colorSliderThumbStyle: ColorSliderThumbStyle? {
         get { self[ThumbStyleKey.self] }
         set { self[ThumbStyleKey.self] = newValue }
     }
@@ -90,27 +91,7 @@ extension EnvironmentValues {
         set { self[SnapToColorKey.self] = newValue }
     }
 
-    var colorSliderThumbBounce: Bool {
-        get { self[ThumbBounceKey.self] }
-        set { self[ThumbBounceKey.self] = newValue }
-    }
-
-    var colorSliderSpringDuration: Double {
-        get { self[SpringDurationKey.self] }
-        set { self[SpringDurationKey.self] = newValue }
-    }
-
-    var colorSliderSpringBounce: Double {
-        get { self[SpringBounceKey.self] }
-        set { self[SpringBounceKey.self] = newValue }
-    }
-
-    var colorSliderThumbScaleBounce: Bool {
-        get { self[ThumbScaleBounceKey.self] }
-        set { self[ThumbScaleBounceKey.self] = newValue }
-    }
-
-    var colorSliderRubberBanding: ColorSliderRubberBandingConfiguration {
+    var colorSliderRubberBanding: ColorSliderRubberBandingConfiguration? {
         get { self[RubberBandingKey.self] }
         set { self[RubberBandingKey.self] = newValue }
     }
@@ -155,7 +136,7 @@ extension EnvironmentValues {
         set { self[AccessibilityStepKey.self] = newValue }
     }
 
-    var colorSliderAnimation: Animation {
+    var colorSliderAnimation: Animation? {
         get { self[AnimationKey.self] }
         set { self[AnimationKey.self] = newValue }
     }
@@ -224,41 +205,13 @@ public extension View {
         environment(\.colorSliderAccessibilityStep, step)
     }
 
-    /// Sets the animation used for drag start and end transitions.
-    func colorSliderAnimation(_ animation: Animation) -> some View {
+    /// Sets the animation used for slider transitions, or `nil` to disable
+    /// animations.
+    ///
+    /// Respects the system `accessibilityReduceMotion` setting. Defaults to
+    /// `ColorSliderDefaults.animation`.
+    func colorSliderAnimation(_ animation: Animation?) -> some View {
         environment(\.colorSliderAnimation, animation)
-    }
-
-    /// Configures thumb and preview positional movement to use an ease-in,
-    /// ease-out timing curve with no positional overshoot.
-    ///
-    /// - Parameter duration: The duration of the easing curve in seconds.
-    ///   Defaults to `ColorSliderDefaults.animationDuration`.
-    func colorSliderEaseInOut(
-        duration: Double = ColorSliderDefaults.animationDuration
-    ) -> some View {
-        self
-            .environment(\.colorSliderAnimation, .easeInOut(duration: duration))
-            .environment(\.colorSliderThumbBounce, false)
-    }
-
-    /// Configures thumb and preview positional movement to use a spring curve
-    /// with customizable duration and bounce.
-    ///
-    /// - Parameters:
-    ///   - duration: The perceptual duration of the spring in seconds. Defaults
-    ///     to `ColorSliderDefaults.thumbBounceDuration`.
-    ///   - bounce: The spring bounce factor (`0.0` for critically damped with
-    ///     no overshoot, positive values for underdamped spring overshoot).
-    ///     Defaults to `ColorSliderDefaults.thumbBounce`.
-    func colorSliderSpring(
-        duration: Double = ColorSliderDefaults.thumbBounceDuration,
-        bounce: Double = ColorSliderDefaults.thumbBounce
-    ) -> some View {
-        self
-            .environment(\.colorSliderThumbBounce, true)
-            .environment(\.colorSliderSpringDuration, max(0.0, duration))
-            .environment(\.colorSliderSpringBounce, bounce)
     }
 
     /// Customizes the position and spacing of the floating color preview.
@@ -286,8 +239,9 @@ public extension View {
 
     /// Sets the visual style of the draggable thumb.
     ///
-    /// Defaults to `.standard`. Selecting `.colorOutline` automatically enables
-    /// discrete color snapping (for hard-edge tracks).
+    /// Defaults to `.colorOutline()` for hard-edge sliders and `.standard` for
+    /// continuous sliders. Selecting `.colorOutline` on a hard-edge track
+    /// enables discrete color snapping and boundary rubber banding by default.
     func colorSliderThumbStyle(_ style: ColorSliderThumbStyle) -> some View {
         environment(\.colorSliderThumbStyle, style)
     }
@@ -302,56 +256,22 @@ public extension View {
         environment(\.colorSliderSnapsToColor, snaps)
     }
 
-    /// Determines whether thumb and preview positional movement uses spring
-    /// overshoot along the slider axis.
-    ///
-    /// Respects the system `accessibilityReduceMotion` setting. Defaults to
-    /// `false`.
-    func colorSliderThumbBounce(_ bounces: Bool = true) -> some View {
-        environment(\.colorSliderThumbBounce, bounces)
-    }
-
-    /// Determines whether the draggable thumb's scale transition uses a spring
-    /// overshoot when starting and ending a drag.
-    ///
-    /// Unlike `colorSliderThumbBounce(_:)`, the spring overshoot animates the
-    /// thumb's scale without overshooting its horizontal or vertical position.
-    /// Respects the system `accessibilityReduceMotion` setting. Defaults to
-    /// `true`.
-    func colorSliderThumbScaleBounce(_ bounces: Bool = true) -> some View {
-        environment(\.colorSliderThumbScaleBounce, bounces)
-    }
-
     /// Determines whether dragging past the start or end of the slider track
     /// applies asymptotic rubber banding.
     ///
-    /// - Parameters:
-    ///   - enabled: Whether boundary rubber banding is active. Defaults to
-    ///     `true`.
-    ///   - limit: The asymptotic maximum over-pull distance in points. Defaults
-    ///     to `ColorSliderDefaults.rubberBandLimit`.
-    ///   - resistance: The drag resistance coefficient controlling how quickly
-    ///     the thumb slows down past the edge. Defaults to
-    ///     `ColorSliderDefaults.rubberBandResistance`.
-    func colorSliderRubberBanding(
-        _ enabled: Bool = true,
-        limit: CGFloat = ColorSliderDefaults.rubberBandLimit,
-        resistance: CGFloat = ColorSliderDefaults.rubberBandResistance
-    ) -> some View {
+    /// Defaults to `true` for `.colorOutline` hard-edge sliders and `false`
+    /// otherwise.
+    func colorSliderRubberBanding(_ enabled: Bool = true) -> some View {
         environment(
             \.colorSliderRubberBanding,
-            ColorSliderRubberBandingConfiguration(
-                isEnabled: enabled,
-                limit: max(0.0, limit),
-                resistance: max(0.0, resistance)
-            )
+            ColorSliderRubberBandingConfiguration(isEnabled: enabled)
         )
     }
 
     /// Determines whether tapping directly on the slider track jumps to that
     /// position.
     ///
-    /// Respects discrete color snapping and thumb bounce settings when enabled.
+    /// Respects discrete color snapping and animation settings when enabled.
     /// Defaults to `false`.
     func colorSliderTapToSeek(_ enabled: Bool = true) -> some View {
         environment(\.colorSliderTapToSeek, enabled)

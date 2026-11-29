@@ -80,34 +80,17 @@ private struct DefaultColorSliderStyleView: View {
 
     @Environment(\.colorSliderLiquidGlassThumb) private var defaultLiquidGlassThumb
     @Environment(\.colorSliderThumbStyle) private var thumbStyle
-    @Environment(\.colorSliderThumbBounce) private var thumbBounce
-    @Environment(\.colorSliderThumbScaleBounce) private var thumbScaleBounce
     @Environment(\.colorSliderDimensions) private var dimensions
     @Environment(\.controlSize) private var controlSize
     @Environment(\.colorSliderAnimation) private var animation
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var dragAnimation: Animation? {
+    private var resolvedThumbStyle: ColorSliderThumbStyle {
+        ColorSliderThumbStyle.resolved(thumbStyle, colorCount: configuration.colorCount)
+    }
+
+    private var resolvedAnimation: Animation? {
         reduceMotion ? nil : animation
-    }
-
-    /// The animation applied to the thumb's scale on drag start and
-    /// release, using spring overshoot by default when `thumbScaleBounce` is
-    /// enabled.
-    private var thumbScaleAnimation: Animation? {
-        guard !reduceMotion else { return nil }
-        return thumbScaleBounce
-            ? .spring(
-                duration: ColorSliderDefaults.thumbScaleBounceDuration,
-                bounce: ColorSliderDefaults.thumbScaleBounce
-            )
-            : animation
-    }
-
-    /// The easing animation applied to thumb and preview position when spring
-    /// bounce is disabled.
-    private var positionAnimation: Animation? {
-        (configuration.isDragging || reduceMotion) ? nil : animation
     }
 
     var body: some View {
@@ -127,126 +110,103 @@ private struct DefaultColorSliderStyleView: View {
                     y: style.trackShadow?.y ?? 0
                 )
 
-            applyPositionOffset(configuration.thumbOffset) {
-                configuration.thumb
-                    .overlay {
-                        let dynamicScale: CGFloat = configuration.isDragging ? dimensions.thumbDragScale : 1.0
+            configuration.thumb
+                .overlay {
+                    let dynamicScale: CGFloat = configuration.isDragging ? dimensions.thumbDragScale : 1.0
 
-                        Group {
-                            switch thumbStyle {
-                            case .colorOutline(let lineWidth, let padding):
-                                let strokeStyle = style.thumbStroke?.style ?? AnyShapeStyle(style.thumbColor)
-                                let strokeWidth = style.thumbStroke?.lineWidth ?? lineWidth
-                                if let customShape = style.thumbShape {
-                                    customShape.stroke(strokeStyle, lineWidth: strokeWidth)
-                                } else {
-                                    resolvedColorOutlineShape(lineWidth: lineWidth, padding: padding)
-                                        .stroke(strokeStyle, lineWidth: strokeWidth)
-                                        .transaction(value: configuration.value) { transaction in
-                                            if configuration.isDragging || reduceMotion {
-                                                transaction.animation = nil
-                                            } else if !thumbBounce {
-                                                transaction.animation = animation
-                                            }
+                    Group {
+                        switch resolvedThumbStyle {
+                        case .colorOutline(let lineWidth, let padding):
+                            let strokeStyle = style.thumbStroke?.style ?? AnyShapeStyle(style.thumbColor)
+                            let strokeWidth = style.thumbStroke?.lineWidth ?? lineWidth
+                            if let customShape = style.thumbShape {
+                                customShape.stroke(strokeStyle, lineWidth: strokeWidth)
+                            } else {
+                                resolvedColorOutlineShape(lineWidth: lineWidth, padding: padding)
+                                    .stroke(strokeStyle, lineWidth: strokeWidth)
+                                    .transaction(value: configuration.value) { transaction in
+                                        if configuration.isDragging || reduceMotion || animation == nil {
+                                            transaction.animation = nil
                                         }
-                                }
-
-                            case .standard:
-                                let shape = resolvedThumbShape
-                                let activeLiquidGlassThumb = style.liquidGlassThumb ?? defaultLiquidGlassThumb
-                                let isLiquidGlassActive: Bool = {
-                                    if #available(iOS 26.0, macOS 26.0, *) {
-                                        return activeLiquidGlassThumb == .always
-                                            || (activeLiquidGlassThumb == .dragging && configuration.isDragging)
                                     }
-                                    return false
-                                }()
+                            }
 
-                                Group {
+                        case .standard:
+                            let shape = resolvedThumbShape
+                            let activeLiquidGlassThumb = style.liquidGlassThumb ?? defaultLiquidGlassThumb
+                            let isLiquidGlassActive: Bool = {
+                                if #available(iOS 26.0, macOS 26.0, *) {
+                                    return activeLiquidGlassThumb == .always
+                                        || (activeLiquidGlassThumb == .dragging && configuration.isDragging)
+                                }
+                                return false
+                            }()
+
+                            Group {
 #if compiler(>=6.2)
-                                    if #available(iOS 26.0, macOS 26.0, *), activeLiquidGlassThumb != .disabled {
-                                        Color.clear
-                                            .glassEffect(
-                                                isLiquidGlassActive ? .regular.interactive(true) : .identity, in: shape
-                                            )
-                                            .overlay(shape.fill(style.thumbColor).opacity(isLiquidGlassActive ? 0.0 : 1.0))
-                                            .transaction(value: isLiquidGlassActive) { transaction in
-                                                transaction.animation = dragAnimation
-                                            }
-                                    } else {
-                                        shape.fill(style.thumbColor)
-                                    }
-#else
+                                if #available(iOS 26.0, macOS 26.0, *), activeLiquidGlassThumb != .disabled {
+                                    Color.clear
+                                        .glassEffect(
+                                            isLiquidGlassActive ? .regular.interactive(true) : .identity, in: shape
+                                        )
+                                        .overlay(shape.fill(style.thumbColor).opacity(isLiquidGlassActive ? 0.0 : 1.0))
+                                        .transaction(value: isLiquidGlassActive) { transaction in
+                                            transaction.animation = resolvedAnimation
+                                        }
+                                } else {
                                     shape.fill(style.thumbColor)
-#endif
                                 }
-                                .overlay {
-                                    if let stroke = style.thumbStroke {
-                                        shape.stroke(stroke.style, lineWidth: stroke.lineWidth)
-                                    }
+#else
+                                shape.fill(style.thumbColor)
+#endif
+                            }
+                            .overlay {
+                                if let stroke = style.thumbStroke {
+                                    shape.stroke(stroke.style, lineWidth: stroke.lineWidth)
                                 }
                             }
                         }
-                        .animation(thumbScaleAnimation) { content in
-                            content.scaleEffect(dynamicScale)
-                        }
-                        .shadow(
-                            color: style.thumbShadow.color,
-                            radius: style.thumbShadow.radius,
-                            x: style.thumbShadow.x,
-                            y: style.thumbShadow.y
-                        )
-                        .allowsHitTesting(false)
                     }
-#if !os(macOS)
-                    .contentShape(.hoverEffect, resolvedThumbShape)
-                    .hoverEffect()
-#endif
-            }
-
-            applyPositionOffset(configuration.previewOffset) {
-                configuration.preview
-                    .clipShape(resolvedPreviewShape)
-                    .overlay {
-                        if let stroke = style.previewStroke {
-                            resolvedPreviewShape.stroke(stroke.style, lineWidth: stroke.lineWidth)
-                        }
+                    .animation(resolvedAnimation) { content in
+                        content.scaleEffect(dynamicScale)
                     }
                     .shadow(
-                        color: style.previewShadow.color,
-                        radius: style.previewShadow.radius,
-                        x: style.previewShadow.x,
-                        y: style.previewShadow.y
+                        color: style.thumbShadow.color,
+                        radius: style.thumbShadow.radius,
+                        x: style.thumbShadow.x,
+                        y: style.thumbShadow.y
                     )
-                    .animation(dragAnimation) { content in
-                        content
-                            .scaleEffect(
-                                (!configuration.isDragging) ? dimensions.previewScale : 1.0,
-                                anchor: configuration.previewScaleAnchor
-                            )
-                            .opacity((!configuration.isDragging) ? 0.0 : 1.0)
-                    }
                     .allowsHitTesting(false)
-            }
-        }
-    }
-
-    /// Applies the positional offset for the thumb or preview, scoping easing
-    /// directly when positional spring bounce is disabled and deferring to the
-    /// parent spring transaction when bounce is enabled.
-    @ViewBuilder
-    private func applyPositionOffset<Content: View>(
-        _ offset: CGSize,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        if thumbBounce {
-            content()
-                .offset(offset)
-        } else {
-            content()
-                .animation(positionAnimation) { view in
-                    view.offset(offset)
                 }
+#if !os(macOS)
+                .contentShape(.hoverEffect, resolvedThumbShape)
+                .hoverEffect()
+#endif
+                .offset(configuration.thumbOffset)
+
+            configuration.preview
+                .clipShape(resolvedPreviewShape)
+                .overlay {
+                    if let stroke = style.previewStroke {
+                        resolvedPreviewShape.stroke(stroke.style, lineWidth: stroke.lineWidth)
+                    }
+                }
+                .shadow(
+                    color: style.previewShadow.color,
+                    radius: style.previewShadow.radius,
+                    x: style.previewShadow.x,
+                    y: style.previewShadow.y
+                )
+                .animation(resolvedAnimation) { content in
+                    content
+                        .scaleEffect(
+                            (!configuration.isDragging) ? dimensions.previewScale : 1.0,
+                            anchor: configuration.previewScaleAnchor
+                        )
+                        .opacity((!configuration.isDragging) ? 0.0 : 1.0)
+                }
+                .allowsHitTesting(false)
+                .offset(configuration.previewOffset)
         }
     }
 
@@ -310,7 +270,7 @@ private struct DefaultColorSliderStyleView: View {
 
     private var resolvedThumbShape: AnyShape {
         if let shape = style.thumbShape { return shape }
-        switch thumbStyle {
+        switch resolvedThumbStyle {
         case .colorOutline(let lineWidth, let padding):
             return AnyShape(resolvedColorOutlineShape(lineWidth: lineWidth, padding: padding))
         case .standard:
