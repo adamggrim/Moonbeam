@@ -12,17 +12,20 @@ public extension ColorSlider where Preview == ColorPreviewView {
     ///     Defaults to "Color Slider".
     ///   - axis: The layout orientation of the slider (`.horizontal` or
     ///     `.vertical`). Defaults to `.horizontal`.
+    ///   - onEditingChanged: A callback for when editing begins and ends.
     init(
         value: Binding<Double>,
         colorProvider: Source,
         label: LocalizedStringKey = "Color Slider",
-        axis: Axis = .horizontal
+        axis: Axis = .horizontal,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
         self.init(
             value: value,
             colorProvider: colorProvider,
             label: label,
             axis: axis,
+            onEditingChanged: onEditingChanged,
             previewView: nil
         )
     }
@@ -40,18 +43,21 @@ public extension ColorSlider where Preview == EmptyView {
     ///   - axis: The layout orientation of the slider (`.horizontal` or
     ///     `.vertical`). Defaults to `.horizontal`.
     ///   - preview: Explicitly pass `nil` or `EmptyView()` to hide the preview.
+    ///   - onEditingChanged: A callback for when editing begins and ends.
     init(
         value: Binding<Double>,
         colorProvider: Source,
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
-        preview: Preview?
+        preview: Preview?,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
         self.init(
             value: value,
             colorProvider: colorProvider,
             label: label,
             axis: axis,
+            onEditingChanged: onEditingChanged,
             previewView: preview
         )
     }
@@ -68,6 +74,7 @@ public extension ColorSlider where Source == Spectrum<HSB> {
     ///   - axis: The layout orientation of the slider (`.horizontal` or
     ///     `.vertical`). Defaults to `.horizontal`.
     ///   - gamut: The target RGB color gamut. Defaults to `.displayP3`.
+    ///   - onEditingChanged: A callback for when editing begins and ends.
     ///   - preview: A view builder that creates the custom floating color
     ///     preview.
     init(
@@ -75,6 +82,7 @@ public extension ColorSlider where Source == Spectrum<HSB> {
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
         gamut: ColorGamut = .displayP3,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in },
         @ViewBuilder preview: () -> Preview
     ) {
         self.init(
@@ -82,6 +90,7 @@ public extension ColorSlider where Source == Spectrum<HSB> {
             colorProvider: Spectrum<HSB>(gamut: gamut),
             label: label,
             axis: axis,
+            onEditingChanged: onEditingChanged,
             preview: preview
         )
     }
@@ -97,17 +106,20 @@ public extension ColorSlider where Source == Spectrum<HSB>, Preview == ColorPrev
     ///   - axis: The layout orientation of the slider (`.horizontal` or
     ///     `.vertical`). Defaults to `.horizontal`.
     ///   - gamut: The target RGB color gamut. Defaults to `.displayP3`.
+    ///   - onEditingChanged: A callback for when editing begins and ends.
     init(
         value: Binding<Double>,
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
-        gamut: ColorGamut = .displayP3
+        gamut: ColorGamut = .displayP3,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
         self.init(
             value: value,
             colorProvider: Spectrum<HSB>(gamut: gamut),
             label: label,
             axis: axis,
+            onEditingChanged: onEditingChanged,
             previewView: nil
         )
     }
@@ -125,18 +137,21 @@ public extension ColorSlider where Source == Spectrum<HSB>, Preview == EmptyView
     ///     `.vertical`). Defaults to `.horizontal`.
     ///   - gamut: The target RGB color gamut. Defaults to `.displayP3`.
     ///   - preview: Explicitly pass `nil` or `EmptyView()` to hide the preview.
+    ///   - onEditingChanged: A callback for when editing begins and ends.
     init(
         value: Binding<Double>,
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
         gamut: ColorGamut = .displayP3,
-        preview: Preview?
+        preview: Preview?,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
         self.init(
             value: value,
             colorProvider: Spectrum<HSB>(gamut: gamut),
             label: label,
             axis: axis,
+            onEditingChanged: onEditingChanged,
             previewView: preview
         )
     }

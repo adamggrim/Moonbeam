@@ -39,6 +39,8 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     public var label: LocalizedStringKey
     /// The layout orientation of the slider (`.horizontal` or `.vertical`).
     public var axis: Axis
+    /// A callback invoked when editing begins (`true`) and ends (`false`).
+    public var onEditingChanged: (Bool) -> Void
     /// Whether the slider displays a floating color preview.
     public var preview: Preview?
 
@@ -55,18 +57,21 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     ///     Defaults to "Color Slider".
     ///   - axis: The layout orientation of the slider (`.horizontal` or
     ///     `.vertical`). Defaults to `.horizontal`.
+    ///   - onEditingChanged: A callback for when editing begins and ends.
     ///   - preview: A view builder that creates a floating color preview.
     public init(
         value: Binding<Double>,
         colorProvider: Source,
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in },
         @ViewBuilder preview: () -> Preview
     ) {
         self._value = value
         self.colorProvider = colorProvider
         self.label = label
         self.axis = axis
+        self.onEditingChanged = onEditingChanged
         self.preview = preview()
     }
 
@@ -76,12 +81,14 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         colorProvider: Source,
         label: LocalizedStringKey,
         axis: Axis,
+        onEditingChanged: @escaping (Bool) -> Void,
         previewView: Preview?
     ) {
         self._value = value
         self.colorProvider = colorProvider
         self.label = label
         self.axis = axis
+        self.onEditingChanged = onEditingChanged
         self.preview = previewView
     }
 
@@ -312,6 +319,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         let translation = axis == .horizontal ? horizontalTranslation : -dragValue.translation.height
 
         if !sliderState.isDragging {
+            onEditingChanged(true)
             withAnimation(resolvedAnimation) { sliderState.isDragging = true }
         }
 
@@ -354,6 +362,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             sliderState.finalizeDrag()
             value = targetValue
         }
+        onEditingChanged(false)
     }
 
     /// Moves the slider to the tapped track coordinate when tap-to-seek is
@@ -364,9 +373,11 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         let rawValue = layout.normalizedValue(forTrackLocation: location)
         let targetValue = resolvedTargetValue(for: rawValue, layout: layout)
 
+        onEditingChanged(true)
         withAnimation(resolvedAnimation) {
             value = targetValue
         }
+        onEditingChanged(false)
     }
 
     private func stepValue(by steps: Int) {
@@ -380,9 +391,11 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             targetValue = min(max(value + (Double(steps) * accessibilityStep), 0.0), 1.0)
         }
 
+        onEditingChanged(true)
         withAnimation(resolvedAnimation) {
             value = targetValue
         }
+        onEditingChanged(false)
     }
 
     private func jumpToBoundary(_ boundary: Double) {
@@ -394,9 +407,11 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             targetValue = boundary
         }
 
+        onEditingChanged(true)
         withAnimation(resolvedAnimation) {
             value = targetValue
         }
+        onEditingChanged(false)
     }
 
     private func handleKeyPress(_ press: KeyPress) -> KeyPress.Result {
