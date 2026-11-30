@@ -228,4 +228,126 @@ import SwiftUI
         #expect(vertical.previewOffsetSize == CGSize(width: 50.0, height: -5.0))
         #expect(vertical.previewScaleAnchor == UnitPoint(x: 0.0, y: 0.5))
     }
+
+    @Test("Rubber banding offset returns zero for non-positive inputs and approaches limits asymptotically")
+    func rubberBandOffsetBounds() {
+        #expect(ColorSliderLayout.rubberBandOffset(0.0, limit: 24.0, resistance: 0.55) == 0.0)
+        #expect(ColorSliderLayout.rubberBandOffset(-10.0, limit: 24.0, resistance: 0.55) == 0.0)
+        #expect(ColorSliderLayout.rubberBandOffset(20.0, limit: 0.0, resistance: 0.55) == 0.0)
+        #expect(ColorSliderLayout.rubberBandOffset(20.0, limit: 24.0, resistance: 0.0) == 0.0)
+
+        let smallPull = ColorSliderLayout.rubberBandOffset(10.0, limit: 24.0, resistance: 0.55)
+        let mediumPull = ColorSliderLayout.rubberBandOffset(50.0, limit: 24.0, resistance: 0.55)
+        let extremePull = ColorSliderLayout.rubberBandOffset(10_000.0, limit: 24.0, resistance: 0.55)
+
+        #expect(abs(smallPull - ((10.0 * 24.0 * 0.55) / (24.0 + 0.55 * 10.0))) < 0.0001)
+        #expect(smallPull < mediumPull)
+        #expect(mediumPull < extremePull)
+        #expect(extremePull < 24.0)
+        #expect(extremePull > 23.0)
+    }
+
+    @Test("Rubber banding displaces thumb past track edges while clamping color position")
+    func liveThumbPositionRubberBanding() {
+        let dimensions = ColorSliderDimensions(length: 100.0, thickness: 10.0)
+
+        var leadingState = ColorSliderState()
+        leadingState.updateDrag(translation: -40.0, currentValue: 0.0)
+
+        let clampedLeading = ColorSliderLayout(
+            state: leadingState,
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: nil,
+            previewSpacing: nil,
+            rubberBanding: false
+        )
+        #expect(clampedLeading.liveThumbPosition == 0.0)
+        #expect(clampedLeading.liveColorPosition == 0.0)
+
+        let rubberBandedLeading = ColorSliderLayout(
+            state: leadingState,
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: nil,
+            previewSpacing: nil,
+            rubberBanding: true
+        )
+        let expectedOffset = ColorSliderLayout.rubberBandOffset(
+            45.0,
+            limit: ColorSliderDefaults.rubberBandLimit,
+            resistance: ColorSliderDefaults.rubberBandResistance
+        )
+        #expect(abs(rubberBandedLeading.liveThumbPosition - (-expectedOffset)) < 0.0001)
+        #expect(rubberBandedLeading.liveColorPosition == 0.0)
+
+        var trailingState = ColorSliderState()
+        trailingState.updateDrag(translation: 40.0, currentValue: 1.0)
+
+        let rubberBandedTrailing = ColorSliderLayout(
+            state: trailingState,
+            value: 1.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: nil,
+            previewSpacing: nil,
+            rubberBanding: true
+        )
+        #expect(abs(rubberBandedTrailing.liveThumbPosition - (90.0 + expectedOffset)) < 0.0001)
+        #expect(rubberBandedTrailing.liveColorPosition == 100.0)
+
+        trailingState.finalizeDrag()
+        let idleTrailing = ColorSliderLayout(
+            state: trailingState,
+            value: 1.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: nil,
+            previewSpacing: nil,
+            rubberBanding: true
+        )
+        #expect(idleTrailing.liveThumbPosition == 90.0)
+    }
+
+    @Test("Preview offset resolves from control size spacing")
+    func previewSpacingResolution() {
+        let miniDefault = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.5,
+            axis: .horizontal,
+            controlSize: .mini,
+            dimensions: ColorSliderDimensions(length: 100.0),
+            previewPosition: nil,
+            previewSpacing: nil
+        )
+        #expect(miniDefault.resolvedPreviewOffset == -40.0)
+
+        let customBottomTrailing = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.5,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: ColorSliderDimensions(length: 100.0, thickness: 20.0, previewSize: 60.0),
+            previewPosition: .bottomTrailing,
+            previewSpacing: 12.0
+        )
+        #expect(customBottomTrailing.resolvedPreviewOffset == 52.0)
+
+        let negativeSpacingNormalized = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.5,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: ColorSliderDimensions(length: 100.0, thickness: 20.0, previewSize: 60.0),
+            previewPosition: .topLeading,
+            previewSpacing: -12.0
+        )
+        #expect(negativeSpacingNormalized.resolvedPreviewOffset == -52.0)
+    }
 }
