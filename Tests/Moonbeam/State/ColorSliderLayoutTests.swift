@@ -315,7 +315,7 @@ import SwiftUI
         #expect(idleTrailing.liveThumbPosition == 90.0)
     }
 
-    @Test("Preview offset resolves from control size spacing")
+    @Test("Preview offset calculates distance and direction from spacing and position")
     func previewSpacingResolution() {
         let miniDefault = ColorSliderLayout(
             state: ColorSliderState(),

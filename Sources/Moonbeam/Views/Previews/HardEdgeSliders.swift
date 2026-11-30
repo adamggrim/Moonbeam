@@ -10,7 +10,7 @@ import SwiftUI
     }
 }
 
-#Preview("Horizontal explicit hard-edge slider with outline") {
+#Preview("Horizontal explicit hard-edge slider with custom outline and tap-to-seek") {
     PreviewContainer { selection, progress in
         ColorSlider(
             value: progress,

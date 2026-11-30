@@ -3,7 +3,7 @@ import Testing
 import SwiftUI
 
 @Suite struct HardEdgeColorsTests {
-    @Test("Hard-edge modifier validats bounds")
+    @Test("Hard-edge modifier validates bounds")
     func boundsValidation() {
         let gradient = ColorGradient(colors: [.black, .white])
 
