@@ -240,11 +240,11 @@ To build a custom layout, create a struct that conforms to the `ColorSliderStyle
 Apply these SwiftUI environment modifiers to a single `ColorSlider` or its parent view:
 
 - `.colorSliderDimensions(length:thickness:cornerRadius:thumbThickness:thumbLength:previewSize:previewHiddenScale:thumbDragScale:)`
-- `.colorSliderThumbStyle(_:)` *(Defaults to `.colorOutline()` for hard-edge sliders, `.standard` otherwise)*
-- `.colorSliderSnapsToColor(_:)` *(Defaults to `true` for `.colorOutline` hard-edge sliders)*
-- `.colorSliderRubberBanding(_:)` *(Defaults to `true` for `.colorOutline` hard-edge sliders, `false` otherwise)*
-- `.colorSliderTapToSeek(_:)` *(Defaults to `false`)*
-- `.colorSliderAnimation(_:)` *(Accepts `Animation?`; defaults to `.snappy(duration: 0.25)`)*
+- `.colorSliderThumbStyle(_:)` *(defaults to `.colorOutline()` for hard-edge sliders, otherwise `.standard`)*
+- `.colorSliderSnapsToColor(_:)` *(defaults to `true` for `.colorOutline` hard-edge sliders)*
+- `.colorSliderRubberBanding(_:)` *(defaults to `true` for `.colorOutline` hard-edge sliders, otherwise `false`)*
+- `.colorSliderTapToSeek(_:)` *(defaults to `false`)*
+- `.colorSliderAnimation(_:)` *(accepts `Animation?`; defaults to `.snappy(duration: 0.25)`)*
 - `.colorSliderPreviewPosition(_:spacing:)`
 - `.colorSliderDragMinimumDistance(_:)`
 - `.colorSliderAccessibilityStep(_:)`
