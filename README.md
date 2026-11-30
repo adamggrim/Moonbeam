@@ -19,18 +19,18 @@ For a given hue range, `Moonbeam` lets you bend saturation or brightness in spec
 
 ## Variations
 
-`Moonbeam` supports two color slider modes—spectrum (HSB- and Oklch-based) and gradient (color mixing-based).
+`Moonbeam` supports three color slider modes—spectrum (HSB- and Oklch-based), gradient (color mixing-based) and hard-edge (discrete color blocks).
 
-- **For spectrum sliders:** Use either the HSB or Oklch color space. To improve the legibility of certain colors, you can bend saturation and brightness (HSB) or lightness and chroma (Oklch) in specific sections using the `saturationBends`, `brightnessBends`, `lightnessBends` or `chromaBends` parameters. `Moonbeam` also supports starting or ending spectrum sliders with black or white `monochromeSections`.
-- **For gradient sliders**: Create a precise gradient across two or more colors using the RGB, Oklab or Oklch color space.
-- **For hard-edge sliders**: Create a slider with discrete color blocks by providing an explicit array of colors or adding the `.hardEdge(into:)` modifier to an existing slider.
+- **For spectrum sliders:** Use either the HSB or Oklch color space. To improve the legibility of certain colors, you can bend saturation and brightness (HSB) or lightness and chroma (Oklch) in specific sections using the `saturationBends`, `brightnessBends`, `lightnessBends` or `chromaBends` parameters. `Moonbeam` also supports starting or ending spectrum sliders with `BlackSection` or `WhiteSection` via `startSections` and `endSections`.
+- **For gradient sliders:** Create a precise gradient across two or more colors using the RGB, Oklab or Oklch color space.
+- **For hard-edge sliders:** Create a slider with discrete color blocks by providing an explicit array of colors or adding the `.hardEdge(into:)` modifier to an existing slider.
 
 `Moonbeam` also offers gamut, layout and thumb style customization:
 
-- **Color gamut:** Renders in wide-gamut Display P3 (`.displayP3`) by default. `.sRGB` is available as a `gamut` parameter.
+- **Color gamut:** Defaults to wide-gamut Display P3 (`.displayP3`). `.sRGB` is available as a `gamut` parameter.
 - **Orientation:** Render sliders either horizontally or vertically.
-- **Thumb styles:** Choose any shape (`Capsule` by default) and an optional stroke.
-- **Preview styles:** Choose any shape (`RoundedRectangle` by default) and an optional stroke.
+- **Thumb styles:** Choose any shape, fill, shadow and stroke. Thumb shape defaults to `Capsule` for continuous sliders and `.colorOutline()` for hard-edge sliders.
+- **Preview styles:** Choose any shape, shadow and stroke. Preview shape defaults to `RoundedRectangle`.
 
 ## Example (spectrum)
 
@@ -66,10 +66,9 @@ This example demonstrates how to create an HSB spectrum slider using `Moonbeam`.
         axis: .horizontal
     )
     .colorSliderStyle(
-        DefaultColorSliderStyle(
-            thumbShape: AnyShape(Circle()),
-            thumbColor: .white
-        )
+        .automatic
+            .thumbShape(Circle())
+            .thumbFill(.white)
     )
     ```
 
@@ -114,9 +113,7 @@ This example demonstrates how to create a gradient slider using `Moonbeam`.
         colorProvider: gradient,
         axis: .vertical
     )
-    .colorSliderStyle(DefaultColorSliderStyle(
-        thumbShape: AnyShape(Circle())
-    ))
+    .colorSliderStyle(.automatic.thumbShape(Circle()))
     ```
 
 ## Example (hard-edge)
@@ -183,7 +180,7 @@ This example demonstrates how to create a hard-edge slider. `Moonbeam` supports 
 
 ### Color gamut
 
-`Spectrum`, `ColorGradient` and `ColorSlider` initializers render in Display P3 (`.displayP3`) by default. Constrain rendering to sRGB with the `.sRGB` `gamut` parameter.
+`Spectrum`, `ColorGradient` and `ColorSlider` initializers default to Display P3 (`.displayP3`). Constrain rendering to sRGB using the `.sRGB` `gamut` parameter.
 
 ```swift
 ColorSlider(
@@ -196,28 +193,45 @@ ColorSlider(
 )
 ```
 
+### Callbacks
+
+Pass `onEditingChanged` to any `ColorSlider` initializer to observe when a drag, tap, keyboard, or VoiceOver edit begins (`true`) and ends (`false`):
+
+```swift
+ColorSlider(
+    value: $progress,
+    colorProvider: colorProvider,
+    onEditingChanged: { isEditing in
+        if !isEditing {
+            commitSelectedColor()
+        }
+    }
+)
+```
+
 ### Styling
 
-Customize the appearance of any color slider by applying the `.colorSliderStyle()` modifier to a slider or its parent view.
+Customize the appearance of any color slider by chaining modifiers onto `.automatic` inside `.colorSliderStyle(_:)`, or by initializing `DefaultColorSliderStyle` directly. Pass `nil` to `.trackShadow(_:)`, `.thumbShadow(_:)` or `.previewShadow(_:)` to remove a shadow.
 
-    ```swift
-    ColorSlider(
-        value: $progress,
-        colorProvider: colorProvider
-    )
-    .colorSliderStyle(DefaultColorSliderStyle(
-        trackShape: AnyShape(Rectangle()),
-        trackStroke: ShapeStroke(style: AnyShapeStyle(.white), lineWidth: 1.0),
-        thumbShape: AnyShape(Circle()),
-        thumbColor: .white,
-        thumbStroke: ShapeStroke(style: AnyShapeStyle(.white), lineWidth: 1.0),
-        thumbShadow: ShapeShadow(color: .black, radius: 5, x: 0, y: 0),
-        liquidGlassThumb: .disabled,
-        previewShape: AnyShape(RoundedRectangle(cornerRadius: 8)),
-        previewStroke: ShapeStroke(style: AnyShapeStyle(.white), lineWidth: 1.0),
-        previewShadow: ShapeShadow(color: .black, radius: 5, x: 0, y: 0)
-    ))
-    ```
+```swift
+ColorSlider(
+    value: $progress,
+    colorProvider: colorProvider
+)
+.colorSliderStyle(
+    .automatic
+        .trackShape(Rectangle())
+        .trackStroke(.white, lineWidth: 1.0)
+        .thumbShape(Circle())
+        .thumbFill(.white)
+        .thumbStroke(.white, lineWidth: 1.0)
+        .thumbShadow(ShapeShadow(color: .black, radius: 5))
+        .liquidGlassThumb(.disabled)
+        .previewShape(RoundedRectangle(cornerRadius: 8))
+        .previewStroke(.white, lineWidth: 1.0)
+        .previewShadow(nil)
+)
+```
 
 To build a custom layout, create a struct that conforms to the `ColorSliderStyle` protocol.
 
@@ -225,32 +239,33 @@ To build a custom layout, create a struct that conforms to the `ColorSliderStyle
 
 Apply these SwiftUI environment modifiers to a single `ColorSlider` or its parent view:
 
-* `.colorSliderDimensions(length:thickness:cornerRadius:thumbThickness:thumbLength:previewSize:previewOffset:previewScale:thumbDragScale:)`
-* `.colorSliderDragMinimumDistance(_:)`
-* `.colorSliderAccessibilityStep(_:)`
-* `.colorSliderAnimation(_:)`
-* `.colorSliderPreviewPosition(_:spacing:)`
-* `.colorSliderLiquidGlassThumb(_:)` *(Defaults to `.dragging`)*
+- `.colorSliderDimensions(length:thickness:cornerRadius:thumbThickness:thumbLength:previewSize:previewHiddenScale:thumbDragScale:)`
+- `.colorSliderThumbStyle(_:)` *(Defaults to `.colorOutline()` for hard-edge sliders, `.standard` otherwise)*
+- `.colorSliderSnapsToColor(_:)` *(Defaults to `true` for `.colorOutline` hard-edge sliders)*
+- `.colorSliderRubberBanding(_:)` *(Defaults to `true` for `.colorOutline` hard-edge sliders, `false` otherwise)*
+- `.colorSliderTapToSeek(_:)` *(Defaults to `false`)*
+- `.colorSliderAnimation(_:)` *(Accepts `Animation?`; defaults to `.snappy(duration: 0.25)`)*
+- `.colorSliderPreviewPosition(_:spacing:)`
+- `.colorSliderDragMinimumDistance(_:)`
+- `.colorSliderAccessibilityStep(_:)`
+- `.colorSliderAccessibilityPercentageHidden(_:)`
+- `.colorSliderAccessibilityFormatter(_:)`
 
 ## Accessibility
 
-Moonbeam features built-in VoiceOver support. Sliders announce their current percentage and, for `Spectrum` providers, a descriptive color name (e.g., "dark blue at 45%").
+Moonbeam features built-in VoiceOver and keyboard support. Sliders announce their current percentage and (for `Spectrum` providers) a descriptive color name (e.g., `"dark blue, 45%"`).
 
-To support multiple languages, define the following localization keys:
-* **Colors:** `"black"`, `"white"`, `"gray"`, `"red"`, `"orange"`, `"yellow"`, `"green"`, `"cyan"`, `"blue"`, `"purple"`, `"pink"`
-* **Tone modifiers:** `"light"`, `"dark"`, `"bright"`, `"dull"`
-* **Format string:** `"color_name_format"` (Defaults to `"%1$@ %2$@"`, where `%1$@` represents the adjective and `%2$@` represents the base color)
-
-Adjust the VoiceOver increment with the `.colorSliderAccessibilityStep(_:)` modifier.
+Adjust the VoiceOver increment with `.colorSliderAccessibilityStep(_:)`, hide percentages with `.colorSliderAccessibilityPercentageHidden(_:)` or supply custom descriptions with `.colorSliderAccessibilityFormatter(_:)`.
 
 ### Localization
 
 By default, localization keys resolve from the host app's main bundle. Define any of the following custom localization keys:
+
 - **Colors:** `"black"`, `"white"`, `"gray"`, `"red"`, `"orange"`, `"yellow"`, `"green"`, `"cyan"`, `"blue"`, `"purple"`, `"pink"`
 - **Tone modifiers:** `"light"`, `"dark"`, `"bright"`, `"dull"`
 - **Format strings:**
-  - `"color_name_format"` (Defaults to `"%1$@ %2$@"`, combining tone modifier and base color)
-  - `"color_slider_value_format"` (Defaults to `"%1$@, %2$@"`, combining color name and percentage)
+  - `"color_name_format"` (defaults to `"%1$@ %2$@"`, combining tone modifier and base color)
+  - `"color_slider_value_format"` (defaults to `"%1$@, %2$@"`, combining color name and percentage)
 
 ## Structure
 
@@ -264,7 +279,7 @@ Moonbeam/
   │ ├── Environment/
   │ │ ├── ColorSliderDefaults.swift: Global default metrics and constants
   │ │ ├── ColorSliderDimensions.swift: Layout and geometry dimensions for sliders
-  │ │ ├── ColorSliderViewModifiers.swift: Layout-oriented environment keys
+  │ │ ├── ColorSliderViewModifiers.swift: View modifiers for layout, animation and accessibility
   │ │ ├── ShapeModifiers.swift: Shadow and stroke modifiers for component shapes
   │ │ └── Telemetry.swift: Lightweight wrapper for telemetry and non-fatal production logging
   │ ├── Providers/
@@ -286,7 +301,7 @@ Moonbeam/
   │ │ └── ColorSliderShaders.metal: Metal shaders for hardware-accelerated gradient and spectrum rendering
   │ ├── State/
   │ │ ├── ColorSliderLayout.swift: Layout mathematics and state normalization
-  │ │ └── ColorSliderState.swift: State manager handling layout math, gestures and value clamping
+  │ │ └── ColorSliderState.swift: State manager for drag gestures
   │ ├── Styles/
   │ │ ├── ColorSliderStyle.swift: Core protocol and type-erased wrapper for styling
   │ │ ├── ColorSliderStyleConfiguration.swift: Exposes styles to slider state and internal views
@@ -305,10 +320,10 @@ Moonbeam/
   │   ├── ColorSlider.swift: Main color slider view
   │   └── ColorSlider+Initializers.swift: Color slider convenience initializers
   └── MoonbeamShared/
-  ├── include/
-  │ ├── MoonbeamShared.h: Shared C/Metal headers and data structures
-  │ └── module.modulemap: Clang module map for bridging MoonbeamShared
-  └── MoonbeamShared.c: Blank C file to satisfy Swift Package Manager (SPM) requirements
+    ├── include/
+    │ ├── MoonbeamShared.h: Shared C/Metal headers and data structures
+    │ └── module.modulemap: Clang module map for bridging MoonbeamShared
+    └── MoonbeamShared.c: Blank C file to satisfy Swift Package Manager (SPM) requirements
 ```
 </details>
 
