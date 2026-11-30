@@ -13,7 +13,7 @@ import SwiftUI
         }
 
         let midColor = fallback(0.5)
-        let expectedColor = Color.black.mix(with: .white, by: 0.5)
+        let expectedColor = Color.black.mix(with: .white, by: 0.5, in: .device)
 
         #expect(midColor == expectedColor)
     }
@@ -30,7 +30,7 @@ import SwiftUI
         for _ in 0..<100 {
             let position = Double.random(in: 0.0...1.0)
             let calculatedColor = fallback(position)
-            let expectedColor = Color.black.mix(with: .white, by: position)
+            let expectedColor = Color.black.mix(with: .white, by: position, in: .device)
 
             #expect(calculatedColor == expectedColor)
         }

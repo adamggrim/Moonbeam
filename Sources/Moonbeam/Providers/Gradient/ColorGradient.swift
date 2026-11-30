@@ -117,7 +117,7 @@ public struct ColorGradient: ColorProvider {
 
         switch colorSpace {
         case .rgb:
-            let mixed = start.mix(with: end, by: localRatio)
+            let mixed = start.mix(with: end, by: localRatio, in: .device)
             return gamut == .sRGB
                 ? ColorSpaceConverter.clampToSRGB(mixed, in: environment)
                 : mixed
