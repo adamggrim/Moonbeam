@@ -278,8 +278,13 @@ private struct DefaultColorSliderStyleView: View {
                             }
                         }
                     }
-                    .animation(resolvedAnimation) { content in
-                        content.scaleEffect(dynamicScale)
+                    .scaleEffect(dynamicScale)
+                    .transaction(value: configuration.isDragging) { transaction in
+                        if resolvedAnimation == nil {
+                            transaction.animation = nil
+                        } else if configuration.isDragging {
+                            transaction.animation = resolvedAnimation
+                        }
                     }
                     .shadow(
                         color: style.thumbShadow?.color ?? .clear,

@@ -320,27 +320,30 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         let targetValue = resolvedTargetValue(for: value, layout: layout)
 
         let releaseAnimation: Animation? = {
-            guard let baseAnimation = resolvedAnimation else { return nil }
-
-            let targetThumbPosition = layout.thumbPosition(for: targetValue)
-            let distancePoints = targetThumbPosition - layout.liveThumbPosition
-            guard abs(distancePoints) >= 0.001 else { return baseAnimation }
+            guard resolvedAnimation != nil else { return nil }
 
             let horizontalVelocity = layout.layoutDirection == .rightToLeft
                 ? -dragValue.velocity.width
                 : dragValue.velocity.width
             let axisVelocity = axis == .horizontal ? horizontalVelocity : -dragValue.velocity.height
 
+            let targetThumbPosition = layout.thumbPosition(for: targetValue)
+            let distancePoints = targetThumbPosition - layout.liveThumbPosition
+            let maxVelocity = ColorSliderDefaults.maxReleaseInitialVelocity
+
             let normalizedVelocity: Double
             if abs(distancePoints) >= 1.0 {
-                normalizedVelocity = max(-5.0, min(5.0, Double(axisVelocity / distancePoints)))
+                normalizedVelocity = max(-maxVelocity, min(maxVelocity, Double(axisVelocity / distancePoints)))
             } else {
-                normalizedVelocity = 0.0
+                normalizedVelocity = min(
+                    maxVelocity,
+                    Double(abs(axisVelocity) / ColorSliderDefaults.releaseVelocityScaleDistance)
+                )
             }
 
             return .interpolatingSpring(
                 duration: ColorSliderDefaults.releaseSpringDuration,
-                bounce: resolvedRubberBanding ? ColorSliderDefaults.releaseSpringBounce : 0.0,
+                bounce: ColorSliderDefaults.releaseSpringBounce,
                 initialVelocity: normalizedVelocity
             )
         }()

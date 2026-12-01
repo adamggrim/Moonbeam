@@ -64,9 +64,15 @@ public enum ColorSliderDefaults {
     /// The default animation used for slider transitions.
     public static let animation: Animation = .snappy(duration: 0.25)
     /// The duration for the velocity-preserving release spring in seconds.
-    internal static let releaseSpringDuration: Double = 0.3
-    /// The bounce factor for the release spring when rubber banding is enabled.
-    internal static let releaseSpringBounce: Double = 0.15
+    internal static let releaseSpringDuration: Double = 0.4
+    /// The default bounce factor for the drag-release spring.
+    internal static let releaseSpringBounce: Double = 0.4
+    /// The maximum absolute normalized initial velocity passed to the
+    /// drag-release spring.
+    internal static let maxReleaseInitialVelocity: Double = 5.0
+    /// The divisor (in points per second) used to normalize release velocity
+    /// for scale-down bounce when positional travel is negligible.
+    internal static let releaseVelocityScaleDistance: CGFloat = 400.0
     /// Returns the asymptotic maximum distance in points the thumb can move
     /// past a track boundary during rubber banding for a given control size.
     internal static func rubberBandLimit(for controlSize: ControlSize) -> CGFloat {
