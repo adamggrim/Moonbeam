@@ -201,7 +201,7 @@ public extension Spectrum where ColorSpace == HSB {
         saturation: Double = 1.0,
         brightness: Double = 1.0,
         gamut: ColorGamut = .displayP3,
-        accessibilityStrings: SpectrumAccessibilityStrings = SpectrumAccessibilityStrings(),
+        accessibilityStrings: SpectrumAccessibilityStrings = .shared,
         @BendSectionBuilder saturationBends: () -> [BendSection] = { [] },
         @BendSectionBuilder brightnessBends: () -> [BendSection] = { [] }
     ) {
@@ -254,7 +254,7 @@ public extension Spectrum where ColorSpace == Oklch {
         startHue: Double = 0.0,
         endHue: Double = 1.0,
         gamut: ColorGamut = .displayP3,
-        accessibilityStrings: SpectrumAccessibilityStrings = SpectrumAccessibilityStrings(),
+        accessibilityStrings: SpectrumAccessibilityStrings = .shared,
         @BendSectionBuilder lightnessBends: () -> [BendSection] = { [] },
         @BendSectionBuilder chromaBends: () -> [BendSection] = { [] }
     ) {

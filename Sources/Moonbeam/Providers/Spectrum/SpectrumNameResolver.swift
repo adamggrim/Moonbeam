@@ -7,7 +7,7 @@ public struct SpectrumAccessibilityStrings: Sendable {
 
     /// Shared default instance initialized once per process to avoid repeated
     /// bundle lookups.
-    internal static let shared = SpectrumAccessibilityStrings()
+    public static let shared = SpectrumAccessibilityStrings()
 
     /// Resolves a localized accessibility string, first from the specified
     /// bundle, then the package bundle, then the default.
