@@ -199,7 +199,7 @@ import SwiftUI
             layoutDirection: .rightToLeft
         )
         #expect(horizontalMid.thumbOffsetSize == CGSize(width: -15.0, height: 0.0))
-        #expect(horizontalMid.previewOffsetSize == CGSize(width: -5.0, height: -50.0))
+        #expect(horizontalMid.previewOffsetSize == CGSize(width: -5.0, height: -55.0))
 
         let horizontalMin = ColorSliderLayout(
             state: ColorSliderState(),
@@ -225,7 +225,7 @@ import SwiftUI
             layoutDirection: .rightToLeft
         )
         #expect(vertical.thumbOffsetSize == CGSize(width: 0.0, height: -15.0))
-        #expect(vertical.previewOffsetSize == CGSize(width: 50.0, height: -5.0))
+        #expect(vertical.previewOffsetSize == CGSize(width: 55.0, height: -5.0))
         #expect(vertical.previewScaleAnchor == UnitPoint(x: 0.0, y: 0.5))
     }
 
@@ -337,7 +337,7 @@ import SwiftUI
             previewPosition: .bottomTrailing,
             previewSpacing: 12.0
         )
-        #expect(customBottomTrailing.resolvedPreviewOffset == 52.0)
+        #expect(customBottomTrailing.resolvedPreviewOffset == 62.0)
 
         let negativeSpacingNormalized = ColorSliderLayout(
             state: ColorSliderState(),
@@ -348,6 +348,19 @@ import SwiftUI
             previewPosition: .topLeading,
             previewSpacing: -12.0
         )
-        #expect(negativeSpacingNormalized.resolvedPreviewOffset == -52.0)
+        #expect(negativeSpacingNormalized.resolvedPreviewOffset == -62.0)
+
+        let colorOutlineTop = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.5,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: ColorSliderDimensions(length: 100.0, thickness: 20.0, previewSize: 60.0),
+            previewPosition: .topLeading,
+            previewSpacing: 12.0,
+            thumbStyle: .colorOutline(lineWidth: 2.0, padding: 4.0),
+            colorCount: 4
+        )
+        #expect(colorOutlineTop.resolvedPreviewOffset == -58.0)
     }
 }

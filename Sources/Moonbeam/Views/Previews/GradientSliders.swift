@@ -42,7 +42,7 @@ import SwiftUI
             thickness: 40,
             previewSize: 100
         )
-        .colorSliderPreviewPosition(.topLeading, spacing: 40)
+        .colorSliderPreviewPosition(.topLeading, spacing: 20)
     }
 }
 

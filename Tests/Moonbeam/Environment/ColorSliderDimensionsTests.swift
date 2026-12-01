@@ -31,6 +31,20 @@ import SwiftUI
         #expect(resolvedThumbLength == 31.0)
     }
 
+    @Test("Cross-axis length accounts for stroke overhang and clamps to track thickness")
+    func resolvedCrossAxisLength() {
+        let standard = ColorSliderDimensions(thickness: 30.0, thumbLength: 20.0)
+        #expect(standard.resolvedCrossAxisLength(for: .regular, thumbStyle: .standard) == 30.0)
+
+        let outline = ColorSliderDimensions(thickness: 20.0)
+        #expect(
+            outline.resolvedCrossAxisLength(
+                for: .regular,
+                thumbStyle: .colorOutline(lineWidth: 3.0, padding: 4.0)
+            ) == 34.0
+        )
+    }
+
     @Test("Merging dimensions overrides non-nil values and preserves ancestor settings")
     func mergePreservesAncestorValues() {
         var dimensions = ColorSliderDimensions(

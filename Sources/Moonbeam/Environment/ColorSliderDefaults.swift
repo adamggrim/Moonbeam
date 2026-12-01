@@ -27,16 +27,16 @@ public enum ColorSliderDefaults {
         }
     }
 
-    /// Returns the default edge-to-edge spacing between the track and the
-    /// floating color preview for a given control size.
+    /// Returns the default edge-to-edge spacing between the slider's outer
+    /// cross-axis edge and the floating color preview for a given control size.
     public static func previewSpacing(for controlSize: ControlSize) -> CGFloat {
         switch controlSize {
-        case .mini: return 18.0
-        case .small: return 22.0
-        case .regular: return 28.0
-        case .large: return 38.0
-        case .extraLarge: return 48.0
-        @unknown default: return 28.0
+        case .mini: return 12.0
+        case .small: return 14.0
+        case .regular: return 16.0
+        case .large: return 22.0
+        case .extraLarge: return 28.0
+        @unknown default: return 16.0
         }
     }
 

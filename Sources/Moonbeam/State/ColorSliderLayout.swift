@@ -44,6 +44,12 @@ internal struct ColorSliderLayout {
         dimensions.resolvedThumbLength(for: controlSize, thumbStyle: thumbStyle)
     }
 
+    /// The outer cross-axis extent of the slider, accounting for both track
+    /// thickness and thumb geometry.
+    var resolvedCrossAxisLength: CGFloat {
+        dimensions.resolvedCrossAxisLength(for: controlSize, thumbStyle: thumbStyle)
+    }
+
     /// The signed cross-axis offset from the track center to the floating color
     /// preview.
     ///
@@ -51,7 +57,7 @@ internal struct ColorSliderLayout {
     /// positive values place it on the `.bottomTrailing` side.
     var resolvedPreviewOffset: CGFloat {
         let spacing = abs(previewSpacing ?? ColorSliderDefaults.previewSpacing(for: controlSize))
-        let spacingOffset = (resolvedTrackThickness / 2) + (resolvedPreviewSize / 2) + spacing
+        let spacingOffset = (resolvedCrossAxisLength / 2) + (resolvedPreviewSize / 2) + spacing
         return previewPosition == .bottomTrailing ? spacingOffset : -spacingOffset
     }
 

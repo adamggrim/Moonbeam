@@ -116,20 +116,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     /// The cross-axis length of the slider's outer frame, clamped to at least
     /// the track thickness.
     private var resolvedCrossAxisLength: CGFloat {
-        let thumbOuterLength: CGFloat
-        switch resolvedThumbStyle {
-        case .colorOutline(let lineWidth, _):
-            thumbOuterLength = dimensions.resolvedThumbLength(
-                for: controlSize,
-                thumbStyle: resolvedThumbStyle
-            ) + lineWidth
-        case .standard:
-            thumbOuterLength = dimensions.resolvedThumbLength(
-                for: controlSize,
-                thumbStyle: resolvedThumbStyle
-            )
-        }
-        return max(dimensions.resolvedTrackThickness(for: controlSize), thumbOuterLength)
+        dimensions.resolvedCrossAxisLength(for: controlSize, thumbStyle: resolvedThumbStyle)
     }
 
     /// Whether the slider snaps to discrete color blocks. Defaults to `true`

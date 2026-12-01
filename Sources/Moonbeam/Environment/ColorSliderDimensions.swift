@@ -65,6 +65,22 @@ public struct ColorSliderDimensions: Sendable, Equatable {
         }
     }
 
+    /// Calculates the outer cross-axis extent of the slider, including outline
+    /// stroke overhang, clamped to at least the track thickness.
+    internal func resolvedCrossAxisLength(
+        for controlSize: ControlSize,
+        thumbStyle: ColorSliderThumbStyle = .standard
+    ) -> CGFloat {
+        let thumbOuterLength: CGFloat
+        switch thumbStyle {
+        case .colorOutline(let lineWidth, _):
+            thumbOuterLength = resolvedThumbLength(for: controlSize, thumbStyle: thumbStyle) + lineWidth
+        case .standard:
+            thumbOuterLength = resolvedThumbLength(for: controlSize, thumbStyle: thumbStyle)
+        }
+        return max(resolvedTrackThickness(for: controlSize), thumbOuterLength)
+    }
+
     /// Overrides non-`nil` dimension properties while preserving existing
     /// values.
     internal mutating func merge(
