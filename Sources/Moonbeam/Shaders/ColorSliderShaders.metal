@@ -321,20 +321,29 @@ half4 gradientShader(
     float distributeEvenly,
     float gamutFlag
 ) {
+    if (colorsCount <= 0) {
+        return half4(0.0);
+    }
+
     float normalizedPosition = calculateNormalizedPosition(position, size, isVertical);
 
-    if (distributeEvenly > 0.5f && colorsCount > 0) {
+    if (distributeEvenly > 0.5f && colorsCount > 1) {
         float inset = 0.5f / float(colorsCount);
         normalizedPosition = clamp(normalizedPosition, inset, 1.0f - inset);
         normalizedPosition = (normalizedPosition - inset) / (1.0f - 2.0f * inset);
     }
 
-    float scaledPosition = normalizedPosition * float(colorsCount - 1);
-    int index = min(int(scaledPosition), colorsCount - 2);
-    float localRatio = scaledPosition - float(index);
+    float localRatio = 0.0f;
+    half4 startColor = colors[0];
+    half4 endColor = colors[0];
 
-    half4 startColor = colors[index];
-    half4 endColor = colors[index + 1];
+    if (colorsCount >= 2) {
+        float scaledPosition = normalizedPosition * float(colorsCount - 1);
+        int index = min(int(scaledPosition), colorsCount - 2);
+        localRatio = scaledPosition - float(index);
+        startColor = colors[index];
+        endColor = colors[index + 1];
+    }
 
     uint colorSpace = uint(colorSpaceFlag);
     uint gamut = uint(gamutFlag);

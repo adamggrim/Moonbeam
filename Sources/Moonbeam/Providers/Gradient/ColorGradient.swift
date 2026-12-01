@@ -46,7 +46,22 @@ public struct ColorGradient: ColorProvider {
         distributeEvenly: Bool = false,
         gamut: ColorGamut = .displayP3
     ) {
-        precondition(colors.count >= 2, "ColorGradient requires at least two colors.")
+        let shaderColors: [Color]
+        if colors.isEmpty {
+            Telemetry.reportNonFatalError(
+                "Moonbeam: ColorGradient requires at least two colors. Falling back to a clear track."
+            )
+            shaderColors = [.clear, .clear]
+        } else if colors.count == 1 {
+            Telemetry.reportNonFatalError(
+                "Moonbeam: ColorGradient requires at least two colors. Duplicating the single color to render a solid "
+                + "track."
+            )
+            shaderColors = [colors[0], colors[0]]
+        } else {
+            shaderColors = colors
+        }
+
         self.colors = colors
         self.colorSpace = colorSpace
         self.distributeEvenly = distributeEvenly
@@ -72,7 +87,7 @@ public struct ColorGradient: ColorProvider {
             }
             return ShaderLibrary.bundle(.module).gradientShader(
                 .float2(size.width, size.height),
-                .colorArray(colors),
+                .colorArray(shaderColors),
                 .float(isVertical ? 1.0 : 0.0),
                 .float(spaceFlag),
                 .float(distributeEvenly ? 1.0 : 0.0),
@@ -100,20 +115,32 @@ public struct ColorGradient: ColorProvider {
         gamut: ColorGamut,
         in environment: EnvironmentValues
     ) -> Color {
-        var adjustedPosition = max(0.0, min(1.0, position))
-        if distributeEvenly {
-            let inset = 0.5 / Double(colors.count)
-            adjustedPosition = min(max(adjustedPosition, inset), 1.0 - inset)
-            adjustedPosition = (adjustedPosition - inset) / (1.0 - 2.0 * inset)
+        guard let first = colors.first else { return .clear }
+
+        let start: Color
+        let end: Color
+        let localRatio: Double
+
+        if colors.count == 1 {
+            start = first
+            end = first
+            localRatio = 0.0
+        } else {
+            var adjustedPosition = max(0.0, min(1.0, position))
+            if distributeEvenly {
+                let inset = 0.5 / Double(colors.count)
+                adjustedPosition = min(max(adjustedPosition, inset), 1.0 - inset)
+                adjustedPosition = (adjustedPosition - inset) / (1.0 - 2.0 * inset)
+            }
+
+            let step = 1.0 / Double(colors.count - 1)
+            let scaledPosition = adjustedPosition / step
+            let index = min(Int(scaledPosition), colors.count - 2)
+            localRatio = scaledPosition - Double(index)
+
+            start = colors[index]
+            end = colors[index + 1]
         }
-
-        let step = 1.0 / Double(colors.count - 1)
-        let scaledPosition = adjustedPosition / step
-        let index = min(Int(scaledPosition), colors.count - 2)
-        let localRatio = scaledPosition - Double(index)
-
-        let start = colors[index]
-        let end = colors[index + 1]
 
         switch colorSpace {
         case .rgb:

@@ -160,4 +160,16 @@ import SwiftUI
         #expect(sRGBColor.isWithinSRGB())
         #expect(p3Color.oklabChroma() > sRGBColor.oklabChroma())
     }
+
+    @Test("Gradient handles empty and single-color arrays without crashing")
+    func underPopulatedColorArrays() {
+        let emptyGradient = ColorGradient(colors: [], colorSpace: .oklch)
+        #expect(emptyGradient.colors.isEmpty)
+        #expect(emptyGradient.color(at: 0.5) == .clear)
+
+        let singleGradient = ColorGradient(colors: [.red], colorSpace: .rgb, gamut: .sRGB)
+        #expect(singleGradient.colors.count == 1)
+        #expect(singleGradient.color(at: 0.0) == ColorSpaceConverter.clampToSRGB(.red))
+        #expect(singleGradient.color(at: 1.0) == ColorSpaceConverter.clampToSRGB(.red))
+    }
 }
