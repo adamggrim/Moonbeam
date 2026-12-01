@@ -7,6 +7,9 @@ public struct ColorSliderStyleConfiguration {
     /// `0.0` and `1.0`.
     public let value: Double
 
+    /// The resolved color at the slider's current position.
+    public let color: Color
+
     /// A boolean value indicating whether the user is currently dragging the
     /// slider thumb.
     public let isDragging: Bool
@@ -16,6 +19,9 @@ public struct ColorSliderStyleConfiguration {
 
     /// The layout direction of the view.
     public let layoutDirection: LayoutDirection
+
+    /// The resolved visual rendering style of the draggable thumb.
+    public let thumbStyle: ColorSliderThumbStyle
 
     /// The calculated spatial offset for the leading edge of the draggable
     /// thumb.

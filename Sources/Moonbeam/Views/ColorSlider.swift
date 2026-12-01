@@ -190,11 +190,15 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
                 rubberBanding: resolvedRubberBanding
             )
 
+            let currentColor = calculatedColor(layout: layout)
+
             let configuration = ColorSliderStyleConfiguration(
                 value: value,
+                color: currentColor,
                 isDragging: sliderState.isDragging,
                 axis: axis,
                 layoutDirection: layoutDirection,
+                thumbStyle: resolvedThumbStyle,
                 thumbOffset: layout.thumbOffsetSize,
                 previewOffset: layout.previewOffsetSize,
                 previewScaleAnchor: layout.previewScaleAnchor,
@@ -233,7 +237,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
                             preview
                         } else if Preview.self == ColorPreviewView.self {
                             ColorPreviewView(
-                                currentColor: calculatedColor(layout: layout),
+                                currentColor: currentColor,
                                 dimensions: resolvedDimensions
                             )
                         }

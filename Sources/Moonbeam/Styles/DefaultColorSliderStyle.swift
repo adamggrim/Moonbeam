@@ -191,15 +191,10 @@ private struct DefaultColorSliderStyleView: View {
     let style: DefaultColorSliderStyle
     let configuration: ColorSliderStyleConfiguration
 
-    @Environment(\.colorSliderThumbStyle) private var thumbStyle
     @Environment(\.colorSliderDimensions) private var dimensions
     @Environment(\.controlSize) private var controlSize
     @Environment(\.colorSliderAnimation) private var animation
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var resolvedThumbStyle: ColorSliderThumbStyle {
-        ColorSliderThumbStyle.resolved(thumbStyle, colorCount: configuration.colorCount)
-    }
 
     private var resolvedAnimation: Animation? {
         reduceMotion ? nil : animation
@@ -227,7 +222,7 @@ private struct DefaultColorSliderStyleView: View {
                     let dynamicScale: CGFloat = configuration.isDragging ? dimensions.thumbDragScale : 1.0
 
                     Group {
-                        switch resolvedThumbStyle {
+                        switch configuration.thumbStyle {
                         case .colorOutline(let lineWidth, let padding):
                             let strokeStyle = style.thumbStroke?.style ?? style.thumbFill
                             let strokeWidth = style.thumbStroke?.lineWidth ?? lineWidth
@@ -386,7 +381,7 @@ private struct DefaultColorSliderStyleView: View {
 
     private var resolvedThumbShape: AnyShape {
         if let shape = style.thumbShape { return shape }
-        switch resolvedThumbStyle {
+        switch configuration.thumbStyle {
         case .colorOutline(let lineWidth, let padding):
             return AnyShape(resolvedColorOutlineShape(lineWidth: lineWidth, padding: padding))
         case .standard:

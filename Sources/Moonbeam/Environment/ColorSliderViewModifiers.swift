@@ -68,22 +68,22 @@ private struct RubberBandingKey: EnvironmentKey {
 private struct TapToSeekKey: EnvironmentKey { static let defaultValue: Bool = false }
 
 extension EnvironmentValues {
-    var colorSliderThumbStyle: ColorSliderThumbStyle? {
+    public internal(set) var colorSliderThumbStyle: ColorSliderThumbStyle? {
         get { self[ThumbStyleKey.self] }
         set { self[ThumbStyleKey.self] = newValue }
     }
 
-    var colorSliderSnapsToColor: Bool? {
+    public internal(set) var colorSliderSnapsToColor: Bool? {
         get { self[SnapToColorKey.self] }
         set { self[SnapToColorKey.self] = newValue }
     }
 
-    var colorSliderRubberBanding: Bool? {
+    public internal(set) var colorSliderRubberBanding: Bool? {
         get { self[RubberBandingKey.self] }
         set { self[RubberBandingKey.self] = newValue }
     }
 
-    var colorSliderTapToSeek: Bool {
+    public internal(set) var colorSliderTapToSeek: Bool {
         get { self[TapToSeekKey.self] }
         set { self[TapToSeekKey.self] = newValue }
     }
@@ -93,17 +93,17 @@ extension EnvironmentValues {
         set { self[AccessibilityFormatterKey.self] = newValue }
     }
 
-    var colorSliderPreviewPosition: PreviewPosition? {
+    public internal(set) var colorSliderPreviewPosition: PreviewPosition? {
         get { self[PreviewPositionKey.self] }
         set { self[PreviewPositionKey.self] = newValue }
     }
 
-    var colorSliderPreviewSpacing: CGFloat? {
+    public internal(set) var colorSliderPreviewSpacing: CGFloat? {
         get { self[PreviewSpacingKey.self] }
         set { self[PreviewSpacingKey.self] = newValue }
     }
 
-    var colorSliderDimensions: ColorSliderDimensions {
+    public internal(set) var colorSliderDimensions: ColorSliderDimensions {
         get { self[DimensionsKey.self] }
         set { self[DimensionsKey.self] = newValue }
     }
@@ -118,7 +118,7 @@ extension EnvironmentValues {
         set { self[AccessibilityStepKey.self] = newValue }
     }
 
-    var colorSliderAnimation: Animation? {
+    public internal(set) var colorSliderAnimation: Animation? {
         get { self[AnimationKey.self] }
         set { self[AnimationKey.self] = newValue }
     }

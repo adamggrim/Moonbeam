@@ -39,7 +39,7 @@ public struct ColorSliderDimensions: Sendable, Equatable {
     ///
     /// - Parameter controlSize: The active control size from the environment.
     /// - Returns: The resolved track thickness in points.
-    internal func resolvedTrackThickness(for controlSize: ControlSize) -> CGFloat {
+    public func resolvedTrackThickness(for controlSize: ControlSize) -> CGFloat {
         thickness ?? ColorSliderDefaults.trackThickness(for: controlSize)
     }
 
@@ -53,7 +53,7 @@ public struct ColorSliderDimensions: Sendable, Equatable {
     ///   - controlSize: The active control size from the environment.
     ///   - thumbStyle: The active thumb style from the environment.
     /// - Returns: The resolved thumb length in points.
-    internal func resolvedThumbLength(
+    public func resolvedThumbLength(
         for controlSize: ControlSize,
         thumbStyle: ColorSliderThumbStyle = .standard
     ) -> CGFloat {
@@ -67,7 +67,7 @@ public struct ColorSliderDimensions: Sendable, Equatable {
 
     /// Calculates the outer cross-axis extent of the slider, including outline
     /// stroke overhang, clamped to at least the track thickness.
-    internal func resolvedCrossAxisLength(
+    public func resolvedCrossAxisLength(
         for controlSize: ControlSize,
         thumbStyle: ColorSliderThumbStyle = .standard
     ) -> CGFloat {
