@@ -15,6 +15,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     private static var dragCoordinateSpace: NamedCoordinateSpace { .named("MoonbeamColorSliderDragSpace") }
 
     @State private var sliderState = ColorSliderState()
+    @GestureState private var isGestureActive = false
 
     @Environment(\.self) private var environment
     @Environment(\.colorSliderStyle) private var style
@@ -219,6 +220,9 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
                     )
                     .gesture(
                         DragGesture(minimumDistance: minimumDragDistance, coordinateSpace: Self.dragCoordinateSpace)
+                            .updating($isGestureActive) { _, state, _ in
+                                state = true
+                            }
                             .onChanged { onDragChanged($0, layout: layout) }
                             .onEnded { onDragEnded($0, layout: layout) }
                     )
@@ -245,6 +249,17 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
                     } else if transaction.animation == nil {
                         transaction.animation = resolvedAnimation
                     }
+                }
+                .onChange(of: isGestureActive) { _, isActive in
+                    if !isActive, sliderState.isDragging {
+                        onDragCancelled(layout: layout)
+                    }
+                }
+                .onDisappear {
+                    guard sliderState.isDragging else { return }
+                    sliderState.finalizeDrag()
+                    value = resolvedTargetValue(for: value, layout: layout)
+                    onEditingChanged(false)
                 }
                 .opacity(isEnabled ? 1.0 : 0.5)
                 .grayscale(isEnabled ? 0.0 : 0.99)
@@ -349,6 +364,17 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         }()
 
         withAnimation(releaseAnimation) {
+            sliderState.finalizeDrag()
+            value = targetValue
+        }
+        onEditingChanged(false)
+    }
+
+    /// Resets drag state if the system interrupts or cancels an active drag
+    /// before `onEnded` fires.
+    private func onDragCancelled(layout: ColorSliderLayout) {
+        let targetValue = resolvedTargetValue(for: value, layout: layout)
+        withAnimation(resolvedAnimation) {
             sliderState.finalizeDrag()
             value = targetValue
         }
