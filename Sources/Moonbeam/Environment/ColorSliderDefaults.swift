@@ -67,12 +67,22 @@ public enum ColorSliderDefaults {
     internal static let releaseSpringDuration: Double = 0.3
     /// The bounce factor for the release spring when rubber banding is enabled.
     internal static let releaseSpringBounce: Double = 0.15
-    /// The default asymptotic maximum distance in points the thumb can move
-    /// past a track boundary during rubber banding.
-    internal static let rubberBandLimit: CGFloat = 24.0
+    /// Returns the asymptotic maximum distance in points the thumb can move
+    /// past a track boundary during rubber banding for a given control size.
+    internal static func rubberBandLimit(for controlSize: ControlSize) -> CGFloat {
+        switch controlSize {
+        case .mini: return 4.0
+        case .small: return 5.0
+        case .regular: return 6.0
+        case .large: return 8.0
+        case .extraLarge: return 10.0
+        @unknown default: return 6.0
+        }
+    }
+
     /// The default resistance coefficient controlling how quickly the thumb
     /// slows down past a track boundary during rubber banding.
-    internal static let rubberBandResistance: CGFloat = 0.55
+    internal static let rubberBandResistance: CGFloat = 0.3
     /// The minimum interactive touch target size in points.
     public static let minimumTouchTarget: CGFloat = 44.0
 }

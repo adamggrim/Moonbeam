@@ -130,18 +130,20 @@ internal struct ColorSliderLayout {
             return min(max(liveContainerThumbDrag, minPosition), maxPosition)
         }
 
+        let limit = ColorSliderDefaults.rubberBandLimit(for: controlSize)
+
         if liveContainerThumbDrag < minPosition {
             let overflow = minPosition - liveContainerThumbDrag
             return minPosition - Self.rubberBandOffset(
                 overflow,
-                limit: ColorSliderDefaults.rubberBandLimit,
+                limit: limit,
                 resistance: ColorSliderDefaults.rubberBandResistance
             )
         } else if liveContainerThumbDrag > maxPosition {
             let overflow = liveContainerThumbDrag - maxPosition
             return maxPosition + Self.rubberBandOffset(
                 overflow,
-                limit: ColorSliderDefaults.rubberBandLimit,
+                limit: limit,
                 resistance: ColorSliderDefaults.rubberBandResistance
             )
         }

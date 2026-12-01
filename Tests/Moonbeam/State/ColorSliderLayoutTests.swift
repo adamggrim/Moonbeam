@@ -279,10 +279,12 @@ import SwiftUI
         )
         let expectedOffset = ColorSliderLayout.rubberBandOffset(
             45.0,
-            limit: ColorSliderDefaults.rubberBandLimit,
+            limit: ColorSliderDefaults.rubberBandLimit(for: .regular),
             resistance: ColorSliderDefaults.rubberBandResistance
         )
         #expect(abs(rubberBandedLeading.liveThumbPosition - (-expectedOffset)) < 0.0001)
+        #expect(ColorSliderDefaults.rubberBandLimit(for: .mini) < ColorSliderDefaults.rubberBandLimit(for: .regular))
+        #expect(ColorSliderDefaults.rubberBandLimit(for: .regular) < ColorSliderDefaults.rubberBandLimit(for: .extraLarge))
         #expect(rubberBandedLeading.liveColorPosition == 0.0)
 
         var trailingState = ColorSliderState()
