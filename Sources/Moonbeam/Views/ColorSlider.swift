@@ -15,6 +15,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     private static var dragCoordinateSpace: NamedCoordinateSpace { .named("MoonbeamColorSliderDragSpace") }
 
     @State private var sliderState = ColorSliderState()
+    @State private var measuredLength: CGFloat = 0
     @GestureState private var isGestureActive = false
 
     @Environment(\.self) private var environment
@@ -167,139 +168,141 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     }
 
     public var body: some View {
-        GeometryReader { proxy in
-            let dynamicLength = axis == .horizontal ? proxy.size.width : proxy.size.height
-            let resolvedDimensions: ColorSliderDimensions = {
-                var d = dimensions
-                d.length = d.length ?? dynamicLength
-                return d
-            }()
+        let resolvedDimensions: ColorSliderDimensions = {
+            var d = dimensions
+            d.length = d.length ?? measuredLength
+            return d
+        }()
 
-            let layout = ColorSliderLayout(
-                state: sliderState,
-                value: value,
-                axis: axis,
-                controlSize: controlSize,
-                dimensions: resolvedDimensions,
-                previewPosition: previewPosition,
-                previewSpacing: previewSpacing,
-                layoutDirection: layoutDirection,
-                thumbStyle: resolvedThumbStyle,
-                colorCount: colorCount,
-                rubberBanding: resolvedRubberBanding
-            )
+        let layout = ColorSliderLayout(
+            state: sliderState,
+            value: value,
+            axis: axis,
+            controlSize: controlSize,
+            dimensions: resolvedDimensions,
+            previewPosition: previewPosition,
+            previewSpacing: previewSpacing,
+            layoutDirection: layoutDirection,
+            thumbStyle: resolvedThumbStyle,
+            colorCount: colorCount,
+            rubberBanding: resolvedRubberBanding
+        )
 
-            let currentColor = calculatedColor(layout: layout)
+        let currentColor = calculatedColor(layout: layout)
 
-            let configuration = ColorSliderStyleConfiguration(
-                value: value,
-                color: currentColor,
-                isDragging: sliderState.isDragging,
-                axis: axis,
-                layoutDirection: layoutDirection,
-                thumbStyle: resolvedThumbStyle,
-                thumbOffset: layout.thumbOffsetSize,
-                previewOffset: layout.previewOffsetSize,
-                previewScaleAnchor: layout.previewScaleAnchor,
-                colorCount: colorCount,
-                track: ColorSliderStyleConfiguration.Track(
-                    TrackView(
-                        colorProvider: colorProvider,
-                        dimensions: resolvedDimensions,
-                        axis: axis
-                    )
-                    .contentShape(Rectangle())
-                    .gesture(
-                        SpatialTapGesture(coordinateSpace: .local)
-                            .onEnded { onTrackTapped($0.location, layout: layout) },
-                        including: tapToSeek ? .all : .none
-                    )
-                ),
-                thumb: ColorSliderStyleConfiguration.Thumb(
-                    ThumbView(
-                        axis: axis,
-                        resolvedThumbThickness: layout.resolvedThumbThickness,
-                        resolvedThumbLength: layout.resolvedThumbLength
-                    )
-                    .gesture(
-                        DragGesture(minimumDistance: minimumDragDistance, coordinateSpace: Self.dragCoordinateSpace)
-                            .updating($isGestureActive) { _, state, _ in
-                                state = true
-                            }
-                            .onChanged { onDragChanged($0, layout: layout) }
-                            .onEnded { onDragEnded($0, layout: layout) }
-                    )
-                ),
-                preview: ColorSliderStyleConfiguration.Preview(
-                    Group {
-                        if let preview {
-                            preview
-                        } else if Preview.self == ColorPreviewView.self {
-                            ColorPreviewView(
-                                currentColor: currentColor,
-                                dimensions: resolvedDimensions
-                            )
+        let configuration = ColorSliderStyleConfiguration(
+            value: value,
+            color: currentColor,
+            isDragging: sliderState.isDragging,
+            axis: axis,
+            layoutDirection: layoutDirection,
+            thumbStyle: resolvedThumbStyle,
+            thumbOffset: layout.thumbOffsetSize,
+            previewOffset: layout.previewOffsetSize,
+            previewScaleAnchor: layout.previewScaleAnchor,
+            colorCount: colorCount,
+            track: ColorSliderStyleConfiguration.Track(
+                TrackView(
+                    colorProvider: colorProvider,
+                    dimensions: resolvedDimensions,
+                    axis: axis
+                )
+                .contentShape(Rectangle())
+                .gesture(
+                    SpatialTapGesture(coordinateSpace: .local)
+                        .onEnded { onTrackTapped($0.location, layout: layout) },
+                    including: tapToSeek ? .all : .none
+                )
+            ),
+            thumb: ColorSliderStyleConfiguration.Thumb(
+                ThumbView(
+                    axis: axis,
+                    resolvedThumbThickness: layout.resolvedThumbThickness,
+                    resolvedThumbLength: layout.resolvedThumbLength
+                )
+                .gesture(
+                    DragGesture(minimumDistance: minimumDragDistance, coordinateSpace: Self.dragCoordinateSpace)
+                        .updating($isGestureActive) { _, state, _ in
+                            state = true
                         }
-                    }
+                        .onChanged { onDragChanged($0, layout: layout) }
+                        .onEnded { onDragEnded($0, layout: layout) }
                 )
+            ),
+            preview: ColorSliderStyleConfiguration.Preview(
+                Group {
+                    if let preview {
+                        preview
+                    } else if Preview.self == ColorPreviewView.self {
+                        ColorPreviewView(
+                            currentColor: currentColor,
+                            dimensions: resolvedDimensions
+                        )
+                    }
+                }
             )
-
-            style(configuration)
-                .coordinateSpace(Self.dragCoordinateSpace)
-                .transaction(value: value) { transaction in
-                    if sliderState.isDragging || reduceMotion {
-                        transaction.animation = nil
-                    }
-                }
-                .onChange(of: isGestureActive) { _, isActive in
-                    if !isActive, sliderState.isDragging {
-                        onDragCancelled(layout: layout)
-                    }
-                }
-                .onDisappear {
-                    guard sliderState.isDragging else { return }
-                    sliderState.finalizeDrag()
-                    value = resolvedTargetValue(for: value, layout: layout)
-                    onEditingChanged(false)
-                }
-                .opacity(isEnabled ? 1.0 : 0.5)
-                .grayscale(isEnabled ? 0.0 : 0.99)
-                .sensoryFeedback(.selection, trigger: discreteIndex(layout: layout))
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityValue({
-            let defaultName = colorProvider.accessibilityColorName(for: value)
-
-            if let formatter = accessibilityFormatter {
-                return Text(formatter(value, defaultName))
-            }
-
-            let percentage = value.formatted(.percent)
-            if let colorName = defaultName {
-                if hidePercentage { return Text(colorName) }
-
-                let format = SpectrumAccessibilityStrings.localized(
-                    "color_slider_value_format",
-                    defaultValue: "%1$@, %2$@"
-                )
-                return Text(String(format: format, colorName, percentage))
-            }
-            return hidePercentage ? Text("") : Text(percentage)
-        }())
-        .accessibilityAdjustableAction(accessibilityAdjust)
-        .accessibilityLabel(label)
-        .frame(
-            width: axis == .vertical ? resolvedCrossAxisLength : dimensions.length,
-            height: axis == .horizontal ? resolvedCrossAxisLength : dimensions.length
         )
-        .frame(
-            maxWidth: axis == .horizontal && dimensions.length == nil ? .infinity : nil,
-            maxHeight: axis == .vertical && dimensions.length == nil ? .infinity : nil
-        )
-        .focusable(isEnabled)
-        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, .home, .end]) { press in
-            handleKeyPress(press)
-        }
+
+        style(configuration)
+            .coordinateSpace(Self.dragCoordinateSpace)
+            .transaction(value: value) { transaction in
+                if sliderState.isDragging || reduceMotion {
+                    transaction.animation = nil
+                }
+            }
+            .onChange(of: isGestureActive) { _, isActive in
+                if !isActive, sliderState.isDragging {
+                    onDragCancelled(layout: layout)
+                }
+            }
+            .onDisappear {
+                guard sliderState.isDragging else { return }
+                sliderState.finalizeDrag()
+                value = resolvedTargetValue(for: value, layout: layout)
+                onEditingChanged(false)
+            }
+            .opacity(isEnabled ? 1.0 : 0.5)
+            .grayscale(isEnabled ? 0.0 : 0.99)
+            .sensoryFeedback(.selection, trigger: discreteIndex(layout: layout))
+            .accessibilityElement(children: .ignore)
+            .accessibilityValue({
+                let defaultName = colorProvider.accessibilityColorName(for: value)
+
+                if let formatter = accessibilityFormatter {
+                    return Text(formatter(value, defaultName))
+                }
+
+                let percentage = value.formatted(.percent)
+                if let colorName = defaultName {
+                    if hidePercentage { return Text(colorName) }
+
+                    let format = SpectrumAccessibilityStrings.localized(
+                        "color_slider_value_format",
+                        defaultValue: "%1$@, %2$@"
+                    )
+                    return Text(String(format: format, colorName, percentage))
+                }
+                return hidePercentage ? Text("") : Text(percentage)
+            }())
+            .accessibilityAdjustableAction(accessibilityAdjust)
+            .accessibilityLabel(label)
+            .frame(
+                width: axis == .vertical ? resolvedCrossAxisLength : dimensions.length,
+                height: axis == .horizontal ? resolvedCrossAxisLength : dimensions.length
+            )
+            .frame(
+                maxWidth: axis == .horizontal && dimensions.length == nil ? .infinity : nil,
+                maxHeight: axis == .vertical && dimensions.length == nil ? .infinity : nil
+            )
+            .onGeometryChange(for: CGFloat.self) { [axis] proxy in
+                axis == .horizontal ? proxy.size.width : proxy.size.height
+            } action: { newLength in
+                measuredLength = newLength
+            }
+            .focusable(isEnabled)
+            .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, .home, .end]) { press in
+                handleKeyPress(press)
+            }
     }
 
     private var resolvedAnimation: Animation? {
