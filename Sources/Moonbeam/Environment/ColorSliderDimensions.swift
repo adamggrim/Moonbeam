@@ -34,6 +34,27 @@ public struct ColorSliderDimensions: Sendable, Equatable {
     /// The scale applied to the thumb during an active drag interaction.
     public var thumbDragScale: CGFloat = ColorSliderDefaults.thumbDragScale
 
+    /// Initializes layout dimensions for a color slider.
+    public init(
+        length: CGFloat? = nil,
+        thickness: CGFloat? = nil,
+        cornerRadius: CGFloat? = nil,
+        thumbThickness: CGFloat? = nil,
+        thumbLength: CGFloat? = nil,
+        previewSize: CGFloat? = nil,
+        previewHiddenScale: CGFloat = ColorSliderDefaults.previewHiddenScale,
+        thumbDragScale: CGFloat = ColorSliderDefaults.thumbDragScale
+    ) {
+        self.length = length
+        self.thickness = thickness
+        self.cornerRadius = cornerRadius
+        self.thumbThickness = thumbThickness
+        self.thumbLength = thumbLength
+        self.previewSize = previewSize
+        self.previewHiddenScale = previewHiddenScale
+        self.thumbDragScale = thumbDragScale
+    }
+
     /// Calculates the resolved track thickness, falling back to the control
     /// size default if there is no provided thickness.
     ///

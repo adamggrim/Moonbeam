@@ -13,7 +13,10 @@ public struct ColorPreviewView: View {
     /// - Parameters:
     ///   - currentColor: The color displayed in the preview.
     ///   - dimensions: The dimensions for the preview's size and position.
-    public init(currentColor: Color, dimensions: ColorSliderDimensions) {
+    public init(
+        currentColor: Color,
+        dimensions: ColorSliderDimensions = ColorSliderDimensions()
+    ) {
         self.currentColor = currentColor
         self.dimensions = dimensions
     }
