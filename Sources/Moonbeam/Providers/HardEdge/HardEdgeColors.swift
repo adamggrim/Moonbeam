@@ -39,7 +39,12 @@ public extension ColorProvider {
         into steps: Int,
         in environment: EnvironmentValues = EnvironmentValues()
     ) -> HardEdgeColors {
-        guard steps > 1 else { return HardEdgeColors(colors: []) }
+        guard steps > 1 else {
+            Telemetry.reportNonFatalError(
+                "Moonbeam: hardEdge(into:) requires at least 2 steps (received \(steps)). Returning an empty color array."
+            )
+            return HardEdgeColors(colors: [])
+        }
 
         switch self.colorSource {
         case .array(let colors):

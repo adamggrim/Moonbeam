@@ -208,7 +208,7 @@ public extension View {
     /// Applies only to discrete color providers such as `HardEdgeColors`.
     /// Defaults to `true` for `.colorOutline` thumbs and `false` for
     /// `.standard` thumbs.
-    func colorSliderSnapsToColor(_ snaps: Bool) -> some View {
+    func colorSliderSnapsToColor(_ snaps: Bool = true) -> some View {
         environment(\.colorSliderSnapsToColor, snaps)
     }
 
