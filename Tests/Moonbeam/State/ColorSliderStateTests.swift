@@ -93,4 +93,51 @@ import Foundation
 
         #expect(state.isDragging == false)
     }
+
+    @Test("Tap-to-seek defers 1:1 scrubbing and boundary rubber banding until movement exceeds slop")
+    func trackSeekTransitionsToScrubbingAfterSlop() {
+        var state = ColorSliderState()
+        state.beginTrackSeek(at: 0.0)
+
+        let seekingLayout = ColorSliderLayout(
+            state: state,
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: ColorSliderDimensions(length: 100.0, thickness: 10.0),
+            previewPosition: nil,
+            previewSpacing: nil,
+            rubberBanding: true
+        )
+
+        #expect(state.isDragging == true)
+        #expect(state.isScrubbing == false)
+        #expect(seekingLayout.liveThumbPosition == 0.0)
+
+        let movedUnderSlop = state.updateTrackDrag(translation: -2.0, slop: 4.0)
+        #expect(movedUnderSlop == false)
+        #expect(state.isScrubbing == false)
+        #expect(state.liveContainerDrag == 0.0)
+
+        let movedPastSlop = state.updateTrackDrag(translation: -10.0, slop: 4.0)
+        #expect(movedPastSlop == true)
+        #expect(state.isScrubbing == true)
+        #expect(state.liveContainerDrag == -10.0)
+
+        let scrubbingLayout = ColorSliderLayout(
+            state: state,
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: ColorSliderDimensions(length: 100.0, thickness: 10.0),
+            previewPosition: nil,
+            previewSpacing: nil,
+            rubberBanding: true
+        )
+        #expect(scrubbingLayout.liveThumbPosition < 0.0)
+
+        state.finalizeDrag()
+        #expect(state.isDragging == false)
+        #expect(state.isScrubbing == false)
+    }
 }

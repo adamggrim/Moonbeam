@@ -94,6 +94,9 @@ public enum ColorSliderDefaults {
     /// The asymptotic maximum fraction of the thumb's main-axis length that
     /// compresses against the track boundary.
     internal static let maxSquashFraction: CGFloat = 0.16
+    /// The minimum main-axis movement in points required before a track press
+    /// transitions from tap-to-seek into 1:1 finger scrubbing.
+    internal static let trackDragSlop: CGFloat = 4.0
     /// The minimum interactive touch target size in points.
     public static let minimumTouchTarget: CGFloat = 44.0
 }
