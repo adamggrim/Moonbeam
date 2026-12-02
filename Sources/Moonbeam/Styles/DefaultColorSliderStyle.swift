@@ -217,87 +217,107 @@ private struct DefaultColorSliderStyleView: View {
                 )
 
             configuration.thumb
-                .modifier(
-                    SquashThumbModifier(
-                        mainAxisOffset: configuration.thumbMainAxisOffset,
-                        bounds: configuration.thumbMainAxisBounds,
-                        thumbSize: configuration.thumbSize,
-                        axis: configuration.axis,
-                        layoutDirection: configuration.layoutDirection,
-                        maxSquash: configuration.rubberBanding ? ColorSliderDefaults.maxSquashFraction : 0,
-                        hoverShape: resolvedThumbShape
-                    ) { squashedSize in
-                        let dynamicScale: CGFloat = configuration.isDragging ? dimensions.thumbDragScale : 1.0
-
-                        Group {
-                            switch configuration.thumbStyle {
-                            case .colorOutline(let lineWidth, let padding):
-                                let strokeStyle = style.thumbStroke?.style ?? style.thumbFill
-                                let strokeWidth = style.thumbStroke?.lineWidth ?? lineWidth
-                                if let customShape = style.thumbShape {
-                                    customShape.stroke(strokeStyle, lineWidth: strokeWidth)
-                                } else {
-                                    resolvedColorOutlineShape(lineWidth: lineWidth, padding: padding)
-                                        .stroke(strokeStyle, lineWidth: strokeWidth)
-                                        .transaction(value: configuration.value) { transaction in
-                                            if configuration.isDragging || reduceMotion {
-                                                transaction.animation = nil
-                                            }
-                                        }
-                                }
-
-                            case .standard:
-                                let shape = resolvedThumbShape
-                                let isLiquidGlassActive: Bool = {
-                                    if #available(iOS 26.0, macOS 26.0, *) {
-                                        return style.liquidGlassThumb == .always
-                                            || (style.liquidGlassThumb == .dragging && configuration.isDragging)
-                                    }
-                                    return false
-                                }()
+                .overlay {
+                    Color.clear
+                        .frame(width: configuration.thumbSize.width, height: configuration.thumbSize.height)
+                        .modifier(
+                            SquashThumbModifier(
+                                mainAxisOffset: configuration.thumbMainAxisOffset,
+                                bounds: configuration.thumbMainAxisBounds,
+                                thumbSize: configuration.thumbSize,
+                                axis: configuration.axis,
+                                maxSquash: configuration.rubberBanding ? ColorSliderDefaults.maxSquashFraction : 0
+                            ) { squashedSize in
+                                let dynamicScale: CGFloat = configuration.isDragging ? dimensions.thumbDragScale : 1.0
 
                                 Group {
-#if compiler(>=6.2)
-                                    if #available(iOS 26.0, macOS 26.0, *), style.liquidGlassThumb != .disabled {
-                                        Color.clear
-                                            .glassEffect(
-                                                isLiquidGlassActive ? .regular.interactive(true) : .identity, in: shape
-                                            )
-                                            .overlay(shape.fill(style.thumbFill).opacity(isLiquidGlassActive ? 0.0 : 1.0))
-                                            .transaction(value: isLiquidGlassActive) { transaction in
-                                                transaction.animation = resolvedAnimation
+                                    switch configuration.thumbStyle {
+                                    case .colorOutline(let lineWidth, let padding):
+                                        let strokeStyle = style.thumbStroke?.style ?? style.thumbFill
+                                        let strokeWidth = style.thumbStroke?.lineWidth ?? lineWidth
+                                        if let customShape = style.thumbShape {
+                                            customShape.stroke(strokeStyle, lineWidth: strokeWidth)
+                                        } else {
+                                            resolvedColorOutlineShape(lineWidth: lineWidth, padding: padding)
+                                                .stroke(strokeStyle, lineWidth: strokeWidth)
+                                                .transaction(value: configuration.value) { transaction in
+                                                    if configuration.isDragging || reduceMotion {
+                                                        transaction.animation = nil
+                                                    } else {
+                                                        transaction.animation = resolvedAnimation
+                                                    }
+                                                }
+                                        }
+
+                                    case .standard:
+                                        let shape = resolvedThumbShape
+                                        let isLiquidGlassActive: Bool = {
+                                            if #available(iOS 26.0, macOS 26.0, *) {
+                                                return style.liquidGlassThumb == .always
+                                                    || (style.liquidGlassThumb == .dragging && configuration.isDragging)
                                             }
-                                    } else {
-                                        shape.fill(style.thumbFill)
-                                    }
+                                            return false
+                                        }()
+
+                                        Group {
+#if compiler(>=6.2)
+                                            if #available(iOS 26.0, macOS 26.0, *), style.liquidGlassThumb != .disabled {
+                                                Color.clear
+                                                    .glassEffect(
+                                                        isLiquidGlassActive ? .regular.interactive(true) : .identity, in: shape
+                                                    )
+                                                    .overlay(shape.fill(style.thumbFill).opacity(isLiquidGlassActive ? 0.0 : 1.0))
+                                                    .transaction(value: isLiquidGlassActive) { transaction in
+                                                        transaction.animation = resolvedAnimation
+                                                    }
+                                            } else {
+                                                shape.fill(style.thumbFill)
+                                            }
 #else
-                                    shape.fill(style.thumbFill)
+                                            shape.fill(style.thumbFill)
 #endif
-                                }
-                                .overlay {
-                                    if let stroke = style.thumbStroke {
-                                        shape.stroke(stroke.style, lineWidth: stroke.lineWidth)
+                                        }
+                                        .overlay {
+                                            if let stroke = style.thumbStroke {
+                                                shape.stroke(stroke.style, lineWidth: stroke.lineWidth)
+                                            }
+                                        }
                                     }
                                 }
+                                .frame(width: squashedSize.width, height: squashedSize.height)
+                                .scaleEffect(dynamicScale)
+                                .transaction(value: configuration.isDragging) { transaction in
+                                    if resolvedAnimation == nil {
+                                        transaction.animation = nil
+                                    } else if configuration.isDragging {
+                                        transaction.animation = resolvedAnimation
+                                    }
+                                }
+                                .shadow(
+                                    color: style.thumbShadow?.color ?? .clear,
+                                    radius: style.thumbShadow?.radius ?? 0,
+                                    x: style.thumbShadow?.x ?? 0,
+                                    y: style.thumbShadow?.y ?? 0
+                                )
+                                .allowsHitTesting(false)
                             }
-                        }
-                        .frame(width: squashedSize.width, height: squashedSize.height)
-                        .scaleEffect(dynamicScale)
-                        .transaction(value: configuration.isDragging) { transaction in
-                            if resolvedAnimation == nil {
-                                transaction.animation = nil
-                            } else if configuration.isDragging {
-                                transaction.animation = resolvedAnimation
-                            }
-                        }
-                        .shadow(
-                            color: style.thumbShadow?.color ?? .clear,
-                            radius: style.thumbShadow?.radius ?? 0,
-                            x: style.thumbShadow?.x ?? 0,
-                            y: style.thumbShadow?.y ?? 0
                         )
-                        .allowsHitTesting(false)
-                    }
+                        .transaction(value: configuration.thumbMainAxisOffset) { transaction in
+                            transaction.animation = configuration.thumbMomentumAnimation
+                        }
+                }
+#if !os(macOS)
+                .contentShape(.hoverEffect, resolvedThumbShape)
+                .hoverEffect()
+#endif
+                .modifier(
+                    ThumbPositionModifier(
+                        mainAxisOffset: configuration.thumbMainAxisOffset,
+                        bounds: configuration.thumbMainAxisBounds,
+                        axis: configuration.axis,
+                        layoutDirection: configuration.layoutDirection,
+                        clampsToBounds: configuration.rubberBanding
+                    )
                 )
 
             configuration.preview
@@ -403,14 +423,39 @@ private struct DefaultColorSliderStyleView: View {
     }
 }
 
+private struct ThumbPositionModifier: ViewModifier, Animatable {
+    var mainAxisOffset: CGFloat
+    let bounds: ClosedRange<CGFloat>?
+    let axis: Axis
+    let layoutDirection: LayoutDirection
+    let clampsToBounds: Bool
+
+    nonisolated var animatableData: CGFloat {
+        get { mainAxisOffset }
+        set { mainAxisOffset = newValue }
+    }
+
+    private var resolvedOffset: CGFloat {
+        guard clampsToBounds, let bounds else { return mainAxisOffset }
+        return min(max(mainAxisOffset, bounds.lowerBound), bounds.upperBound)
+    }
+
+    func body(content: Content) -> some View {
+        let offset = resolvedOffset
+        let isRTL = layoutDirection == .rightToLeft
+        let xOffset = axis == .horizontal ? (isRTL ? -offset : offset) : 0
+        let yOffset = axis == .horizontal ? 0 : -offset
+
+        content.offset(x: xOffset, y: yOffset)
+    }
+}
+
 private struct SquashThumbModifier<Visual: View>: ViewModifier, Animatable {
     var mainAxisOffset: CGFloat
     let bounds: ClosedRange<CGFloat>?
     let thumbSize: CGSize
     let axis: Axis
-    let layoutDirection: LayoutDirection
     let maxSquash: CGFloat
-    let hoverShape: AnyShape
     @ViewBuilder let visual: @MainActor (CGSize) -> Visual
 
     nonisolated var animatableData: CGFloat {
@@ -418,28 +463,25 @@ private struct SquashThumbModifier<Visual: View>: ViewModifier, Animatable {
         set { mainAxisOffset = newValue }
     }
 
-    private var wallState: (clampedOffset: CGFloat, squashedSize: CGSize, alignment: Alignment) {
+    private var squashState: (squashedSize: CGSize, alignment: Alignment) {
         let restingMain = axis == .horizontal ? thumbSize.width : thumbSize.height
         let restingCross = axis == .horizontal ? thumbSize.height : thumbSize.width
 
         guard let bounds, maxSquash > 0, restingMain > 0, restingCross > 0 else {
-            return (mainAxisOffset, thumbSize, .center)
+            return (thumbSize, .center)
         }
 
-        let clampedOffset: CGFloat
         let overflow: CGFloat
         let alignment: Alignment
 
         if mainAxisOffset < bounds.lowerBound {
-            clampedOffset = bounds.lowerBound
             overflow = bounds.lowerBound - mainAxisOffset
             alignment = axis == .horizontal ? .leading : .bottom
         } else if mainAxisOffset > bounds.upperBound {
-            clampedOffset = bounds.upperBound
             overflow = mainAxisOffset - bounds.upperBound
             alignment = axis == .horizontal ? .trailing : .top
         } else {
-            return (mainAxisOffset, thumbSize, .center)
+            return (thumbSize, .center)
         }
 
         let maxDelta = restingMain * maxSquash
@@ -457,24 +499,16 @@ private struct SquashThumbModifier<Visual: View>: ViewModifier, Animatable {
             ? CGSize(width: squashedMain, height: squashedCross)
             : CGSize(width: squashedCross, height: squashedMain)
 
-        return (clampedOffset, squashedSize, alignment)
+        return (squashedSize, alignment)
     }
 
     func body(content: Content) -> some View {
-        let state = wallState
-        let isRTL = layoutDirection == .rightToLeft
-        let xOffset = axis == .horizontal ? (isRTL ? -state.clampedOffset : state.clampedOffset) : 0
-        let yOffset = axis == .horizontal ? 0 : -state.clampedOffset
+        let state = squashState
 
         content
             .overlay(alignment: state.alignment) {
                 visual(state.squashedSize)
             }
-#if !os(macOS)
-            .contentShape(.hoverEffect, hoverShape)
-            .hoverEffect()
-#endif
-            .offset(x: xOffset, y: yOffset)
     }
 }
 

@@ -63,8 +63,14 @@ public enum ColorSliderDefaults {
     public static let strokeLineWidth: CGFloat = 1.0
     /// The default animation used for internal slider transitions.
     internal static let animation: Animation = .snappy(duration: 0.25)
-    /// The spring used for velocity-preserving drag releases.
-    internal static let releaseSpring = Spring(duration: 0.4, bounce: 0.4)
+    /// The low-bounce spring driving thumb translation.
+    internal static let positionSpring = Spring(duration: 0.25, bounce: 0.15)
+    /// The higher-bounce spring driving volume-conserving boundary squash,
+    /// timed to cross the boundary in sync with `positionSpring`.
+    internal static let momentumSpring = Spring(duration: 0.45, bounce: 0.4)
+    /// The critically damped spring used when releasing a thumb already
+    /// compressed against a track boundary.
+    internal static let boundaryReleaseSpring = Spring(duration: 0.35, bounce: 0.0)
     /// The maximum absolute normalized initial velocity passed to the
     /// drag-release spring.
     internal static let maxReleaseInitialVelocity: Double = 5.0
@@ -88,8 +94,7 @@ public enum ColorSliderDefaults {
     /// slows down past a track boundary during rubber banding.
     internal static let rubberBandResistance: CGFloat = 0.3
     /// The asymptotic maximum fraction of the thumb's main-axis length that
-    /// compresses against the track boundary during rubber banding wall
-    /// contact.
+    /// compresses against the track boundary.
     internal static let maxSquashFraction: CGFloat = 0.16
     /// The minimum interactive touch target size in points.
     public static let minimumTouchTarget: CGFloat = 44.0

@@ -39,6 +39,9 @@ public struct ColorSliderStyleConfiguration {
     /// Whether boundary rubber banding is enabled for the slider.
     internal let rubberBanding: Bool
 
+    /// The animation driving boundary momentum squash.
+    internal let thumbMomentumAnimation: Animation?
+
     /// The calculated spatial offset for the floating color preview.
     public let previewOffset: CGSize
 
