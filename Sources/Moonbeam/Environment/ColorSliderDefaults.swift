@@ -63,14 +63,12 @@ public enum ColorSliderDefaults {
     public static let strokeLineWidth: CGFloat = 1.0
     /// The default animation used for internal slider transitions.
     internal static let animation: Animation = .snappy(duration: 0.25)
-    /// The low-bounce spring driving thumb translation.
-    internal static let positionSpring = Spring(duration: 0.25, bounce: 0.15)
-    /// The higher-bounce spring driving volume-conserving boundary squash,
-    /// timed to cross the boundary in sync with `positionSpring`.
-    internal static let momentumSpring = Spring(duration: 0.45, bounce: 0.4)
+    /// The spring driving thumb settling, proportionate interior overshoot and
+    /// boundary-wall squash with sub-pixel pullback.
+    internal static let settleSpring = Spring(duration: 0.35, bounce: 0.28)
     /// The critically damped spring used when releasing a thumb already
     /// compressed against a track boundary.
-    internal static let boundaryReleaseSpring = Spring(duration: 0.35, bounce: 0.0)
+    internal static let boundaryReleaseSpring = Spring(duration: 0.3, bounce: 0.0)
     /// The maximum absolute normalized initial velocity passed to the
     /// drag-release spring.
     internal static let maxReleaseInitialVelocity: Double = 5.0

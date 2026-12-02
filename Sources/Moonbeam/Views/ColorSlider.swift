@@ -16,7 +16,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
 
     @State private var sliderState = ColorSliderState()
     @State private var measuredLength: CGFloat = 0
-    @State private var momentumTransition: (targetValue: Double, animation: Animation?)? = nil
     @GestureState private var isGestureActive = false
 
     @Environment(\.self) private var environment
@@ -191,16 +190,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
 
         let currentColor = calculatedColor(layout: layout)
 
-        let resolvedMomentumAnimation: Animation? = {
-            guard !sliderState.isDragging, !reduceMotion else { return nil }
-            if let transition = momentumTransition, abs(transition.targetValue - value) < 0.0001 {
-                return transition.animation
-            }
-            return resolvedRubberBanding
-                ? .spring(ColorSliderDefaults.momentumSpring)
-                : ColorSliderDefaults.animation
-        }()
-
         let configuration = ColorSliderStyleConfiguration(
             value: value,
             color: currentColor,
@@ -213,7 +202,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             thumbMainAxisBounds: layout.thumbMainAxisBounds,
             thumbSize: layout.thumbSize,
             rubberBanding: resolvedRubberBanding,
-            thumbMomentumAnimation: resolvedMomentumAnimation,
             previewOffset: layout.previewOffsetSize,
             previewScaleAnchor: layout.previewScaleAnchor,
             colorCount: colorCount,
@@ -274,7 +262,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             .onDisappear {
                 guard sliderState.isDragging else { return }
                 sliderState.finalizeDrag()
-                momentumTransition = nil
                 value = resolvedTargetValue(for: value, layout: layout)
                 onEditingChanged(false)
             }
@@ -333,40 +320,21 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             return ColorSliderDefaults.animation
         }
 
-        let spring = allowsOvershoot
-            ? ColorSliderDefaults.positionSpring
-            : ColorSliderDefaults.boundaryReleaseSpring
+        guard allowsOvershoot else {
+            return .spring(ColorSliderDefaults.boundaryReleaseSpring)
+        }
 
         if let initialVelocity {
-            return .interpolatingSpring(spring, initialVelocity: initialVelocity)
+            return .interpolatingSpring(
+                ColorSliderDefaults.settleSpring,
+                initialVelocity: initialVelocity
+            )
         }
-        return .spring(spring)
-    }
-
-    private func momentumAnimation(
-        initialVelocity: Double? = nil,
-        allowsOvershoot: Bool = true
-    ) -> Animation? {
-        guard !reduceMotion else { return nil }
-        guard initialVelocity != nil || resolvedRubberBanding else {
-            return ColorSliderDefaults.animation
-        }
-
-        let spring = allowsOvershoot
-            ? ColorSliderDefaults.momentumSpring
-            : ColorSliderDefaults.boundaryReleaseSpring
-
-        if let initialVelocity {
-            return .interpolatingSpring(spring, initialVelocity: initialVelocity)
-        }
-        return .spring(spring)
+        return .spring(ColorSliderDefaults.settleSpring)
     }
 
     /// Updates the view's state when the position of the `DragGesture`
     /// changes.
-    ///
-    /// Called continuously while the user is dragging the thumb. Calculates
-    /// `liveContainerThumbDrag`, `liveColorPosition` and `liveThumbPosition`.
     ///
     /// - Parameters:
     ///   - dragValue: The current value of the `DragGesture`.
@@ -376,8 +344,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             ? -dragValue.translation.width
             : dragValue.translation.width
         let translation = axis == .horizontal ? horizontalTranslation : -dragValue.translation.height
-
-        momentumTransition = nil
 
         if !sliderState.isDragging {
             onEditingChanged(true)
@@ -395,7 +361,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         let allowsOvershoot = !isOutOfBounds(in: layout)
 
         let normalizedVelocity: Double? = {
-            guard !reduceMotion else { return nil }
+            guard !reduceMotion, allowsOvershoot else { return nil }
 
             let horizontalVelocity = layout.layoutDirection == .rightToLeft
                 ? -dragValue.velocity.width
@@ -420,10 +386,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             initialVelocity: normalizedVelocity,
             allowsOvershoot: allowsOvershoot
         )
-        momentumTransition = (
-            targetValue,
-            momentumAnimation(initialVelocity: normalizedVelocity, allowsOvershoot: allowsOvershoot)
-        )
 
         withAnimation(releaseAnimation) {
             sliderState.finalizeDrag()
@@ -437,7 +399,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     private func onDragCancelled(layout: ColorSliderLayout) {
         let targetValue = resolvedTargetValue(for: value, layout: layout)
         let allowsOvershoot = !isOutOfBounds(in: layout)
-        momentumTransition = (targetValue, momentumAnimation(allowsOvershoot: allowsOvershoot))
         withAnimation(settleAnimation(allowsOvershoot: allowsOvershoot)) {
             sliderState.finalizeDrag()
             value = targetValue
@@ -454,7 +415,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         let targetValue = resolvedTargetValue(for: rawValue, layout: layout)
 
         onEditingChanged(true)
-        momentumTransition = (targetValue, momentumAnimation())
         withAnimation(settleAnimation()) {
             value = targetValue
         }
@@ -473,7 +433,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         }
 
         onEditingChanged(true)
-        momentumTransition = (targetValue, momentumAnimation())
         withAnimation(settleAnimation()) {
             value = targetValue
         }
@@ -490,7 +449,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         }
 
         onEditingChanged(true)
-        momentumTransition = (targetValue, momentumAnimation())
         withAnimation(settleAnimation()) {
             value = targetValue
         }
