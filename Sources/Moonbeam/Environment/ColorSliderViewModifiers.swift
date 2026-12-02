@@ -62,7 +62,7 @@ private struct SnapToColorKey: EnvironmentKey { static let defaultValue: Bool? =
 private struct RubberBandingKey: EnvironmentKey {
     static let defaultValue: Bool? = nil
 }
-private struct TapToSeekKey: EnvironmentKey { static let defaultValue: Bool = false }
+private struct TapToSeekKey: EnvironmentKey { static let defaultValue: Bool = true }
 
 extension EnvironmentValues {
     public internal(set) var colorSliderThumbStyle: ColorSliderThumbStyle? {
