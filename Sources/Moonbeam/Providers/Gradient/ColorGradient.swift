@@ -116,31 +116,26 @@ public struct ColorGradient: ColorProvider {
         in environment: EnvironmentValues
     ) -> Color {
         guard let first = colors.first else { return .clear }
-
-        let start: Color
-        let end: Color
-        let localRatio: Double
-
-        if colors.count == 1 {
-            start = first
-            end = first
-            localRatio = 0.0
-        } else {
-            var adjustedPosition = max(0.0, min(1.0, position))
-            if distributeEvenly {
-                let inset = 0.5 / Double(colors.count)
-                adjustedPosition = min(max(adjustedPosition, inset), 1.0 - inset)
-                adjustedPosition = (adjustedPosition - inset) / (1.0 - 2.0 * inset)
-            }
-
-            let step = 1.0 / Double(colors.count - 1)
-            let scaledPosition = adjustedPosition / step
-            let index = min(Int(scaledPosition), colors.count - 2)
-            localRatio = scaledPosition - Double(index)
-
-            start = colors[index]
-            end = colors[index + 1]
+        guard colors.count >= 2 else {
+            return gamut == .sRGB
+                ? ColorSpaceConverter.clampToSRGB(first, in: environment)
+                : first
         }
+
+        var adjustedPosition = max(0.0, min(1.0, position))
+        if distributeEvenly {
+            let inset = 0.5 / Double(colors.count)
+            adjustedPosition = min(max(adjustedPosition, inset), 1.0 - inset)
+            adjustedPosition = (adjustedPosition - inset) / (1.0 - 2.0 * inset)
+        }
+
+        let step = 1.0 / Double(colors.count - 1)
+        let scaledPosition = adjustedPosition / step
+        let index = min(Int(scaledPosition), colors.count - 2)
+        let localRatio = scaledPosition - Double(index)
+
+        let start = colors[index]
+        let end = colors[index + 1]
 
         switch colorSpace {
         case .rgb:
