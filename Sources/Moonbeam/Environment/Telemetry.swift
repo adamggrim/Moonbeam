@@ -7,7 +7,9 @@ public enum Telemetry {
         initialState: Logger(subsystem: "com.moonbeam", category: "Spectrum")
     )
 
-    private static let (stream, continuation) = AsyncStream.makeStream(of: String.self)
+    private static let continuationsStorage = OSAllocatedUnfairLock(
+        initialState: [UUID: AsyncStream<String>.Continuation]()
+    )
 
     /// The logger used for internal package telemetry.
     public static var logger: Logger {
@@ -15,13 +17,22 @@ public enum Telemetry {
         set { loggerStorage.withLock { $0 = newValue } }
     }
 
-    /// A stream that emits non-fatal errors for consuming apps.
+    /// A stream that broadcasts non-fatal errors to each consuming task.
     public static var nonFatalErrors: AsyncStream<String> {
-        stream
+        let id = UUID()
+        return AsyncStream { continuation in
+            continuationsStorage.withLock { $0[id] = continuation }
+            continuation.onTermination = { _ in
+                continuationsStorage.withLock { _ = $0.removeValue(forKey: id) }
+            }
+        }
     }
 
     internal static func reportNonFatalError(_ message: String) {
         logger.error("Moonbeam configuration error: \(message, privacy: .public)")
-        continuation.yield(message)
+        let activeContinuations = continuationsStorage.withLock { Array($0.values) }
+        for continuation in activeContinuations {
+            continuation.yield(message)
+        }
     }
 }
