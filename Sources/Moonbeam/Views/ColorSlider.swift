@@ -22,7 +22,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     @Environment(\.colorSliderDimensions) private var dimensions
     @Environment(\.controlSize) private var controlSize
     @Environment(\.colorSliderDragMinimumDistance) private var minimumDragDistance
-    @Environment(\.colorSliderAnimation) private var animation
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSliderAccessibilityStep) private var accessibilityStep
     @Environment(\.isEnabled) private var isEnabled
@@ -250,8 +249,6 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
                 .transaction(value: value) { transaction in
                     if sliderState.isDragging || reduceMotion {
                         transaction.animation = nil
-                    } else if transaction.animation == nil {
-                        transaction.animation = resolvedAnimation
                     }
                 }
                 .onChange(of: isGestureActive) { _, isActive in
@@ -306,7 +303,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     }
 
     private var resolvedAnimation: Animation? {
-        reduceMotion ? nil : animation
+        reduceMotion ? nil : ColorSliderDefaults.animation
     }
 
     /// Updates the view's state when the position of the `DragGesture`
@@ -339,7 +336,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         let targetValue = resolvedTargetValue(for: value, layout: layout)
 
         let releaseAnimation: Animation? = {
-            guard resolvedAnimation != nil else { return nil }
+            guard !reduceMotion else { return nil }
 
             let horizontalVelocity = layout.layoutDirection == .rightToLeft
                 ? -dragValue.velocity.width
@@ -361,8 +358,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             }
 
             return .interpolatingSpring(
-                duration: ColorSliderDefaults.releaseSpringDuration,
-                bounce: ColorSliderDefaults.releaseSpringBounce,
+                ColorSliderDefaults.releaseSpring,
                 initialVelocity: normalizedVelocity
             )
         }()

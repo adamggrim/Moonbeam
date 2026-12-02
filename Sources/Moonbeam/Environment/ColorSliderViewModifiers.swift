@@ -51,9 +51,6 @@ private struct DragMinimumDistanceKey: EnvironmentKey { static let defaultValue:
 private struct AccessibilityStepKey: EnvironmentKey {
     static let defaultValue: Double = ColorSliderDefaults.accessibilityStepPercentage
 }
-private struct AnimationKey: EnvironmentKey {
-    static let defaultValue: Animation? = ColorSliderDefaults.animation
-}
 private struct PreviewPositionKey: EnvironmentKey { static let defaultValue: PreviewPosition? = nil }
 private struct PreviewSpacingKey: EnvironmentKey { static let defaultValue: CGFloat? = nil }
 private struct AccessibilityPercentageHiddenKey: EnvironmentKey { static let defaultValue: Bool = false }
@@ -118,11 +115,6 @@ extension EnvironmentValues {
         set { self[AccessibilityStepKey.self] = newValue }
     }
 
-    public internal(set) var colorSliderAnimation: Animation? {
-        get { self[AnimationKey.self] }
-        set { self[AnimationKey.self] = newValue }
-    }
-
     var colorSliderAccessibilityPercentageHidden: Bool {
         get { self[AccessibilityPercentageHiddenKey.self] }
         set { self[AccessibilityPercentageHiddenKey.self] = newValue }
@@ -181,15 +173,6 @@ public extension View {
     /// VoiceOver or keyboard arrow keys.
     func colorSliderAccessibilityStep(_ step: Double) -> some View {
         environment(\.colorSliderAccessibilityStep, step)
-    }
-
-    /// Sets the animation used for slider transitions, or `nil` to disable
-    /// animations.
-    ///
-    /// Respects the system `accessibilityReduceMotion` setting. Defaults to
-    /// `ColorSliderDefaults.animation`.
-    func colorSliderAnimation(_ animation: Animation?) -> some View {
-        environment(\.colorSliderAnimation, animation)
     }
 
     /// Customizes the position and spacing of the floating color preview.

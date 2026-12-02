@@ -193,11 +193,10 @@ private struct DefaultColorSliderStyleView: View {
 
     @Environment(\.colorSliderDimensions) private var dimensions
     @Environment(\.controlSize) private var controlSize
-    @Environment(\.colorSliderAnimation) private var animation
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var resolvedAnimation: Animation? {
-        reduceMotion ? nil : animation
+        reduceMotion ? nil : ColorSliderDefaults.animation
     }
 
     var body: some View {
@@ -232,7 +231,7 @@ private struct DefaultColorSliderStyleView: View {
                                 resolvedColorOutlineShape(lineWidth: lineWidth, padding: padding)
                                     .stroke(strokeStyle, lineWidth: strokeWidth)
                                     .transaction(value: configuration.value) { transaction in
-                                        if configuration.isDragging || reduceMotion || animation == nil {
+                                        if configuration.isDragging || reduceMotion {
                                             transaction.animation = nil
                                         }
                                     }

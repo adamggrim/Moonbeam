@@ -61,12 +61,10 @@ public enum ColorSliderDefaults {
 
     /// The default line width applied to component strokes.
     public static let strokeLineWidth: CGFloat = 1.0
-    /// The default animation used for slider transitions.
-    public static let animation: Animation = .snappy(duration: 0.25)
-    /// The duration for the velocity-preserving release spring in seconds.
-    internal static let releaseSpringDuration: Double = 0.4
-    /// The default bounce factor for the drag-release spring.
-    internal static let releaseSpringBounce: Double = 0.4
+    /// The default animation used for internal slider transitions.
+    internal static let animation: Animation = .snappy(duration: 0.25)
+    /// The spring used for velocity-preserving drag releases.
+    internal static let releaseSpring = Spring(duration: 0.4, bounce: 0.4)
     /// The maximum absolute normalized initial velocity passed to the
     /// drag-release spring.
     internal static let maxReleaseInitialVelocity: Double = 5.0
