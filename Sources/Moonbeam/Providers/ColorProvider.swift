@@ -2,7 +2,7 @@ import SwiftUI
 import MoonbeamShared
 
 /// The target RGB color gamut.
-public enum ColorGamut: Sendable, Equatable, Hashable {
+public enum ColorGamut: Sendable, Hashable {
     /// Wide-gamut Display P3 color space.
     case displayP3
 

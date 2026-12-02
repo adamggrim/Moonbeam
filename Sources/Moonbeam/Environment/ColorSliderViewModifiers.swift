@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The position of the floating color preview relative to the slider.
-public enum PreviewPosition: Sendable, Equatable {
+public enum PreviewPosition: Sendable, Hashable {
     /// Positions the floating color preview above a horizontal slider, or to
     /// the left of a vertical slider.
     case topLeading
@@ -12,7 +12,7 @@ public enum PreviewPosition: Sendable, Equatable {
 }
 
 /// Determines the visual rendering style of the draggable thumb.
-public enum ColorSliderThumbStyle: Sendable, Equatable {
+public enum ColorSliderThumbStyle: Sendable, Hashable {
     /// The standard solid draggable thumb shape.
     case standard
 
@@ -35,7 +35,7 @@ public enum ColorSliderThumbStyle: Sendable, Equatable {
 }
 
 /// Determines when the Liquid Glass effect is applied to the slider thumb.
-public enum LiquidGlassThumb: Sendable, Equatable {
+public enum LiquidGlassThumb: Sendable, Hashable {
     /// Always renders the draggable thumb with Liquid Glass.
     case always
     /// Only renders Liquid Glass during an active drag.

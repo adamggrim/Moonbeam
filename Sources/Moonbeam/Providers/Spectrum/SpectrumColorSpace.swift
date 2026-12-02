@@ -4,7 +4,7 @@ import MoonbeamShared
 // MARK: - Enums and protocols
 
 /// The color space used to generate the spectrum.
-public enum SpectrumColorSpace: Sendable {
+public enum SpectrumColorSpace: Sendable, Hashable {
     case hsb, oklch
 }
 

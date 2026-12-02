@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Encapsulates various layout dimensions for the color slider and its
 /// components.
-public struct ColorSliderDimensions: Sendable, Equatable {
+public struct ColorSliderDimensions: Sendable, Hashable {
     /// The length of the slider track. If `nil`, the slider takes up the
     /// available space.
     public var length: CGFloat? = nil

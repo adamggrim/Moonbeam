@@ -37,7 +37,7 @@ public struct BendSectionBuilder {
 }
 
 /// A bend section that fades into the start or end of a color slider.
-public struct OneWayBend: BendSection {
+public struct OneWayBend: BendSection, Hashable {
     /// The starting hue of the bend section, normalized from 0.0 to 1.0.
     public let startHue: Double
     /// The ending hue of the bend section, normalized from 0.0 to 1.0.
@@ -64,7 +64,7 @@ public struct OneWayBend: BendSection {
 }
 
 /// A bend section that occurs in the middle of a color slider.
-public struct TwoWayBend: BendSection {
+public struct TwoWayBend: BendSection, Hashable {
     /// The starting hue of the bend section, normalized from 0.0 to 1.0.
     public let startHue: Double
     /// The ending hue of the bend section, normalized from 0.0 to 1.0.

@@ -29,7 +29,7 @@ public struct ShapeStroke: Sendable {
 }
 
 /// Defines the shadow applied to slider components.
-public struct ShapeShadow: Sendable, Equatable {
+public struct ShapeShadow: Sendable, Hashable {
     /// The color of the shadow.
     public var color: Color
 

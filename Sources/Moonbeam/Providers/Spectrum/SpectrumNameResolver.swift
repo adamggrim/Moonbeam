@@ -2,7 +2,7 @@ import Foundation
 
 /// A configuration object that allows host apps to override default VoiceOver
 /// translations.
-public struct SpectrumAccessibilityStrings: Sendable {
+public struct SpectrumAccessibilityStrings: Sendable, Hashable {
     private static let missingTranslationSentinel = "\u{FFFF}_MOONBEAM_MISSING_"
 
     /// Shared default instance initialized once per process to avoid repeated

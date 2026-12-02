@@ -1,7 +1,7 @@
 import Foundation
 
 /// Represents the lightest and darkest endpoints of a spectrum.
-public enum MonochromeColor: Sendable {
+public enum MonochromeColor: Sendable, Hashable {
     case black, white
 }
 
@@ -22,7 +22,7 @@ public extension MonochromeSection {
 }
 
 /// A spectrum section that starts or ends with black.
-public struct BlackSection: MonochromeSection {
+public struct BlackSection: MonochromeSection, Hashable {
     public let color: MonochromeColor = .black
     public let fraction: Double
 
@@ -36,7 +36,7 @@ public struct BlackSection: MonochromeSection {
 }
 
 /// A spectrum section that starts or ends with white.
-public struct WhiteSection: MonochromeSection {
+public struct WhiteSection: MonochromeSection, Hashable {
     public let color: MonochromeColor = .white
     public let fraction: Double
 

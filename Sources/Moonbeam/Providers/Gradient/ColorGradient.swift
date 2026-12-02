@@ -4,7 +4,7 @@ import SwiftUI
 import MoonbeamShared
 
 /// The color space used to interpolate between gradient colors.
-public enum GradientColorSpace: Sendable {
+public enum GradientColorSpace: Sendable, Hashable {
     case rgb, oklab, oklch
 }
 
