@@ -435,50 +435,14 @@ private struct SquashThumbModifier<Visual: View>: ViewModifier, Animatable {
         set { mainAxisOffset = newValue }
     }
 
-    private var wallState: (clampedOffset: CGFloat, squashedSize: CGSize, alignment: Alignment) {
-        let restingMain = axis == .horizontal ? thumbSize.width : thumbSize.height
-        let restingCross = axis == .horizontal ? thumbSize.height : thumbSize.width
-
-        guard let bounds, maxSquash > 0, restingMain > 0, restingCross > 0 else {
-            return (mainAxisOffset, thumbSize, .center)
-        }
-
-        let clampedOffset: CGFloat
-        let overflow: CGFloat
-        let alignment: Alignment
-
-        if mainAxisOffset < bounds.lowerBound {
-            clampedOffset = bounds.lowerBound
-            overflow = bounds.lowerBound - mainAxisOffset
-            alignment = axis == .horizontal ? .leading : .bottom
-        } else if mainAxisOffset > bounds.upperBound {
-            clampedOffset = bounds.upperBound
-            overflow = mainAxisOffset - bounds.upperBound
-            alignment = axis == .horizontal ? .trailing : .top
-        } else {
-            return (mainAxisOffset, thumbSize, .center)
-        }
-
-        let maxDelta = restingMain * maxSquash
-        let delta = ColorSliderLayout.rubberBandOffset(
-            overflow,
-            limit: maxDelta,
-            resistance: 1.0
-        )
-        let mainScale = max(0.01, 1.0 - (delta / restingMain))
-        let crossScale = 1.0 / mainScale
-
-        let squashedMain = restingMain * mainScale
-        let squashedCross = restingCross * crossScale
-        let squashedSize = axis == .horizontal
-            ? CGSize(width: squashedMain, height: squashedCross)
-            : CGSize(width: squashedCross, height: squashedMain)
-
-        return (clampedOffset, squashedSize, alignment)
-    }
-
     func body(content: Content) -> some View {
-        let state = wallState
+        let state = ColorSliderLayout.thumbWallState(
+            mainAxisOffset: mainAxisOffset,
+            bounds: bounds,
+            thumbSize: thumbSize,
+            axis: axis,
+            maxSquash: maxSquash
+        )
         let isRTL = layoutDirection == .rightToLeft
         let xOffset = axis == .horizontal ? (isRTL ? -state.clampedOffset : state.clampedOffset) : 0
         let yOffset = axis == .horizontal ? 0 : -state.clampedOffset

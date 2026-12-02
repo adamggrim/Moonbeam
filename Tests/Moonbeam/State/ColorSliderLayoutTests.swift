@@ -365,4 +365,168 @@ import SwiftUI
         )
         #expect(colorOutlineTop.resolvedPreviewOffset == -58.0)
     }
+
+    @Test("Thumb boundary state passes through unmodified when in bounds or squash is disabled")
+    func thumbWallStateInBoundsAndDisabled() {
+        let restingSize = CGSize(width: 50.0, height: 30.0)
+        let bounds: ClosedRange<CGFloat> = -5.0...195.0
+
+        let inBounds = ColorSliderLayout.thumbWallState(
+            mainAxisOffset: 80.0,
+            bounds: bounds,
+            thumbSize: restingSize,
+            axis: .horizontal,
+            maxSquash: 0.16
+        )
+        #expect(inBounds.clampedOffset == 80.0)
+        #expect(inBounds.squashedSize == restingSize)
+        #expect(inBounds.alignment == .center)
+
+        let disabled = ColorSliderLayout.thumbWallState(
+            mainAxisOffset: -20.0,
+            bounds: bounds,
+            thumbSize: restingSize,
+            axis: .horizontal,
+            maxSquash: 0.0
+        )
+        #expect(disabled.clampedOffset == -20.0)
+        #expect(disabled.squashedSize == restingSize)
+        #expect(disabled.alignment == .center)
+
+        let missingBounds = ColorSliderLayout.thumbWallState(
+            mainAxisOffset: -20.0,
+            bounds: nil,
+            thumbSize: restingSize,
+            axis: .horizontal,
+            maxSquash: 0.16
+        )
+        #expect(missingBounds.clampedOffset == -20.0)
+        #expect(missingBounds.squashedSize == restingSize)
+        #expect(missingBounds.alignment == .center)
+    }
+
+    @Test("Thumb boundary state clamps boundaries, aligns to the outer boundar and conserves area")
+    func thumbWallStateClampingAlignmentAndAreaConservation() {
+        let horizontalSize = CGSize(width: 50.0, height: 30.0)
+        let horizontalArea = horizontalSize.width * horizontalSize.height
+        let bounds: ClosedRange<CGFloat> = -5.0...195.0
+
+        let leadingHit = ColorSliderLayout.thumbWallState(
+            mainAxisOffset: -15.0,
+            bounds: bounds,
+            thumbSize: horizontalSize,
+            axis: .horizontal,
+            maxSquash: 0.16
+        )
+        #expect(leadingHit.clampedOffset == -5.0)
+        #expect(leadingHit.alignment == .leading)
+        #expect(leadingHit.squashedSize.width < horizontalSize.width)
+        #expect(leadingHit.squashedSize.height > horizontalSize.height)
+        #expect(abs((leadingHit.squashedSize.width * leadingHit.squashedSize.height) - horizontalArea) < 0.001)
+
+        let trailingHit = ColorSliderLayout.thumbWallState(
+            mainAxisOffset: 205.0,
+            bounds: bounds,
+            thumbSize: horizontalSize,
+            axis: .horizontal,
+            maxSquash: 0.16
+        )
+        #expect(trailingHit.clampedOffset == 195.0)
+        #expect(trailingHit.alignment == .trailing)
+        #expect(abs(trailingHit.squashedSize.width - leadingHit.squashedSize.width) < 0.0001)
+        #expect(abs(trailingHit.squashedSize.height - leadingHit.squashedSize.height) < 0.0001)
+
+        let verticalSize = CGSize(width: 30.0, height: 50.0)
+        let verticalArea = verticalSize.width * verticalSize.height
+
+        let bottomHit = ColorSliderLayout.thumbWallState(
+            mainAxisOffset: -15.0,
+            bounds: bounds,
+            thumbSize: verticalSize,
+            axis: .vertical,
+            maxSquash: 0.16
+        )
+        #expect(bottomHit.clampedOffset == -5.0)
+        #expect(bottomHit.alignment == .bottom)
+        #expect(bottomHit.squashedSize.height < verticalSize.height)
+        #expect(bottomHit.squashedSize.width > verticalSize.width)
+        #expect(abs((bottomHit.squashedSize.width * bottomHit.squashedSize.height) - verticalArea) < 0.001)
+
+        let topHit = ColorSliderLayout.thumbWallState(
+            mainAxisOffset: 205.0,
+            bounds: bounds,
+            thumbSize: verticalSize,
+            axis: .vertical,
+            maxSquash: 0.16
+        )
+        #expect(topHit.clampedOffset == 195.0)
+        #expect(topHit.alignment == .top)
+        #expect(abs(topHit.squashedSize.width - bottomHit.squashedSize.width) < 0.0001)
+        #expect(abs(topHit.squashedSize.height - bottomHit.squashedSize.height) < 0.0001)
+    }
+
+    @Test("Thumb squash increases monotonically and approaches maxSquash asymptotically")
+    func thumbWallSquashAsymptoticBounds() {
+        let restingSize = CGSize(width: 50.0, height: 30.0)
+        let restingArea = restingSize.width * restingSize.height
+        let bounds: ClosedRange<CGFloat> = 0.0...200.0
+        let maxSquash: CGFloat = 0.16
+        let minMainAxis = restingSize.width * (1.0 - maxSquash)
+
+        let lightHit = ColorSliderLayout.thumbWallState(
+            mainAxisOffset: -4.0,
+            bounds: bounds,
+            thumbSize: restingSize,
+            axis: .horizontal,
+            maxSquash: maxSquash
+        )
+        let heavyHit = ColorSliderLayout.thumbWallState(
+            mainAxisOffset: -40.0,
+            bounds: bounds,
+            thumbSize: restingSize,
+            axis: .horizontal,
+            maxSquash: maxSquash
+        )
+        let extremeHit = ColorSliderLayout.thumbWallState(
+            mainAxisOffset: -10_000.0,
+            bounds: bounds,
+            thumbSize: restingSize,
+            axis: .horizontal,
+            maxSquash: maxSquash
+        )
+
+        #expect(lightHit.squashedSize.width > heavyHit.squashedSize.width)
+        #expect(heavyHit.squashedSize.width > extremeHit.squashedSize.width)
+        #expect(extremeHit.squashedSize.width > minMainAxis)
+        #expect(extremeHit.squashedSize.width < minMainAxis + 0.1)
+        #expect(abs((extremeHit.squashedSize.width * extremeHit.squashedSize.height) - restingArea) < 0.001)
+    }
+
+    @Test("Layout thumbWallState reflects live rubber-banding drag past track edges")
+    func layoutLiveThumbBoundaryState() {
+        var state = ColorSliderState()
+        state.updateDrag(translation: -40.0, currentValue: 0.0)
+
+        let layout = ColorSliderLayout(
+            state: state,
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: ColorSliderDimensions(length: 240.0, thickness: 20.0),
+            previewPosition: nil,
+            previewSpacing: nil,
+            thumbStyle: .colorOutline(lineWidth: 2.0, padding: 4.0),
+            colorCount: 6,
+            rubberBanding: true
+        )
+
+        let boundaryState = layout.thumbWallState
+        let restingArea = layout.thumbSize.width * layout.thumbSize.height
+
+        #expect(boundaryState.clampedOffset == layout.mainAxisThumbInset)
+        #expect(boundaryState.alignment == .leading)
+        #expect(boundaryState.squashedSize.width < layout.thumbSize.width)
+        #expect(boundaryState.squashedSize.height > layout.thumbSize.height)
+        #expect(abs((boundaryState.squashedSize.width * boundaryState.squashedSize.height) - restingArea) < 0.001)
+    }
 }

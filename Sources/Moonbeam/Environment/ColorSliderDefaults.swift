@@ -64,7 +64,7 @@ public enum ColorSliderDefaults {
     /// The default animation used for internal slider transitions.
     internal static let animation: Animation = .snappy(duration: 0.25)
     /// The spring driving thumb settling, proportionate interior overshoot and
-    /// boundary-wall squash with sub-pixel pullback.
+    /// boundary squash with sub-pixel pullback.
     internal static let settleSpring = Spring(duration: 0.35, bounce: 0.28)
     /// The critically damped spring used when releasing a thumb already
     /// compressed against a track boundary.

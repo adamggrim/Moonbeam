@@ -91,6 +91,76 @@ internal struct ColorSliderLayout {
         return (overflow * limit * resistance) / (limit + resistance * overflow)
     }
 
+    /// The clamped main-axis offset, volume-conserving squashed size and
+    /// boundary-facing alignment for a draggable thumb.
+    internal struct ThumbBoundaryState: Equatable, Sendable {
+        let clampedOffset: CGFloat
+        let squashedSize: CGSize
+        let alignment: Alignment
+    }
+
+    /// Computes boundary wall clamping, edge alignment and volume-conserving
+    /// squash geometry for a main-axis thumb offset.
+    internal static func thumbWallState(
+        mainAxisOffset: CGFloat,
+        bounds: ClosedRange<CGFloat>?,
+        thumbSize: CGSize,
+        axis: Axis,
+        maxSquash: CGFloat
+    ) -> ThumbBoundaryState {
+        let restingMain = axis == .horizontal ? thumbSize.width : thumbSize.height
+        let restingCross = axis == .horizontal ? thumbSize.height : thumbSize.width
+
+        guard let bounds, maxSquash > 0, restingMain > 0, restingCross > 0 else {
+            return ThumbBoundaryState(
+                clampedOffset: mainAxisOffset,
+                squashedSize: thumbSize,
+                alignment: .center
+            )
+        }
+
+        let clampedOffset: CGFloat
+        let overflow: CGFloat
+        let alignment: Alignment
+
+        if mainAxisOffset < bounds.lowerBound {
+            clampedOffset = bounds.lowerBound
+            overflow = bounds.lowerBound - mainAxisOffset
+            alignment = axis == .horizontal ? .leading : .bottom
+        } else if mainAxisOffset > bounds.upperBound {
+            clampedOffset = bounds.upperBound
+            overflow = mainAxisOffset - bounds.upperBound
+            alignment = axis == .horizontal ? .trailing : .top
+        } else {
+            return ThumbBoundaryState(
+                clampedOffset: mainAxisOffset,
+                squashedSize: thumbSize,
+                alignment: .center
+            )
+        }
+
+        let maxDelta = restingMain * maxSquash
+        let delta = rubberBandOffset(
+            overflow,
+            limit: maxDelta,
+            resistance: 1.0
+        )
+        let mainScale = max(0.01, 1.0 - (delta / restingMain))
+        let crossScale = 1.0 / mainScale
+
+        let squashedMain = restingMain * mainScale
+        let squashedCross = restingCross * crossScale
+        let squashedSize = axis == .horizontal
+            ? CGSize(width: squashedMain, height: squashedCross)
+            : CGSize(width: squashedCross, height: squashedMain)
+
+        return ThumbBoundaryState(
+            clampedOffset: clampedOffset,
+            squashedSize: squashedSize,
+            alignment: alignment
+        )
+    }
+
     /// Calculates the resting leading-edge thumb position for a normalized
     /// slider value.
     func thumbPosition(for normalizedValue: Double) -> CGFloat {
@@ -203,6 +273,18 @@ internal struct ColorSliderLayout {
         CGSize(
             width: axis == .horizontal ? resolvedThumbThickness : resolvedThumbLength,
             height: axis == .horizontal ? resolvedThumbLength : resolvedThumbThickness
+        )
+    }
+
+    /// The live boundary-clamping and squash state for the thumb's current
+    /// offset.
+    var thumbWallState: ThumbBoundaryState {
+        Self.thumbWallState(
+            mainAxisOffset: thumbOffset,
+            bounds: thumbMainAxisBounds,
+            thumbSize: thumbSize,
+            axis: axis,
+            maxSquash: rubberBanding ? ColorSliderDefaults.maxSquashFraction : 0
         )
     }
 
