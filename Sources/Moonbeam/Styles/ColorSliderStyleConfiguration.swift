@@ -27,6 +27,18 @@ public struct ColorSliderStyleConfiguration {
     /// thumb.
     public let thumbOffset: CGSize
 
+    /// The scalar main-axis offset of the draggable thumb's leading edge.
+    internal let thumbMainAxisOffset: CGFloat
+
+    /// The resting main-axis bounds of the draggable thumb's leading edge.
+    internal let thumbMainAxisBounds: ClosedRange<CGFloat>?
+
+    /// The resting size of the draggable thumb.
+    internal let thumbSize: CGSize
+
+    /// Whether boundary rubber banding is enabled for the slider.
+    internal let rubberBanding: Bool
+
     /// The calculated spatial offset for the floating color preview.
     public let previewOffset: CGSize
 

@@ -87,6 +87,10 @@ public enum ColorSliderDefaults {
     /// The default resistance coefficient controlling how quickly the thumb
     /// slows down past a track boundary during rubber banding.
     internal static let rubberBandResistance: CGFloat = 0.3
+    /// The asymptotic maximum fraction of the thumb's main-axis length that
+    /// compresses against the track boundary during rubber banding wall
+    /// contact.
+    internal static let maxSquashFraction: CGFloat = 0.16
     /// The minimum interactive touch target size in points.
     public static let minimumTouchTarget: CGFloat = 44.0
 }

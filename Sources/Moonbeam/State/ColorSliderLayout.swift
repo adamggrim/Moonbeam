@@ -190,7 +190,23 @@ internal struct ColorSliderLayout {
         liveThumbPosition
     }
 
-    /// The 2D spatial offset for the draggable thumb.
+    /// The resting main-axis range of the thumb's leading edge, or `nil` when
+    /// the track is shorter than the thumb.
+    var thumbMainAxisBounds: ClosedRange<CGFloat>? {
+        let minPosition = mainAxisThumbInset
+        let maxPosition = resolvedLength - resolvedThumbThickness - mainAxisThumbInset
+        return maxPosition >= minPosition ? minPosition...maxPosition : nil
+    }
+
+    /// The resting size of the thumb matching `ThumbView`.
+    var thumbSize: CGSize {
+        CGSize(
+            width: axis == .horizontal ? resolvedThumbThickness : resolvedThumbLength,
+            height: axis == .horizontal ? resolvedThumbLength : resolvedThumbThickness
+        )
+    }
+
+    /// The spatial offset for the draggable thumb.
     var thumbOffsetSize: CGSize {
         let isRightToLeft = layoutDirection == .rightToLeft
         let xOffset = axis == .horizontal ? (isRightToLeft ? -thumbOffset : thumbOffset) : 0
@@ -201,7 +217,7 @@ internal struct ColorSliderLayout {
         )
     }
 
-    /// The 2D spatial offset for the floating color preview.
+    /// The spatial offset for the floating color preview.
     var previewOffsetSize: CGSize {
         let isRightToLeft = layoutDirection == .rightToLeft
 
