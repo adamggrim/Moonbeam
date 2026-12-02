@@ -309,6 +309,17 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         reduceMotion ? nil : ColorSliderDefaults.animation
     }
 
+    private func settleAnimation(initialVelocity: Double? = nil) -> Animation? {
+        guard !reduceMotion else { return nil }
+        guard initialVelocity != nil || resolvedRubberBanding else {
+            return ColorSliderDefaults.animation
+        }
+        return .interpolatingSpring(
+            ColorSliderDefaults.releaseSpring,
+            initialVelocity: initialVelocity ?? 0.0
+        )
+    }
+
     /// Updates the view's state when the position of the `DragGesture`
     /// changes.
     ///
@@ -360,10 +371,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
                 )
             }
 
-            return .interpolatingSpring(
-                ColorSliderDefaults.releaseSpring,
-                initialVelocity: normalizedVelocity
-            )
+            return settleAnimation(initialVelocity: normalizedVelocity)
         }()
 
         withAnimation(releaseAnimation) {
@@ -377,7 +385,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     /// before `onEnded` fires.
     private func onDragCancelled(layout: ColorSliderLayout) {
         let targetValue = resolvedTargetValue(for: value, layout: layout)
-        withAnimation(resolvedAnimation) {
+        withAnimation(settleAnimation()) {
             sliderState.finalizeDrag()
             value = targetValue
         }
@@ -393,7 +401,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         let targetValue = resolvedTargetValue(for: rawValue, layout: layout)
 
         onEditingChanged(true)
-        withAnimation(resolvedAnimation) {
+        withAnimation(settleAnimation()) {
             value = targetValue
         }
         onEditingChanged(false)
@@ -411,7 +419,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         }
 
         onEditingChanged(true)
-        withAnimation(resolvedAnimation) {
+        withAnimation(settleAnimation()) {
             value = targetValue
         }
         onEditingChanged(false)
@@ -427,7 +435,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         }
 
         onEditingChanged(true)
-        withAnimation(resolvedAnimation) {
+        withAnimation(settleAnimation()) {
             value = targetValue
         }
         onEditingChanged(false)
