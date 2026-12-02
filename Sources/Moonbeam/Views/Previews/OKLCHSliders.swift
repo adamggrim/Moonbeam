@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 
 #Preview("Horizontal Oklch spectrum slider") {
@@ -38,3 +39,4 @@ import SwiftUI
         }
     }
 }
+#endif

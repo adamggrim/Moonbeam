@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 
 #Preview("Horizontal RGB gradient slider") {
@@ -73,3 +74,4 @@ import SwiftUI
         }
     }
 }
+#endif

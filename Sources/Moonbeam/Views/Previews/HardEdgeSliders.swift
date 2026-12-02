@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 
 #Preview("Horizontal explicit hard-edge slider") {
@@ -50,3 +51,4 @@ import SwiftUI
         )
     }
 }
+#endif

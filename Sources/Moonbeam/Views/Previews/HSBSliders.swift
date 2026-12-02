@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 
 #Preview("Horizontal HSB spectrum slider") {
@@ -134,3 +135,4 @@ import SwiftUI
         }
     }
 }
+#endif

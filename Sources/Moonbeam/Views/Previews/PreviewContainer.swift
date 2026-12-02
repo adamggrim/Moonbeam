@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 
 struct PreviewContainer<Content: View>: View {
@@ -14,3 +15,4 @@ struct PreviewContainer<Content: View>: View {
             .background(backgroundColor.ignoresSafeArea())
     }
 }
+#endif
