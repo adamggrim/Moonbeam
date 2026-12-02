@@ -262,7 +262,8 @@ By default, localization keys resolve from the host app's main bundle. Define an
 - **Tone modifiers:** `"light"`, `"dark"`, `"bright"`, `"dull"`
 - **Format strings:**
   - `"color_name_format"` (defaults to `"%1$@ %2$@"`, combining tone modifier and base color)
-  - `"color_slider_value_format"` (defaults to `"%1$@, %2$@"`, combining color name and percentage)
+  - `"continuous_slider_value_format"` (defaults to `"%1$@, %2$@"`, combining color name and percentage)
+  - `"hard_edge_slider_position_format"` (defaults to `"%1$lld of %2$lld"`)
 
 ## Structure
 

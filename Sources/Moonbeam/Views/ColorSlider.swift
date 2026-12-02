@@ -282,25 +282,17 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             .grayscale(isEnabled ? 0.0 : 0.99)
             .sensoryFeedback(.selection, trigger: discreteIndex(layout: layout))
             .accessibilityElement(children: .ignore)
-            .accessibilityValue({
-                let defaultName = colorProvider.accessibilityColorName(for: value)
-
-                if let formatter = accessibilityFormatter {
-                    return Text(formatter(value, defaultName))
-                }
-
-                let percentage = value.formatted(.percent)
-                if let colorName = defaultName {
-                    if hidePercentage { return Text(colorName) }
-
-                    let format = SpectrumAccessibilityStrings.localized(
-                        "color_slider_value_format",
-                        defaultValue: "%1$@, %2$@"
+            .accessibilityValue(
+                Text(
+                    Self.formattedAccessibilityValue(
+                        value: value,
+                        colorName: colorProvider.accessibilityColorName(for: value),
+                        colorCount: colorCount,
+                        hidePercentage: hidePercentage,
+                        formatter: accessibilityFormatter
                     )
-                    return Text(String(format: format, colorName, percentage))
-                }
-                return hidePercentage ? Text("") : Text(percentage)
-            }())
+                )
+            )
             .accessibilityAdjustableAction(accessibilityAdjust)
             .accessibilityLabel(label)
             .frame(
@@ -535,5 +527,41 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
 
     private func accessibilityAdjust(direction: AccessibilityAdjustmentDirection) {
         stepValue(by: direction == .increment ? 1 : -1)
+    }
+
+    nonisolated internal static func formattedAccessibilityValue(
+        value: Double,
+        colorName: String?,
+        colorCount: Int,
+        hidePercentage: Bool,
+        formatter: (@Sendable (Double, String?) -> String)?
+    ) -> String {
+        if let formatter {
+            return formatter(value, colorName)
+        }
+
+        let positionDescription: String
+        if colorCount > 0 {
+            let clamped = min(max(value, 0.0), 1.0)
+            let index = min(max(0, Int(clamped * Double(colorCount))), colorCount - 1)
+            let format = SpectrumAccessibilityStrings.localized(
+                "hard_edge_slider_position_format",
+                defaultValue: "%1$lld of %2$lld"
+            )
+            positionDescription = String(format: format, Int64(index + 1), Int64(colorCount))
+        } else {
+            positionDescription = value.formatted(.percent)
+        }
+
+        if let colorName {
+            if hidePercentage { return colorName }
+
+            let format = SpectrumAccessibilityStrings.localized(
+                "continuous_slider_value_format",
+                defaultValue: "%1$@, %2$@"
+            )
+            return String(format: format, colorName, positionDescription)
+        }
+        return hidePercentage ? "" : positionDescription
     }
 }

@@ -16,6 +16,8 @@ public struct HardEdgeColors: ColorProvider {
     /// The color array used to render the track as discrete blocks.
     public let colorSource: ColorSource
 
+    private let accessibilityColorNames: [String?]
+
     /// Creates a hard-edge slider model using a discrete array of colors.
     ///
     /// - Parameter colors: The sequence of colors constituting the discrete
@@ -23,6 +25,21 @@ public struct HardEdgeColors: ColorProvider {
     public init(colors: [Color]) {
         self.colors = colors
         self.colorSource = .array(colors)
+        self.accessibilityColorNames = []
+    }
+
+    internal init(colors: [Color], accessibilityColorNames: [String?]) {
+        self.colors = colors
+        self.colorSource = .array(colors)
+        self.accessibilityColorNames = accessibilityColorNames
+    }
+
+    public func accessibilityColorName(for value: Double) -> String? {
+        guard !colors.isEmpty, accessibilityColorNames.count == colors.count else { return nil }
+        let clampedRatio = max(0.0, min(1.0, value))
+        let calculatedIndex = Int(Double(colors.count) * clampedRatio)
+        let clampedIndex = max(0, min(colors.count - 1, calculatedIndex))
+        return accessibilityColorNames[clampedIndex]
     }
 }
 
@@ -48,16 +65,29 @@ public extension ColorProvider {
 
         switch self.colorSource {
         case .array(let colors):
-            return HardEdgeColors(colors: colors)
+            if let existing = self as? HardEdgeColors {
+                return existing
+            }
+            let sampledNames = colors.indices.map { i in
+                let position = (Double(i) + 0.5) / Double(colors.count)
+                return self.accessibilityColorName(for: position)
+            }
+            return HardEdgeColors(colors: colors, accessibilityColorNames: sampledNames)
 
         case .shader:
-            let generatedColors = (0..<steps).map { i in
+            var generatedColors: [Color] = []
+            var sampledNames: [String?] = []
+            generatedColors.reserveCapacity(steps)
+            sampledNames.reserveCapacity(steps)
+
+            for i in 0..<steps {
                 // Sample from the center of the discrete color block's
                 // position.
                 let position = (Double(i) + 0.5) / Double(steps)
-                return self.color(at: position, in: environment)
+                generatedColors.append(self.color(at: position, in: environment))
+                sampledNames.append(self.accessibilityColorName(for: position))
             }
-            return HardEdgeColors(colors: generatedColors)
+            return HardEdgeColors(colors: generatedColors, accessibilityColorNames: sampledNames)
         }
     }
 }

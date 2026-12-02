@@ -61,4 +61,107 @@ import SwiftUI
         #expect(lightLab.L < 0.2)
         #expect(darkLab.L > 0.8)
     }
+
+    @Test("Implicit hard-edge spectrum preserves sampled accessibility color names")
+    func implicitHardEdgePreservesAccessibilityNames() {
+        let spectrum = Spectrum<HSB>(
+            startHue: 0.0,
+            endHue: 0.5,
+            saturation: 0.6,
+            brightness: 0.6
+        )
+        let hardEdge = spectrum.hardEdge(into: 6)
+
+        #expect(hardEdge.accessibilityColorName(for: 0.5 / 6.0) == SpectrumAccessibilityStrings.shared.red)
+        #expect(hardEdge.accessibilityColorName(for: 1.5 / 6.0) == SpectrumAccessibilityStrings.shared.orange)
+        #expect(hardEdge.accessibilityColorName(for: 2.5 / 6.0) == SpectrumAccessibilityStrings.shared.yellow)
+
+        let bypassed = hardEdge.hardEdge(into: 12)
+        #expect(bypassed.accessibilityColorName(for: 1.5 / 6.0) == SpectrumAccessibilityStrings.shared.orange)
+
+        #expect(hardEdge.accessibilityColorName(for: -0.5) == hardEdge.accessibilityColorName(for: 0.0))
+        #expect(hardEdge.accessibilityColorName(for: 1.5) == hardEdge.accessibilityColorName(for: 1.0))
+    }
+
+    @Test("Explicit HardEdgeColors reports nil accessibility color names")
+    func explicitHardEdgeReturnsNilAccessibilityName() {
+        let explicit = HardEdgeColors(colors: [.green, .yellow, .orange, .red, .purple, .blue])
+        #expect(explicit.accessibilityColorName(for: 1.5 / 6.0) == nil)
+    }
+
+    @Test("Discrete VoiceOver formatting announces 1-based positions and respects overrides")
+    func discreteVoiceOverFormatting() {
+        let implicitSpectrum = Spectrum<HSB>(
+            startHue: 0.0,
+            endHue: 0.5,
+            saturation: 0.6,
+            brightness: 0.6
+        ).hardEdge(into: 6)
+        let explicit = HardEdgeColors(colors: [.green, .yellow, .orange, .red, .purple, .blue])
+
+        let secondStop = 1.5 / 6.0
+
+        let implicitValue = ColorSlider<HardEdgeColors, ColorPreviewView>.formattedAccessibilityValue(
+            value: secondStop,
+            colorName: implicitSpectrum.accessibilityColorName(for: secondStop),
+            colorCount: 6,
+            hidePercentage: false,
+            formatter: nil
+        )
+        #expect(implicitValue == "orange, 2 of 6")
+
+        let explicitValue = ColorSlider<HardEdgeColors, ColorPreviewView>.formattedAccessibilityValue(
+            value: secondStop,
+            colorName: explicit.accessibilityColorName(for: secondStop),
+            colorCount: 6,
+            hidePercentage: false,
+            formatter: nil
+        )
+        #expect(explicitValue == "2 of 6")
+
+        let boundaryEndValue = ColorSlider<HardEdgeColors, ColorPreviewView>.formattedAccessibilityValue(
+            value: 1.0,
+            colorName: nil,
+            colorCount: 6,
+            hidePercentage: false,
+            formatter: nil
+        )
+        #expect(boundaryEndValue == "6 of 6")
+
+        let hiddenImplicit = ColorSlider<HardEdgeColors, ColorPreviewView>.formattedAccessibilityValue(
+            value: secondStop,
+            colorName: implicitSpectrum.accessibilityColorName(for: secondStop),
+            colorCount: 6,
+            hidePercentage: true,
+            formatter: nil
+        )
+        #expect(hiddenImplicit == "orange")
+
+        let hiddenExplicit = ColorSlider<HardEdgeColors, ColorPreviewView>.formattedAccessibilityValue(
+            value: secondStop,
+            colorName: nil,
+            colorCount: 6,
+            hidePercentage: true,
+            formatter: nil
+        )
+        #expect(hiddenExplicit == "")
+
+        let customFormatted = ColorSlider<HardEdgeColors, ColorPreviewView>.formattedAccessibilityValue(
+            value: secondStop,
+            colorName: implicitSpectrum.accessibilityColorName(for: secondStop),
+            colorCount: 6,
+            hidePercentage: false,
+            formatter: { value, name in "\(name ?? "unknown") @ \(Int((value * 100).rounded()))" }
+        )
+        #expect(customFormatted == "orange @ 25")
+
+        let continuousValue = ColorSlider<Spectrum<HSB>, ColorPreviewView>.formattedAccessibilityValue(
+            value: 0.5,
+            colorName: nil,
+            colorCount: 0,
+            hidePercentage: false,
+            formatter: nil
+        )
+        #expect(continuousValue == 0.5.formatted(.percent))
+    }
 }
