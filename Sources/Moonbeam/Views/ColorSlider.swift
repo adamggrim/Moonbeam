@@ -150,34 +150,18 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     /// The color calculated from the current `liveColorPosition` on the
     /// slider.
     private func calculatedColor(layout: ColorSliderLayout) -> Color {
-        let nonZeroLength = layout.resolvedLength > 0 ? layout.resolvedLength : 0.001
-        let normalizedPosition = Double(layout.liveColorPosition / nonZeroLength)
-        return colorProvider.color(at: normalizedPosition, in: environment)
+        colorProvider.color(at: layout.liveNormalizedColorPosition, in: environment)
     }
 
     /// Calculates the discrete index of the slider (used to trigger haptics on
     /// hard-edge sliders).
     private func discreteIndex(layout: ColorSliderLayout) -> Int? {
-        let source = colorProvider.colorSource
-
-        switch source {
-        case .array(let colors) where !colors.isEmpty:
-            let length: CGFloat = layout.resolvedLength
-            let nonZeroLength: CGFloat = length > 0 ? length : 0.001
-
-            let position: CGFloat = layout.liveColorPosition
-            let rawRatio: CGFloat = position / nonZeroLength
-            let clampedRatio: CGFloat = max(0.0, min(1.0, rawRatio))
-
-            let colorCount: CGFloat = CGFloat(colors.count)
-            let calculatedIndex: Int = Int(colorCount * clampedRatio)
-
-            let maxIndex: Int = colors.count - 1
-            return max(0, min(maxIndex, calculatedIndex))
-
-        default:
+        guard case .array(let colors) = colorProvider.colorSource, !colors.isEmpty else {
             return nil
         }
+
+        let calculatedIndex = Int(Double(colors.count) * layout.liveNormalizedColorPosition)
+        return max(0, min(colors.count - 1, calculatedIndex))
     }
 
     public var body: some View {

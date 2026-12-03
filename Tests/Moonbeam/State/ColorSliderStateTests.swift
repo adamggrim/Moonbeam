@@ -81,13 +81,9 @@ import Foundation
 
         #expect(state.isDragging == true)
         #expect(state.liveContainerDrag == 100.0)
-
-        // The color position clamps to the track length, which is 0.0.
         #expect(layout.liveColorPosition == 0.0)
-
-        // The thumb position clamps to the track length (0.0) minus the thumb
-        // thickness (10.0).
-        #expect(layout.liveThumbPosition == -10.0)
+        #expect(layout.thumbMainAxisBounds == nil)
+        #expect(layout.liveThumbPosition == layout.mainAxisThumbInset)
 
         state.finalizeDrag()
 

@@ -529,4 +529,68 @@ import SwiftUI
         #expect(boundaryState.squashedSize.height > layout.thumbSize.height)
         #expect(abs((boundaryState.squashedSize.width * boundaryState.squashedSize.height) - restingArea) < 0.001)
     }
+
+    @Test("Preview centers over the track when track length is shorter than preview size")
+    func shortTrackCentersPreview() {
+        let dimensions = ColorSliderDimensions(length: 40.0, thickness: 10.0, previewSize: 60.0)
+
+        let ltrStart = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: nil,
+            previewSpacing: nil,
+            layoutDirection: .leftToRight
+        )
+        #expect(ltrStart.previewMainAxisOffset == -10.0)
+        #expect(abs(ltrStart.previewScaleAnchor.x - 0.25) < 0.001)
+
+        let rtlStart = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: nil,
+            previewSpacing: nil,
+            layoutDirection: .rightToLeft
+        )
+        #expect(rtlStart.previewMainAxisOffset == -10.0)
+        #expect(rtlStart.previewOffsetSize.width == 10.0)
+        #expect(abs(rtlStart.previewScaleAnchor.x - 0.75) < 0.001)
+    }
+
+    @Test("Unmeasured frame-0 and sub-thumb tracks avoid negative edge shifts and preserve normalized value")
+    func frameZeroAndSubThumbTrackBounds() {
+        let frameZero = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.6,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: ColorSliderDimensions(length: 0.0, thickness: 24.0, previewSize: 60.0),
+            previewPosition: nil,
+            previewSpacing: nil
+        )
+        #expect(frameZero.thumbMainAxisBounds == nil)
+        #expect(frameZero.liveThumbPosition == 0.0)
+        #expect(frameZero.thumbPosition(for: 0.6) == 0.0)
+        #expect(frameZero.previewMainAxisOffset == -30.0)
+        #expect(frameZero.liveNormalizedColorPosition == 0.6)
+
+        let subThumb = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.5,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: ColorSliderDimensions(length: 16.0, thickness: 24.0, previewSize: 0.0),
+            previewPosition: nil,
+            previewSpacing: nil
+        )
+        #expect(subThumb.thumbMainAxisBounds == nil)
+        #expect(subThumb.liveThumbPosition == -4.0)
+        #expect(subThumb.thumbPosition(for: 0.5) == -4.0)
+        #expect(subThumb.previewScaleAnchor.x == 0.5)
+    }
 }

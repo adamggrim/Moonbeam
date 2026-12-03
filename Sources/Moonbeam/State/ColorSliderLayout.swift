@@ -16,7 +16,7 @@ internal struct ColorSliderLayout {
     var colorCount: Int = 0
     var rubberBanding: Bool = false
 
-    var resolvedLength: CGFloat { dimensions.length ?? 0 }
+    var resolvedLength: CGFloat { max(dimensions.length ?? 0, 0) }
     var resolvedTrackThickness: CGFloat { dimensions.resolvedTrackThickness(for: controlSize) }
     var resolvedPreviewSize: CGFloat { dimensions.previewSize ?? ColorSliderDefaults.previewSize(for: controlSize) }
 
@@ -161,14 +161,25 @@ internal struct ColorSliderLayout {
         )
     }
 
+    /// The thumb leading-edge position when the track is unmeasured
+    /// (`resolvedLength == 0`) or shorter than the thumb.
+    private var collapsedThumbPosition: CGFloat {
+        resolvedLength > 0
+            ? (resolvedLength - resolvedThumbThickness) / 2
+            : mainAxisThumbInset
+    }
+
     /// Calculates the resting leading-edge thumb position for a normalized
     /// slider value.
     func thumbPosition(for normalizedValue: Double) -> CGFloat {
+        guard let bounds = thumbMainAxisBounds else {
+            return collapsedThumbPosition
+        }
         let clampedValue = min(max(normalizedValue, 0.0), 1.0)
         let trackPosition = CGFloat(clampedValue) * resolvedLength
         return min(
-            max(trackPosition - halfThumbThickness, mainAxisThumbInset),
-            resolvedLength - resolvedThumbThickness - mainAxisThumbInset
+            max(trackPosition - halfThumbThickness, bounds.lowerBound),
+            bounds.upperBound
         )
     }
 
@@ -190,13 +201,26 @@ internal struct ColorSliderLayout {
         min(max(liveContainerThumbDrag + halfThumbThickness, 0), resolvedLength)
     }
 
+    /// The normalized position of the current selected color in `0.0...1.0`,
+    /// falling back to the clamped `value`.
+    var liveNormalizedColorPosition: Double {
+        guard resolvedLength > 0 else {
+            return min(max(value, 0.0), 1.0)
+        }
+        return min(max(Double(liveColorPosition / resolvedLength), 0.0), 1.0)
+    }
+
     /// The clamped or rubber-banded main-axis position of the leading edge of
     /// the draggable thumb.
     var liveThumbPosition: CGFloat {
-        let minPosition = mainAxisThumbInset
-        let maxPosition = resolvedLength - resolvedThumbThickness - mainAxisThumbInset
+        guard let bounds = thumbMainAxisBounds else {
+            return collapsedThumbPosition
+        }
 
-        guard rubberBanding, state.isDragging, maxPosition >= minPosition else {
+        let minPosition = bounds.lowerBound
+        let maxPosition = bounds.upperBound
+
+        guard rubberBanding, state.isDragging else {
             return min(max(liveContainerThumbDrag, minPosition), maxPosition)
         }
 
@@ -223,15 +247,17 @@ internal struct ColorSliderLayout {
 
     /// The main axis offset for the floating color preview.
     ///
-    /// Except at the ends of the slider, the floating color preview is centered
-    /// above the draggable thumb's center.
+    /// Except at the ends of the slider, the floating color preview centers
+    /// over the draggable thumb's center. When the track is shorter than the
+    /// preview, the preview centers over the track.
     var previewMainAxisOffset: CGFloat {
-        let halfPreviewSize = resolvedPreviewSize / 2
-        let leftBound = halfPreviewSize - halfThumbThickness
-        let rightBound = resolvedLength - halfPreviewSize - halfThumbThickness
-        let clampedValue = min(max(liveThumbPosition, leftBound), rightBound)
+        let maxOffset = resolvedLength - resolvedPreviewSize
+        guard maxOffset >= 0 else {
+            return maxOffset / 2
+        }
 
-        return clampedValue - halfPreviewSize + halfThumbThickness
+        let centeredOffset = (liveThumbPosition + halfThumbThickness) - (resolvedPreviewSize / 2)
+        return min(max(centeredOffset, 0), maxOffset)
     }
 
     /// Calculates the exact relative position of the draggable thumb inside the
@@ -240,7 +266,9 @@ internal struct ColorSliderLayout {
     /// The preview always animates out of and back into the slider thumb.
     var previewScaleAnchor: UnitPoint {
         let halfThumbOffset = thumbOffset + halfThumbThickness
-        let relativeMainAxis = (halfThumbOffset - previewMainAxisOffset) / resolvedPreviewSize
+        let relativeMainAxis: CGFloat = resolvedPreviewSize > 0
+            ? min(max((halfThumbOffset - previewMainAxisOffset) / resolvedPreviewSize, 0.0), 1.0)
+            : 0.5
 
         let isRightToLeft = layoutDirection == .rightToLeft
 
@@ -261,8 +289,9 @@ internal struct ColorSliderLayout {
     }
 
     /// The resting main-axis range of the thumb's leading edge, or `nil` when
-    /// the track is shorter than the thumb.
+    /// the track is unmeasured or shorter than the thumb.
     var thumbMainAxisBounds: ClosedRange<CGFloat>? {
+        guard resolvedLength > 0 else { return nil }
         let minPosition = mainAxisThumbInset
         let maxPosition = resolvedLength - resolvedThumbThickness - mainAxisThumbInset
         return maxPosition >= minPosition ? minPosition...maxPosition : nil
