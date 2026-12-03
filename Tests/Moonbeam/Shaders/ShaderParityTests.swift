@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import SwiftUI
 import Testing
 @testable import Moonbeam
@@ -79,14 +80,21 @@ import Testing
         try assertShaderParity(for: provider, axis: .horizontal, isOpaque: false)
     }
 
-    @Test("gradientShader matches Swift fallback in Display P3 gamut")
-    func gradientShaderDisplayP3Parity() throws {
+    @Test(
+        "gradientShader matches Swift fallback in Display P3 gamut across color spaces",
+        arguments: [
+            GradientColorSpace.rgb,
+            GradientColorSpace.oklab,
+            GradientColorSpace.oklch,
+        ]
+    )
+    func gradientShaderDisplayP3Parity(colorSpace: GradientColorSpace) throws {
         let provider = ColorGradient(
             colors: [
                 Color(.displayP3, red: 0.8, green: 0.3, blue: 0.2),
                 Color(.displayP3, red: 0.2, green: 0.6, blue: 0.8),
             ],
-            colorSpace: .oklch,
+            colorSpace: colorSpace,
             gamut: .displayP3
         )
 
@@ -106,6 +114,22 @@ import Testing
             saturation: 0.85,
             brightness: 0.9,
             gamut: .sRGB
+        )
+
+        try assertShaderParity(for: provider, axis: axis)
+    }
+
+    @Test(
+        "spectrumShader HSB matches Swift fallback in Display P3 gamut",
+        arguments: [Axis.horizontal, Axis.vertical]
+    )
+    func spectrumShaderHSBDisplayP3Parity(axis: Axis) throws {
+        let provider = Spectrum<HSB>(
+            startHue: 0.0,
+            endHue: 1.0,
+            saturation: 1.0,
+            brightness: 1.0,
+            gamut: .displayP3
         )
 
         try assertShaderParity(for: provider, axis: axis)
@@ -169,7 +193,7 @@ import Testing
             startSections: [BlackSection(fraction: 0.12)],
             endSections: [WhiteSection(fraction: 0.12)],
             lightness: 0.65,
-            chroma: 0.12,
+            chroma: 0.3,
             startHue: 0.0,
             endHue: 1.0,
             gamut: gamut,
@@ -182,6 +206,107 @@ import Testing
         )
 
         try assertShaderParity(for: provider, axis: .horizontal)
+    }
+
+    @Test("spectrumShader returns transparent pixels when SpectrumShaderData buffer is truncated")
+    func spectrumShaderTruncatedDataReturnsTransparent() throws {
+        let size = CGSize(width: 16, height: 4)
+        let truncated = Data([0x01, 0x02])
+        let shader = ShaderLibrary.bundle(.module).spectrumShader(
+            .float2(size.width, size.height),
+            .float(0.0),
+            .data(truncated),
+            .data(truncated),
+            .data(truncated),
+            .data(truncated),
+            .data(truncated)
+        )
+
+        let renderer = ImageRenderer(
+            content: Rectangle()
+                .fill(Color.white)
+                .colorEffect(shader)
+                .frame(width: size.width, height: size.height)
+        )
+        renderer.scale = 1.0
+        renderer.isOpaque = false
+        renderer.colorMode = .nonLinear
+
+        let cgImage = try #require(renderer.cgImage)
+        let pixels = try extractSRGBPixels(from: cgImage)
+
+        for pixel in pixels {
+            #expect(abs(pixel.r) <= Self.channelTolerance)
+            #expect(abs(pixel.g) <= Self.channelTolerance)
+            #expect(abs(pixel.b) <= Self.channelTolerance)
+            #expect(abs(pixel.a) <= Self.channelTolerance)
+        }
+    }
+
+    @Test("spectrumShader clamps section and bend counts to actual buffer byte lengths")
+    func spectrumShaderClampsOverreportedBufferCounts() throws {
+        let width = 64
+        let height = 4
+        let size = CGSize(width: CGFloat(width), height: CGFloat(height))
+        let shaderData = encodeSpectrumData(
+            colorSpace: .hsb,
+            gamut: .sRGB,
+            startSections: [BlackSection(fraction: 0.2)],
+            endSections: [WhiteSection(fraction: 0.2)],
+            startHue: 0.0,
+            endHue: 1.0,
+            primaryValue: 1.0,
+            secondaryValue: 1.0,
+            primaryBendsCount: 3,
+            secondaryBendsCount: 3
+        )
+        let truncatedBuffer = Data([0x00])
+        let shader = ShaderLibrary.bundle(.module).spectrumShader(
+            .float2(size.width, size.height),
+            .float(0.0),
+            .data(shaderData),
+            .data(truncatedBuffer),
+            .data(truncatedBuffer),
+            .data(truncatedBuffer),
+            .data(truncatedBuffer)
+        )
+
+        let renderer = ImageRenderer(
+            content: Rectangle()
+                .fill(Color.white)
+                .colorEffect(shader)
+                .frame(width: size.width, height: size.height)
+        )
+        renderer.scale = 1.0
+        renderer.isOpaque = false
+        renderer.colorMode = .nonLinear
+
+        let cgImage = try #require(renderer.cgImage)
+        let pixels = try extractSRGBPixels(from: cgImage)
+        let rowOffset = (height / 2) * width
+
+        for edgePixel in [pixels[rowOffset], pixels[rowOffset + width - 1]] {
+            #expect(abs(edgePixel.a) <= Self.channelTolerance)
+        }
+
+        let midX = width / 2
+        let midPosition = (Double(midX) + 0.5) / Double(width)
+        let expectedHue = (midPosition - 0.2) / 0.6
+        let cpu = expectedPremultipliedSRGB(
+            from: ColorSpaceConverter.hsbToColor(
+                hue: expectedHue,
+                saturation: 1.0,
+                brightness: 1.0,
+                gamut: .sRGB
+            ),
+            in: EnvironmentValues()
+        )
+        let gpu = pixels[rowOffset + midX]
+
+        #expect(abs(gpu.r - cpu.r) <= Self.channelTolerance)
+        #expect(abs(gpu.g - cpu.g) <= Self.channelTolerance)
+        #expect(abs(gpu.b - cpu.b) <= Self.channelTolerance)
+        #expect(abs(gpu.a - cpu.a) <= Self.channelTolerance)
     }
 
     // MARK: - Rendering & comparison helper
