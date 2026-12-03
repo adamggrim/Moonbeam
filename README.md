@@ -241,7 +241,7 @@ Apply these SwiftUI environment modifiers to a single `ColorSlider` or its paren
 - `.colorSliderThumbStyle(_:)` *(defaults to `.colorOutline()` for hard-edge sliders, otherwise `.standard`)*
 - `.colorSliderSnapsToColor(_:)` *(defaults to `true` for `.colorOutline` hard-edge sliders)*
 - `.colorSliderRubberBanding(_:)` *(defaults to `true` for `.colorOutline` hard-edge sliders, otherwise `false`)*
-- `.colorSliderTapToSeek(_:)` *(defaults to `false`)*
+- `.colorSliderTapToSeek(_:)` *(defaults to `true` for hard-edge sliders, otherwise `false`)*
 - `.colorSliderPreviewPosition(_:spacing:)`
 - `.colorSliderDragMinimumDistance(_:)`
 - `.colorSliderAccessibilityStep(_:)`

@@ -196,7 +196,7 @@ internal struct ColorSliderLayout {
         let minPosition = mainAxisThumbInset
         let maxPosition = resolvedLength - resolvedThumbThickness - mainAxisThumbInset
 
-        guard rubberBanding, state.isScrubbing, maxPosition >= minPosition else {
+        guard rubberBanding, state.isDragging, maxPosition >= minPosition else {
             return min(max(liveContainerThumbDrag, minPosition), maxPosition)
         }
 

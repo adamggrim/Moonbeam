@@ -128,6 +128,19 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         return false
     }
 
+    /// Whether tapping directly on the slider track jumps to that position.
+    /// Defaults to `true` for hard-edge sliders and `false` otherwise.
+    private var resolvedTapToSeek: Bool {
+        Self.resolvedTapToSeek(tapToSeek, colorCount: colorCount)
+    }
+
+    nonisolated internal static func resolvedTapToSeek(
+        _ explicitValue: Bool?,
+        colorCount: Int
+    ) -> Bool {
+        explicitValue ?? (colorCount > 0)
+    }
+
     /// Clamps `rawValue` to `0.0...1.0` and aligns it to the center of the
     /// corresponding discrete color block if `shouldSnapToColor` is true.
     private func resolvedTargetValue(for rawValue: Double, layout: ColorSliderLayout) -> Double {
@@ -215,16 +228,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
                 .gesture(
                     SpatialTapGesture(coordinateSpace: .local)
                         .onEnded { onTrackTapped($0.location, layout: layout) },
-                    including: (tapToSeek && minimumDragDistance > 0) ? .all : .none
-                )
-                .highPriorityGesture(
-                    DragGesture(minimumDistance: minimumDragDistance, coordinateSpace: .local)
-                        .updating($isGestureActive) { _, state, _ in
-                            state = true
-                        }
-                        .onChanged { onTrackDragChanged($0, layout: layout) }
-                        .onEnded { onDragEnded($0, layout: layout) },
-                    including: tapToSeek ? .all : .none
+                    including: resolvedTapToSeek ? .all : .none
                 )
             ),
             thumb: ColorSliderStyleConfiguration.Thumb(
@@ -259,7 +263,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         style(configuration)
             .coordinateSpace(Self.dragCoordinateSpace)
             .transaction(value: value) { transaction in
-                if sliderState.isScrubbing || reduceMotion {
+                if sliderState.isDragging || reduceMotion {
                     transaction.animation = nil
                 }
             }
@@ -370,44 +374,14 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         self.value = layout.normalizedValue(for: sliderState)
     }
 
-    /// Handles unified track touch-down seeking and the transition into 1:1
-    /// dragging when `tapToSeek` is enabled.
-    private func onTrackDragChanged(_ dragValue: DragGesture.Value, layout: ColorSliderLayout) {
-        let translation = mainAxisTranslation(for: dragValue.translation, layout: layout)
-
-        if !sliderState.isDragging {
-            onEditingChanged(true)
-            let startValue = layout.normalizedValue(forTrackLocation: dragValue.startLocation)
-            let seekValue = resolvedTargetValue(for: startValue, layout: layout)
-
-            if abs(translation) >= ColorSliderDefaults.trackDragSlop {
-                withAnimation(resolvedAnimation) {
-                    sliderState.updateDrag(translation: translation, currentValue: startValue)
-                }
-                self.value = layout.normalizedValue(for: sliderState)
-            } else {
-                withAnimation(settleAnimation()) {
-                    sliderState.beginTrackSeek(at: seekValue)
-                    self.value = seekValue
-                }
-            }
-            return
-        }
-
-        if sliderState.updateTrackDrag(translation: translation, slop: ColorSliderDefaults.trackDragSlop) {
-            self.value = layout.normalizedValue(for: sliderState)
-        }
-    }
-
     /// Finalizes the active drag gesture and animates the thumb to its resting
     /// position.
     private func onDragEnded(_ dragValue: DragGesture.Value, layout: ColorSliderLayout) {
-        let wasScrubbing = sliderState.isScrubbing
         let targetValue = resolvedTargetValue(for: value, layout: layout)
         let allowsOvershoot = !isOutOfBounds(in: layout)
 
         let normalizedVelocity: Double? = {
-            guard !reduceMotion, wasScrubbing, allowsOvershoot else { return nil }
+            guard !reduceMotion, allowsOvershoot else { return nil }
 
             let horizontalVelocity = layout.layoutDirection == .rightToLeft
                 ? -dragValue.velocity.width
@@ -428,12 +402,10 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             }
         }()
 
-        let releaseAnimation = wasScrubbing
-            ? settleAnimation(
-                initialVelocity: normalizedVelocity,
-                allowsOvershoot: allowsOvershoot
-            )
-            : resolvedAnimation
+        let releaseAnimation = settleAnimation(
+            initialVelocity: normalizedVelocity,
+            allowsOvershoot: allowsOvershoot
+        )
 
         withAnimation(releaseAnimation) {
             sliderState.finalizeDrag()
@@ -445,12 +417,9 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     /// Resets drag state if the system interrupts or cancels an active drag
     /// before `onEnded` fires.
     private func onDragCancelled(layout: ColorSliderLayout) {
-        let wasScrubbing = sliderState.isScrubbing
         let targetValue = resolvedTargetValue(for: value, layout: layout)
         let allowsOvershoot = !isOutOfBounds(in: layout)
-        let cancelAnimation = wasScrubbing
-            ? settleAnimation(allowsOvershoot: allowsOvershoot)
-            : resolvedAnimation
+        let cancelAnimation = settleAnimation(allowsOvershoot: allowsOvershoot)
         withAnimation(cancelAnimation) {
             sliderState.finalizeDrag()
             value = targetValue

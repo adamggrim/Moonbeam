@@ -62,7 +62,7 @@ private struct SnapToColorKey: EnvironmentKey { static let defaultValue: Bool? =
 private struct RubberBandingKey: EnvironmentKey {
     static let defaultValue: Bool? = nil
 }
-private struct TapToSeekKey: EnvironmentKey { static let defaultValue: Bool = true }
+private struct TapToSeekKey: EnvironmentKey { static let defaultValue: Bool? = nil }
 
 extension EnvironmentValues {
     public internal(set) var colorSliderThumbStyle: ColorSliderThumbStyle? {
@@ -80,7 +80,7 @@ extension EnvironmentValues {
         set { self[RubberBandingKey.self] = newValue }
     }
 
-    public internal(set) var colorSliderTapToSeek: Bool {
+    public internal(set) var colorSliderTapToSeek: Bool? {
         get { self[TapToSeekKey.self] }
         set { self[TapToSeekKey.self] = newValue }
     }
@@ -225,7 +225,7 @@ public extension View {
     /// position.
     ///
     /// Respects discrete color snapping and animation settings when enabled.
-    /// Defaults to `false`.
+    /// Defaults to `true` for hard-edge sliders and `false` otherwise.
     func colorSliderTapToSeek(_ enabled: Bool = true) -> some View {
         environment(\.colorSliderTapToSeek, enabled)
     }
