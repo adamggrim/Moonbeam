@@ -177,4 +177,66 @@ import SwiftUI
             try #require(drew)
             #expect(rawBytes.allSatisfy { $0 == 0 })
         }
+
+        @MainActor
+        @Test("Custom ColorSliderStyle reads DynamicProperty values from the environment")
+        func customStyleInstallsDynamicProperties() throws {
+            @MainActor
+            struct SchemeAwareStyle: ColorSliderStyle {
+                @Environment(\.colorScheme) private var colorScheme
+
+                func makeBody(configuration: Configuration) -> some View {
+                    Rectangle().fill(colorScheme == .dark ? Color.red : Color.blue)
+                }
+            }
+
+            func renderCenterPixel(colorScheme: ColorScheme) throws -> (r: UInt8, g: UInt8, b: UInt8) {
+                let view = ColorSlider(value: .constant(0.5), preview: nil)
+                    .colorSliderStyle(SchemeAwareStyle())
+                    .colorSliderDimensions(length: 10.0, thickness: 10.0)
+                    .frame(width: 10.0, height: 10.0)
+                    .environment(\.colorScheme, colorScheme)
+
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 1.0
+                renderer.isOpaque = true
+
+                let cgImage = try #require(renderer.cgImage)
+                let bytesPerRow = cgImage.width * 4
+                var rawBytes = [UInt8](repeating: 0, count: bytesPerRow * cgImage.height)
+                let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+                let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue
+                    | CGBitmapInfo.byteOrder32Big.rawValue
+
+                let drew = rawBytes.withUnsafeMutableBytes { buffer -> Bool in
+                    guard let baseAddress = buffer.baseAddress,
+                          let context = CGContext(
+                              data: baseAddress,
+                              width: cgImage.width,
+                              height: cgImage.height,
+                              bitsPerComponent: 8,
+                              bytesPerRow: bytesPerRow,
+                              space: colorSpace,
+                              bitmapInfo: bitmapInfo
+                          )
+                    else {
+                        return false
+                    }
+                    context.draw(cgImage, in: CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
+                    return true
+                }
+
+                try #require(drew)
+                let centerOffset = ((cgImage.height / 2) * cgImage.width + (cgImage.width / 2)) * 4
+                return (rawBytes[centerOffset], rawBytes[centerOffset + 1], rawBytes[centerOffset + 2])
+            }
+
+            let darkPixel = try renderCenterPixel(colorScheme: .dark)
+            #expect(darkPixel.r > 200)
+            #expect(darkPixel.b < 100)
+
+            let lightPixel = try renderCenterPixel(colorScheme: .light)
+            #expect(lightPixel.b > 200)
+            #expect(lightPixel.r < 100)
+        }
     }

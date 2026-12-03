@@ -259,7 +259,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
             )
         )
 
-        style(configuration)
+        style.makeBodyErased(configuration: configuration)
             .coordinateSpace(Self.dragCoordinateSpace)
             .transaction(value: value) { transaction in
                 if sliderState.isDragging || reduceMotion {

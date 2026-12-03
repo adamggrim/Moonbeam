@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A type that applies a custom appearance to a color slider.
-public protocol ColorSliderStyle: Sendable {
+public protocol ColorSliderStyle: DynamicProperty, Sendable {
     /// A view that represents the body of a color slider.
     associatedtype Body: View
 
@@ -19,16 +19,30 @@ public protocol ColorSliderStyle: Sendable {
 // MARK: - Environment
 
 private struct ColorSliderStyleKey: EnvironmentKey {
-    static let defaultValue: @MainActor @Sendable (ColorSliderStyleConfiguration) -> AnyView = { configuration in
-        AnyView(DefaultColorSliderStyle().makeBody(configuration: configuration))
-    }
+    static let defaultValue: any ColorSliderStyle = DefaultColorSliderStyle()
 }
 
 extension EnvironmentValues {
-    /// A closure returning a type-erased layout view that represents the active color slider style applied to the view hierarchy.
-    var colorSliderStyle: @MainActor @Sendable (ColorSliderStyleConfiguration) -> AnyView {
+    /// The active color slider style applied to the view hierarchy.
+    var colorSliderStyle: any ColorSliderStyle {
         get { self[ColorSliderStyleKey.self] }
         set { self[ColorSliderStyleKey.self] = newValue }
+    }
+}
+
+private struct ColorSliderStyleBody<Style: ColorSliderStyle>: View {
+    let style: Style
+    let configuration: ColorSliderStyleConfiguration
+
+    var body: some View {
+        style.makeBody(configuration: configuration)
+    }
+}
+
+extension ColorSliderStyle {
+    @MainActor
+    internal func makeBodyErased(configuration: ColorSliderStyleConfiguration) -> AnyView {
+        AnyView(ColorSliderStyleBody(style: self, configuration: configuration))
     }
 }
 
@@ -43,8 +57,6 @@ public extension View {
     /// - Parameter style: The custom style to apply.
     /// - Returns: A view that utilizes the specified style for child sliders.
     func colorSliderStyle<S: ColorSliderStyle>(_ style: S) -> some View {
-        environment(\.colorSliderStyle, { configuration in
-            AnyView(style.makeBody(configuration: configuration))
-        })
+        environment(\.colorSliderStyle, style)
     }
 }
