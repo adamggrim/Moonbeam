@@ -9,7 +9,7 @@ public enum GradientColorSpace: Sendable, Hashable {
 }
 
 /// Color provider for calculating gradient colors on demand.
-public struct ColorGradient: ColorProvider {
+public struct ColorGradient: ColorProvider, Equatable {
     /// The sequence of colors making up the gradient.
     public let colors: [Color]
 
@@ -94,6 +94,13 @@ public struct ColorGradient: ColorProvider {
                 .float(Float(gamut.shaderFlag))
             )
         }, fallback: fallback)
+    }
+
+    public static func == (lhs: ColorGradient, rhs: ColorGradient) -> Bool {
+        lhs.colors == rhs.colors
+            && lhs.colorSpace == rhs.colorSpace
+            && lhs.gamut == rhs.gamut
+            && lhs.distributeEvenly == rhs.distributeEvenly
     }
 
     public func color(at position: Double, in environment: EnvironmentValues) -> Color {

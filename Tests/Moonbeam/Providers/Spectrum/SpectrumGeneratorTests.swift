@@ -180,4 +180,50 @@ import SwiftUI
         #expect(abs(endComponents.hue - 0.1) < 0.0001)
         #expect(abs(endComponents.primary - 0.2) < 0.0001)
     }
+
+    @Test("Spectrum Equatable compares HSB and Oklch configuration properties")
+    func spectrumEquatable() {
+        func makeHSB(
+            startSections: [MonochromeSection] = [BlackSection(fraction: 0.1)],
+            endSections: [MonochromeSection] = [WhiteSection(fraction: 0.1)],
+            startHue: Double = 0.0,
+            gamut: ColorGamut = .displayP3,
+            accessibilityStrings: SpectrumAccessibilityStrings = .shared,
+            saturationBend: BendSection = OneWayBend(startHue: 0.0, endHue: 0.2, target: 0.5)
+        ) -> Spectrum<HSB> {
+            Spectrum<HSB>(
+                startSections: startSections,
+                endSections: endSections,
+                startHue: startHue,
+                saturation: 0.85,
+                brightness: 0.9,
+                gamut: gamut,
+                accessibilityStrings: accessibilityStrings,
+                saturationBends: { saturationBend },
+                brightnessBends: { TwoWayBend(startHue: 0.3, endHue: 0.6, target: 0.4) }
+            )
+        }
+
+        var customStrings = SpectrumAccessibilityStrings()
+        customStrings.red = "crimson"
+
+        let baselineHSB = makeHSB()
+        #expect(baselineHSB == makeHSB())
+        #expect(baselineHSB != makeHSB(startSections: [WhiteSection(fraction: 0.1)]))
+        #expect(baselineHSB != makeHSB(endSections: [WhiteSection(fraction: 0.2)]))
+        #expect(baselineHSB != makeHSB(startHue: 0.1))
+        #expect(baselineHSB != makeHSB(gamut: .sRGB))
+        #expect(baselineHSB != makeHSB(accessibilityStrings: customStrings))
+        #expect(baselineHSB != makeHSB(saturationBend: TwoWayBend(startHue: 0.0, endHue: 0.2, target: 0.5)))
+
+        let makeOklch = { (chroma: Double) in
+            Spectrum<Oklch>(
+                lightness: 0.7,
+                chroma: chroma,
+                lightnessBends: { OneWayBend(startHue: 0.0, endHue: 0.2, target: 0.85) }
+            )
+        }
+        #expect(makeOklch(0.2) == makeOklch(0.2))
+        #expect(makeOklch(0.2) != makeOklch(0.25))
+    }
 }

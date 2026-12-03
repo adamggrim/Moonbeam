@@ -172,4 +172,54 @@ import SwiftUI
         #expect(singleGradient.color(at: 0.0) == ColorSpaceConverter.clampToSRGB(.red))
         #expect(singleGradient.color(at: 1.0) == ColorSpaceConverter.clampToSRGB(.red))
     }
+
+    @Test("ColorGradient Equatable compares configuration properties")
+    func gradientEquatable() {
+        let baseline = ColorGradient(
+            colors: [.orange, .blue],
+            colorSpace: .oklch,
+            distributeEvenly: true,
+            gamut: .displayP3
+        )
+        let identical = ColorGradient(
+            colors: [.orange, .blue],
+            colorSpace: .oklch,
+            distributeEvenly: true,
+            gamut: .displayP3
+        )
+
+        #expect(baseline == identical)
+        #expect(
+            baseline != ColorGradient(
+                colors: [.orange, .purple],
+                colorSpace: .oklch,
+                distributeEvenly: true,
+                gamut: .displayP3
+            )
+        )
+        #expect(
+            baseline != ColorGradient(
+                colors: [.orange, .blue],
+                colorSpace: .oklab,
+                distributeEvenly: true,
+                gamut: .displayP3
+            )
+        )
+        #expect(
+            baseline != ColorGradient(
+                colors: [.orange, .blue],
+                colorSpace: .oklch,
+                distributeEvenly: false,
+                gamut: .displayP3
+            )
+        )
+        #expect(
+            baseline != ColorGradient(
+                colors: [.orange, .blue],
+                colorSpace: .oklch,
+                distributeEvenly: true,
+                gamut: .sRGB
+            )
+        )
+    }
 }

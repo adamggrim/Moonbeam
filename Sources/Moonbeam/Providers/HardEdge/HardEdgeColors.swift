@@ -9,7 +9,7 @@ import SwiftUI
 /// 2. **Implicit**: Apply the `.hardEdge(into:)` modifier to convert a
 ///   `Spectrum<HSB>`, `Spectrum<Oklch>` or `ColorGradient` into
 ///   discrete color blocks sampled from the center of each block.
-public struct HardEdgeColors: ColorProvider {
+public struct HardEdgeColors: ColorProvider, Equatable {
     /// The sequence of colors that make up the discrete blocks on the slider.
     public let colors: [Color]
 
@@ -17,6 +17,11 @@ public struct HardEdgeColors: ColorProvider {
     public let colorSource: ColorSource
 
     private let accessibilityColorNames: [String?]
+
+    public static func == (lhs: HardEdgeColors, rhs: HardEdgeColors) -> Bool {
+        lhs.colors == rhs.colors
+            && lhs.accessibilityColorNames == rhs.accessibilityColorNames
+    }
 
     /// Creates a hard-edge slider model using a discrete array of colors.
     ///

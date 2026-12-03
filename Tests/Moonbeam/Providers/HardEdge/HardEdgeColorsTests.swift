@@ -164,4 +164,23 @@ import SwiftUI
         )
         #expect(continuousValue == 0.5.formatted(.percent))
     }
+
+    @Test("HardEdgeColors Equatable compares colors and sampled accessibility names")
+    func hardEdgeEquatable() {
+        let explicit = HardEdgeColors(colors: [.red, .green, .blue])
+        let identicalExplicit = HardEdgeColors(colors: [.red, .green, .blue])
+        let reorderedExplicit = HardEdgeColors(colors: [.blue, .green, .red])
+
+        #expect(explicit == identicalExplicit)
+        #expect(explicit != reorderedExplicit)
+
+        let implicit = Spectrum<HSB>(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
+        let identicalImplicit = Spectrum<HSB>(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
+        let differentSteps = Spectrum<HSB>(startHue: 0.0, endHue: 0.5).hardEdge(into: 6)
+        let explicitWithSameColors = HardEdgeColors(colors: implicit.colors)
+
+        #expect(implicit == identicalImplicit)
+        #expect(implicit != differentSteps)
+        #expect(implicit != explicitWithSameColors)
+    }
 }

@@ -32,7 +32,7 @@ public enum Oklch: SpectrumColorSpaceProfile {
 // MARK: - Generic base struct
 
 /// A unified color provider for dynamically calculating spectrum colors.
-public struct Spectrum<ColorSpace: SpectrumColorSpaceProfile>: ColorProvider {
+public struct Spectrum<ColorSpace: SpectrumColorSpaceProfile>: ColorProvider, Equatable {
     let startSections: [MonochromeSection]
     let endSections: [MonochromeSection]
     let startHue: Double
@@ -51,6 +51,58 @@ public struct Spectrum<ColorSpace: SpectrumColorSpaceProfile>: ColorProvider {
 
     /// The Metal shader and Swift fallback used to render the spectrum.
     public let colorSource: ColorSource
+
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        guard lhs.startHue == rhs.startHue,
+              lhs.endHue == rhs.endHue,
+              lhs.primaryValue == rhs.primaryValue,
+              lhs.secondaryValue == rhs.secondaryValue,
+              lhs.gamut == rhs.gamut,
+              lhs.accessibilityStrings == rhs.accessibilityStrings,
+              areMonochromeSectionsEqual(lhs.startSections, rhs.startSections),
+              areMonochromeSectionsEqual(lhs.endSections, rhs.endSections),
+              areBendSectionsEqual(lhs.primaryBends, rhs.primaryBends),
+              areBendSectionsEqual(lhs.secondaryBends, rhs.secondaryBends)
+        else {
+            return false
+        }
+        return true
+    }
+
+    private static func areMonochromeSectionsEqual(
+        _ lhs: [MonochromeSection],
+        _ rhs: [MonochromeSection]
+    ) -> Bool {
+        guard lhs.count == rhs.count else { return false }
+        for (left, right) in zip(lhs, rhs) {
+            guard left.color == right.color,
+                  left.fraction == right.fraction
+            else {
+                return false
+            }
+        }
+        return true
+    }
+
+    private static func areBendSectionsEqual(
+        _ lhs: [BendSection],
+        _ rhs: [BendSection]
+    ) -> Bool {
+        guard lhs.count == rhs.count else { return false }
+        for (left, right) in zip(lhs, rhs) {
+            let leftType: Any.Type = type(of: left)
+            let rightType: Any.Type = type(of: right)
+            guard leftType == rightType,
+                  left.startHue == right.startHue,
+                  left.endHue == right.endHue,
+                  left.targetValue == right.targetValue,
+                  left.hueCount == right.hueCount
+            else {
+                return false
+            }
+        }
+        return true
+    }
 
     public func accessibilityColorName(for value: Double) -> String? {
         guard let comps = SpectrumGenerator.components(

@@ -32,32 +32,28 @@
 
 ## Example (spectrum)
 
-This example demonstrates how to create an HSB spectrum slider using `Moonbeam`.
+This example demonstrates how to create an HSB or Oklch spectrum slider using `Moonbeam`. Use `Spectrum` to define the color space and hue range, add optional black or white `startSections` or `endSections`, and bend saturation, brightness, lightness or chroma using `saturationBends`, `brightnessBends`, `lightnessBends` or `chromaBends`.
 
-1. **Initialize the state variable**
-    ```swift
-    @State private var progress: Double = 0.5
-    ```
+HSB spectrum:
 
-2. **Create the slider and add modifiers:**
+```swift
+@State private var progress: Double = 0.5
 
-    Use the `Spectrum` data source to define the color space and hue range. Add optional black or white `startSections` or `endSections`. Bend saturation, brightness, lightness or chroma using the `saturationBends`, `brightnessBends`, `lightnessBends` or `chromaBends` parameters.
+private let spectrum = Spectrum<HSB>(
+    startSections: [BlackSection()], // Fade from black
+    endSections: [WhiteSection()],   // Fade to white
+    startHue: 0.0,
+    endHue: 1.0,
+    saturationBends: {
+        OneWayBend(startHue: 0.0, endHue: 40.0 / 360, target: 0.5)
+    }
+)
 
-    HSB spectrum:
+var selectedColor: Color {
+    spectrum.color(at: progress)
+}
 
-    ```swift
-    let spectrum = Spectrum<HSB>(
-        startSections: [BlackSection()], // Fade from black
-        endSections: [WhiteSection()],   // Fade to white
-        startHue: 0.0,
-        endHue: 1.0,
-        saturationBends: {
-            OneWayBend(startHue: 0.0, endHue: 40.0 / 360, target: 0.5)
-        }
-    )
-
-    let selectedColor = spectrum.color(at: progress)
-
+var body: some View {
     ColorSlider(
         value: $progress,
         colorProvider: spectrum,
@@ -68,51 +64,55 @@ This example demonstrates how to create an HSB spectrum slider using `Moonbeam`.
             .thumbShape(Circle())
             .thumbFill(.white)
     )
-    ```
+}
+```
 
-    Oklch spectrum:
+Oklch spectrum:
 
-    ```swift
+```swift
+@State private var progress: Double = 0.5
+
+private let spectrum = Spectrum<Oklch>(
+    lightness: 0.75,
+    chroma: 0.15,
+    startHue: 0.0,
+    endHue: 1.0,
+    lightnessBends: {
+        OneWayBend(startHue: 0.0, endHue: 0.2, target: 0.9)
+    }
+)
+
+var body: some View {
     ColorSlider(
         value: $progress,
-        colorProvider: Spectrum<Oklch>(
-            lightness: 0.75,
-            chroma: 0.15,
-            startHue: 0.0,
-            endHue: 1.0,
-            lightnessBends: {
-                OneWayBend(startHue: 0.0, endHue: 0.2, target: 0.9)
-            }
-        ),
+        colorProvider: spectrum,
         axis: .horizontal
     )
-    ```
+}
+```
 
 ## Example (gradient)
 
-This example demonstrates how to create a gradient slider using `Moonbeam`.
-
-1. **Initialize the state variable**
+This example demonstrates how to create a gradient slider using `Moonbeam`. `Moonbeam` gradient sliders also support Oklch and Oklab color spaces.
 
 ```swift
 @State private var progress: Double = 0.0
-```
 
-2. **Create the slider and add modifiers**
+private let gradient = ColorGradient(colors: [.orange, .blue], colorSpace: .rgb)
 
-    `Moonbeam` gradient sliders also support Oklch and Oklab color spaces.
+var selectedColor: Color {
+    gradient.color(at: progress)
+}
 
-    ```swift
-    let gradient = ColorGradient(colors: [.orange, .blue], colorSpace: .rgb)
-    let selectedColor = gradient.color(at: progress)
-
+var body: some View {
     ColorSlider(
         value: $progress,
         colorProvider: gradient,
         axis: .vertical
     )
     .colorSliderStyle(.automatic.thumbShape(Circle()))
-    ```
+}
+```
 
 ## Example (hard-edge)
 
@@ -120,57 +120,50 @@ This example demonstrates how to create a hard-edge slider. `Moonbeam` supports 
 
 ### Explicit
 
-1. **Create the data source**
+Pass an array of colors to the `HardEdgeColors` data source:
 
-    ```swift
-    let customStops = HardEdgeColors(colors: [
-        .green, .yellow, .orange, .red, .purple, .blue
-    ])
-    ```
+```swift
+@State private var progress: Double = 0.0
 
-2. **Create the slider**
+private let customStops = HardEdgeColors(colors: [
+    .green, .yellow, .orange, .red, .purple, .blue
+])
 
-    Pass an array of colors to the `HardEdgeColors` data source.
+var selectedColor: Color {
+    customStops.color(at: progress)
+}
 
-    ```swift
-    @State private var progress: Double = 0.0
-
-    var selectedColor: Color {
-        customStops.color(at: progress)
-    }
-
-    var body: some View {
-        ColorSlider(
-            value: $progress,
-            colorProvider: customStops,
-            axis: .horizontal
-        )
-    }
-    ```
+var body: some View {
+    ColorSlider(
+        value: $progress,
+        colorProvider: customStops,
+        axis: .horizontal
+    )
+}
+```
 
 ### Implicit
 
-1. **Initialize the state variable**
+Add the `.hardEdge(into:)` modifier to a gradient or spectrum provider to automatically sample discrete blocks:
 
-    ```swift
-    @State private var progress: Double = 0.0
-    ```
+```swift
+@State private var progress: Double = 0.0
 
-2. **Create the slider and add modifiers**
+private let discreteGradient = ColorGradient(colors: [.red, .blue], colorSpace: .rgb)
+    .hardEdge(into: 6)
 
-    Add the `.hardEdge(into:)` modifier to a gradient or spectrum slider to automatically sample the track.
+var selectedColor: Color {
+    discreteGradient.color(at: progress)
+}
 
-    ```swift
-    let discreteGradient = ColorGradient(colors: [.red, .blue], colorSpace: .rgb)
-        .hardEdge(into: 6)
-    let selectedColor = discreteGradient.color(at: progress)
-
+var body: some View {
     ColorSlider(
         value: $progress,
         colorProvider: discreteGradient,
         axis: .horizontal
     )
-    ```
+}
+```
 
 ## Customization
 
@@ -181,14 +174,18 @@ This example demonstrates how to create a hard-edge slider. `Moonbeam` supports 
 `Spectrum`, `ColorGradient` and `ColorSlider` initializers default to Display P3 (`.displayP3`). Constrain rendering to sRGB using the `.sRGB` `gamut` parameter.
 
 ```swift
-ColorSlider(
-    value: $progress,
-    colorProvider: Spectrum<Oklch>(
-        lightness: 0.7,
-        chroma: 0.3,
-        gamut: .sRGB
-    )
+private let spectrum = Spectrum<Oklch>(
+    lightness: 0.7,
+    chroma: 0.3,
+    gamut: .sRGB
 )
+
+var body: some View {
+    ColorSlider(
+        value: $progress,
+        colorProvider: spectrum
+    )
+}
 ```
 
 ### Callbacks
