@@ -42,8 +42,9 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     public var axis: Axis
     /// A callback invoked when editing begins (`true`) and ends (`false`).
     public var onEditingChanged: (Bool) -> Void
-    /// Whether the slider displays a floating color preview.
-    public var preview: Preview?
+    /// The closure used to build a custom floating color preview from the
+    /// slider's resolved current color, if provided.
+    private var previewBuilder: (@MainActor (Color) -> Preview)?
 
     /// Initializes a customizable color slider.
     ///
@@ -59,21 +60,22 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     ///   - axis: The layout orientation of the slider (`.horizontal` or
     ///     `.vertical`). Defaults to `.horizontal`.
     ///   - onEditingChanged: A callback for when editing begins and ends.
-    ///   - preview: A view builder that creates a floating color preview.
+    ///   - preview: A view builder that receives the slider's resolved current
+    ///     color and creates a floating color preview.
     public init(
         value: Binding<Double>,
         colorProvider: Source,
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
         onEditingChanged: @escaping (Bool) -> Void = { _ in },
-        @ViewBuilder preview: () -> Preview
+        @ViewBuilder preview: @escaping @MainActor (Color) -> Preview
     ) {
         self._value = value
         self.colorProvider = colorProvider
         self.label = label
         self.axis = axis
         self.onEditingChanged = onEditingChanged
-        self.preview = preview()
+        self.previewBuilder = preview
     }
 
     /// Internal initializer to support cross-file convenience initializers.
@@ -83,14 +85,14 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         label: LocalizedStringKey,
         axis: Axis,
         onEditingChanged: @escaping (Bool) -> Void,
-        previewView: Preview?
+        previewBuilder: (@MainActor (Color) -> Preview)?
     ) {
         self._value = value
         self.colorProvider = colorProvider
         self.label = label
         self.axis = axis
         self.onEditingChanged = onEditingChanged
-        self.preview = previewView
+        self.previewBuilder = previewBuilder
     }
 
     private var colorCount: Int {
@@ -160,8 +162,8 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         dimensions: ColorSliderDimensions
     ) -> ColorSliderStyleConfiguration.Preview? {
         guard Preview.self != EmptyView.self else { return nil }
-        if let preview {
-            return ColorSliderStyleConfiguration.Preview(preview)
+        if let previewBuilder {
+            return ColorSliderStyleConfiguration.Preview(previewBuilder(currentColor))
         }
         if Preview.self == ColorPreviewView.self {
             return ColorSliderStyleConfiguration.Preview(

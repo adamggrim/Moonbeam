@@ -50,18 +50,49 @@ import SwiftUI
         }
 
         @MainActor
-        @Test("ColorSlider omits preview when hidden and populates it otherwise")
+        @Test("ColorSlider omits preview when hidden and passes currentColor to custom preview builders")
         func colorSliderPreviewResolution() {
+            @MainActor
+            final class PreviewColorRecorder {
+                var receivedColors: [Color] = []
+
+                func makePreview(for color: Color) -> some View {
+                    receivedColors.append(color)
+                    return Rectangle().fill(color)
+                }
+
+                func makeEmpty(for color: Color) -> EmptyView {
+                    receivedColors.append(color)
+                    return EmptyView()
+                }
+            }
+
             let binding = Binding.constant(0.5)
             let dimensions = ColorSliderDimensions(length: 100.0)
 
             let defaultSlider = ColorSlider(value: binding)
             #expect(defaultSlider.resolvedPreview(currentColor: .red, dimensions: dimensions) != nil)
 
-            let customSlider = ColorSlider(value: binding) {
-                Circle().fill(Color.blue)
+            let convenienceRecorder = PreviewColorRecorder()
+            let customSlider = ColorSlider(value: binding) { color in
+                convenienceRecorder.makePreview(for: color)
             }
+            #expect(convenienceRecorder.receivedColors.isEmpty)
             #expect(customSlider.resolvedPreview(currentColor: .red, dimensions: dimensions) != nil)
+            #expect(convenienceRecorder.receivedColors == [.red])
+            #expect(customSlider.resolvedPreview(currentColor: .blue, dimensions: dimensions) != nil)
+            #expect(convenienceRecorder.receivedColors == [.red, .blue])
+
+            let providerRecorder = PreviewColorRecorder()
+            let providerSlider = ColorSlider(
+                value: binding,
+                colorProvider: ColorGradient(colors: [.orange, .purple])
+            ) { color in
+                providerRecorder.makePreview(for: color)
+            }
+            #expect(providerRecorder.receivedColors.isEmpty)
+            #expect(providerSlider.resolvedPreview(currentColor: .green, dimensions: dimensions) != nil)
+            #expect(providerRecorder.receivedColors == [.green])
 
             let nilPreviewSlider = ColorSlider(value: binding, preview: nil)
             #expect(nilPreviewSlider.resolvedPreview(currentColor: .red, dimensions: dimensions) == nil)
@@ -69,10 +100,12 @@ import SwiftUI
             let explicitEmptySlider = ColorSlider(value: binding, preview: EmptyView())
             #expect(explicitEmptySlider.resolvedPreview(currentColor: .red, dimensions: dimensions) == nil)
 
-            let builderEmptySlider = ColorSlider(value: binding) {
-                EmptyView()
+            let emptyRecorder = PreviewColorRecorder()
+            let builderEmptySlider = ColorSlider(value: binding) { color in
+                emptyRecorder.makeEmpty(for: color)
             }
             #expect(builderEmptySlider.resolvedPreview(currentColor: .red, dimensions: dimensions) == nil)
+            #expect(emptyRecorder.receivedColors.isEmpty)
         }
 
         @MainActor

@@ -26,7 +26,7 @@ public extension ColorSlider where Preview == ColorPreviewView {
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
-            previewView: nil
+            previewBuilder: nil
         )
     }
 }
@@ -58,7 +58,7 @@ public extension ColorSlider where Preview == EmptyView {
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
-            previewView: preview
+            previewBuilder: nil
         )
     }
 }
@@ -75,15 +75,15 @@ public extension ColorSlider where Source == Spectrum<HSB> {
     ///     `.vertical`). Defaults to `.horizontal`.
     ///   - gamut: The target RGB color gamut. Defaults to `.displayP3`.
     ///   - onEditingChanged: A callback for when editing begins and ends.
-    ///   - preview: A view builder that creates the custom floating color
-    ///     preview.
+    ///   - preview: A view builder that receives the slider's resolved current
+    ///     color and creates a custom floating color preview.
     init(
         value: Binding<Double>,
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
         gamut: ColorGamut = .displayP3,
         onEditingChanged: @escaping (Bool) -> Void = { _ in },
-        @ViewBuilder preview: () -> Preview
+        @ViewBuilder preview: @escaping @MainActor (Color) -> Preview
     ) {
         self.init(
             value: value,
@@ -120,7 +120,7 @@ public extension ColorSlider where Source == Spectrum<HSB>, Preview == ColorPrev
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
-            previewView: nil
+            previewBuilder: nil
         )
     }
 }
@@ -152,7 +152,7 @@ public extension ColorSlider where Source == Spectrum<HSB>, Preview == EmptyView
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
-            previewView: preview
+            previewBuilder: nil
         )
     }
 }

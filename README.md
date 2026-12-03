@@ -233,6 +233,42 @@ ColorSlider(
 
 To build a custom layout, create a struct that conforms to the `ColorSliderStyle` protocol.
 
+### Custom preview
+
+Pass a trailing `preview` closure to any `ColorSlider` initializer to replace `ColorPreviewView`.
+
+For a split before/after comparison swatch:
+
+```swift
+@Environment(\.controlSize) private var controlSize
+let originalColor: Color
+
+var body: some View {
+    let previewSize = ColorSliderDefaults.previewSize(for: controlSize)
+
+    ColorSlider(
+        value: $progress,
+        colorProvider: colorProvider
+    ) { currentColor in
+        HStack(spacing: 0) {
+            originalColor
+            currentColor
+        }
+        .frame(width: previewSize, height: previewSize)
+    }
+}
+```
+
+To hide the floating color preview, pass `preview: nil`:
+
+```swift
+ColorSlider(
+    value: $progress,
+    colorProvider: colorProvider,
+    preview: nil
+)
+```
+
 ### Environment modifiers
 
 Apply these SwiftUI environment modifiers to a single `ColorSlider` or its parent view:
