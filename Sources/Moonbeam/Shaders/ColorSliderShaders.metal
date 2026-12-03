@@ -411,6 +411,13 @@ half4 gradientShader(
 
 // MARK: - Spectrum shader
 
+inline uint safeElementCount(int byteLength, size_t elementSize) {
+    if (byteLength <= 0 || elementSize == 0) {
+        return 0u;
+    }
+    return uint(size_t(byteLength) / elementSize);
+}
+
 [[ stitchable ]]
 half4 spectrumShader(
     float2 position,
@@ -428,6 +435,10 @@ half4 spectrumShader(
     device const ShaderBend* brightnessBendsData,
     int brightnessBendsDataLength
 ) {
+    if (data == nullptr || dataLength < int(sizeof(SpectrumShaderData))) {
+        return half4(0.0);
+    }
+
     float normalizedPosition = calculateNormalizedPosition(position, size, isVertical);
 
     float startSectionBoundary = data->startSectionBoundary;
@@ -439,10 +450,23 @@ half4 spectrumShader(
     uint colorSpaceFlag = data->colorSpaceFlag;
     uint gamutFlag = data->gamutFlag;
 
-    uint startSectionsCount = data->startSectionsCount;
-    uint endSectionsCount = data->endSectionsCount;
-    uint saturationBendsCount = data->saturationBendsCount;
-    uint brightnessBendsCount = data->brightnessBendsCount;
+    uint maxStartSections = startSectionsData != nullptr
+        ? safeElementCount(startSectionsDataLength, sizeof(ShaderMonochromeSection))
+        : 0u;
+    uint maxEndSections = endSectionsData != nullptr
+        ? safeElementCount(endSectionsDataLength, sizeof(ShaderMonochromeSection))
+        : 0u;
+    uint maxSaturationBends = saturationBendsData != nullptr
+        ? safeElementCount(saturationBendsDataLength, sizeof(ShaderBend))
+        : 0u;
+    uint maxBrightnessBends = brightnessBendsData != nullptr
+        ? safeElementCount(brightnessBendsDataLength, sizeof(ShaderBend))
+        : 0u;
+
+    uint startSectionsCount = min(data->startSectionsCount, maxStartSections);
+    uint endSectionsCount = min(data->endSectionsCount, maxEndSections);
+    uint saturationBendsCount = min(data->saturationBendsCount, maxSaturationBends);
+    uint brightnessBendsCount = min(data->brightnessBendsCount, maxBrightnessBends);
 
     bool isReversedSpectrum = minimumHue > maximumHue;
 
