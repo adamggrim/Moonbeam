@@ -299,29 +299,31 @@ private struct DefaultColorSliderStyleView: View {
                     }
                 )
 
-            configuration.preview
-                .clipShape(resolvedPreviewShape)
-                .overlay {
-                    if let stroke = style.previewStroke {
-                        resolvedPreviewShape.stroke(stroke.style, lineWidth: stroke.lineWidth)
+            if let preview = configuration.preview {
+                preview
+                    .clipShape(resolvedPreviewShape)
+                    .overlay {
+                        if let stroke = style.previewStroke {
+                            resolvedPreviewShape.stroke(stroke.style, lineWidth: stroke.lineWidth)
+                        }
                     }
-                }
-                .shadow(
-                    color: style.previewShadow?.color ?? .clear,
-                    radius: style.previewShadow?.radius ?? 0,
-                    x: style.previewShadow?.x ?? 0,
-                    y: style.previewShadow?.y ?? 0
-                )
-                .animation(resolvedAnimation) { content in
-                    content
-                        .scaleEffect(
-                            (!configuration.isDragging) ? dimensions.previewHiddenScale : 1.0,
-                            anchor: configuration.previewScaleAnchor
-                        )
-                        .opacity((!configuration.isDragging) ? 0.0 : 1.0)
-                }
-                .allowsHitTesting(false)
-                .offset(configuration.previewOffset)
+                    .shadow(
+                        color: style.previewShadow?.color ?? .clear,
+                        radius: style.previewShadow?.radius ?? 0,
+                        x: style.previewShadow?.x ?? 0,
+                        y: style.previewShadow?.y ?? 0
+                    )
+                    .animation(resolvedAnimation) { content in
+                        content
+                            .scaleEffect(
+                                (!configuration.isDragging) ? dimensions.previewHiddenScale : 1.0,
+                                anchor: configuration.previewScaleAnchor
+                            )
+                            .opacity((!configuration.isDragging) ? 0.0 : 1.0)
+                    }
+                    .allowsHitTesting(false)
+                    .offset(configuration.previewOffset)
+            }
         }
     }
 

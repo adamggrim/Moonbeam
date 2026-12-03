@@ -153,6 +153,27 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         colorProvider.color(at: layout.liveNormalizedColorPosition, in: environment)
     }
 
+    /// Resolves the floating color preview view, returning `nil` when `Preview`
+    /// is `EmptyView`.
+    internal func resolvedPreview(
+        currentColor: Color,
+        dimensions: ColorSliderDimensions
+    ) -> ColorSliderStyleConfiguration.Preview? {
+        guard Preview.self != EmptyView.self else { return nil }
+        if let preview {
+            return ColorSliderStyleConfiguration.Preview(preview)
+        }
+        if Preview.self == ColorPreviewView.self {
+            return ColorSliderStyleConfiguration.Preview(
+                ColorPreviewView(
+                    currentColor: currentColor,
+                    dimensions: dimensions
+                )
+            )
+        }
+        return nil
+    }
+
     /// Calculates the discrete index of the slider (used to trigger haptics on
     /// hard-edge sliders).
     private func discreteIndex(layout: ColorSliderLayout) -> Int? {
@@ -230,17 +251,9 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
                         .onEnded { onDragEnded($0, layout: layout) }
                 )
             ),
-            preview: ColorSliderStyleConfiguration.Preview(
-                Group {
-                    if let preview {
-                        preview
-                    } else if Preview.self == ColorPreviewView.self {
-                        ColorPreviewView(
-                            currentColor: currentColor,
-                            dimensions: resolvedDimensions
-                        )
-                    }
-                }
+            preview: resolvedPreview(
+                currentColor: currentColor,
+                dimensions: resolvedDimensions
             )
         )
 

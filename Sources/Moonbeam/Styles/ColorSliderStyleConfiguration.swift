@@ -56,8 +56,8 @@ public struct ColorSliderStyleConfiguration {
     /// The draggable thumb.
     public let thumb: Thumb
 
-    /// The floating color preview.
-    public let preview: Preview
+    /// The floating color preview, otherwise `nil`.
+    public let preview: Preview?
 
     /// A view representing the color slider track.
     public struct Track: View {
