@@ -9,8 +9,8 @@ public struct SpectrumAccessibilityStrings: Sendable, Hashable {
     /// bundle lookups.
     public static let shared = SpectrumAccessibilityStrings()
 
-    /// Resolves a localized accessibility string, first from the specified
-    /// bundle, then the package bundle, then the default.
+    /// Resolves a localized accessibility string from the specified bundle,
+    /// falling back to `defaultValue` or `key` when no translation exists.
     internal static func localized(
         _ key: String,
         defaultValue: String? = nil,
@@ -22,14 +22,7 @@ public struct SpectrumAccessibilityStrings: Sendable, Hashable {
             value: missingTranslationSentinel,
             table: table
         )
-        if resolved != missingTranslationSentinel {
-            return resolved
-        }
-        return Bundle.module.localizedString(
-            forKey: key,
-            value: defaultValue ?? key,
-            table: table
-        )
+        return resolved != missingTranslationSentinel ? resolved : (defaultValue ?? key)
     }
 
     /// The localized accessibility string for gray colors.
