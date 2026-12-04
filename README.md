@@ -232,17 +232,14 @@ To build a custom layout, create a struct that conforms to the `ColorSliderStyle
 
 ### Custom preview
 
-Pass a trailing `preview` closure to any `ColorSlider` initializer to replace `ColorPreviewView`.
+Pass a trailing `preview` closure to any `ColorSlider` initializer to replace `ColorPreviewView`. The closure receives the slider's environment-resolved `Color` and is automatically sized to `ColorSliderDimensions.previewSize`.
 
 For a split before/after comparison swatch:
 
 ```swift
-@Environment(\.controlSize) private var controlSize
 let originalColor: Color
 
 var body: some View {
-    let previewSize = ColorSliderDefaults.previewSize(for: controlSize)
-
     ColorSlider(
         value: $progress,
         colorProvider: colorProvider
@@ -251,7 +248,6 @@ var body: some View {
             originalColor
             currentColor
         }
-        .frame(width: previewSize, height: previewSize)
     }
 }
 ```
