@@ -441,66 +441,100 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         onEditingChanged(false)
     }
 
-    private func stepValue(by steps: Int) {
-        let targetValue: Double
+    nonisolated internal static func keyPressAction(
+        for key: KeyEquivalent,
+        layoutDirection: LayoutDirection,
+        isEnabled: Bool
+    ) -> ColorSliderKeyAction? {
+        guard isEnabled else { return nil }
+        let isRTL = layoutDirection == .rightToLeft
+
+        switch key {
+        case .leftArrow: return .step(isRTL ? 1 : -1)
+        case .rightArrow: return .step(isRTL ? -1 : 1)
+        case .downArrow: return .step(-1)
+        case .upArrow: return .step(1)
+        case .home: return .jumpToBoundary(0.0)
+        case .end: return .jumpToBoundary(1.0)
+        default: return nil
+        }
+    }
+
+    nonisolated internal static func stepValue(
+        from value: Double,
+        by steps: Int,
+        stepSize: Double,
+        colorCount: Int,
+        shouldSnapToColor: Bool
+    ) -> Double {
         if shouldSnapToColor, colorCount > 0 {
             let clamped = min(max(value, 0.0), 1.0)
             let currentIndex = min(max(0, Int(clamped * Double(colorCount))), colorCount - 1)
             let nextIndex = min(max(0, currentIndex + steps), colorCount - 1)
-            targetValue = (Double(nextIndex) + 0.5) / Double(colorCount)
-        } else {
-            targetValue = min(max(value + (Double(steps) * accessibilityStep), 0.0), 1.0)
+            return (Double(nextIndex) + 0.5) / Double(colorCount)
         }
+        return min(max(value + (Double(steps) * stepSize), 0.0), 1.0)
+    }
 
+    nonisolated internal static func jumpToBoundary(
+        _ boundary: Double,
+        colorCount: Int,
+        shouldSnapToColor: Bool
+    ) -> Double {
+        let clamped = min(max(boundary, 0.0), 1.0)
+        if shouldSnapToColor, colorCount > 0 {
+            let index = clamped <= 0.0 ? 0 : (colorCount - 1)
+            return (Double(index) + 0.5) / Double(colorCount)
+        }
+        return clamped
+    }
+
+    private func commitValue(_ targetValue: Double) {
         onEditingChanged(true)
         withAnimation(settleAnimation()) {
             value = targetValue
         }
         onEditingChanged(false)
+    }
+
+    private func stepValue(by steps: Int) {
+        commitValue(
+            Self.stepValue(
+                from: value,
+                by: steps,
+                stepSize: accessibilityStep,
+                colorCount: colorCount,
+                shouldSnapToColor: shouldSnapToColor
+            )
+        )
     }
 
     private func jumpToBoundary(_ boundary: Double) {
-        let targetValue: Double
-        if shouldSnapToColor, colorCount > 0 {
-            let index = boundary <= 0.0 ? 0 : (colorCount - 1)
-            targetValue = (Double(index) + 0.5) / Double(colorCount)
-        } else {
-            targetValue = boundary
-        }
-
-        onEditingChanged(true)
-        withAnimation(settleAnimation()) {
-            value = targetValue
-        }
-        onEditingChanged(false)
+        commitValue(
+            Self.jumpToBoundary(
+                boundary,
+                colorCount: colorCount,
+                shouldSnapToColor: shouldSnapToColor
+            )
+        )
     }
 
     private func handleKeyPress(_ press: KeyPress) -> KeyPress.Result {
-        guard isEnabled else { return .ignored }
-        let isRTL = layoutDirection == .rightToLeft
-
-        switch press.key {
-        case .leftArrow:
-            stepValue(by: isRTL ? 1 : -1)
-            return .handled
-        case .rightArrow:
-            stepValue(by: isRTL ? -1 : 1)
-            return .handled
-        case .downArrow:
-            stepValue(by: -1)
-            return .handled
-        case .upArrow:
-            stepValue(by: 1)
-            return .handled
-        case .home:
-            jumpToBoundary(0.0)
-            return .handled
-        case .end:
-            jumpToBoundary(1.0)
-            return .handled
-        default:
+        guard let action = Self.keyPressAction(
+            for: press.key,
+            layoutDirection: layoutDirection,
+            isEnabled: isEnabled
+        ) else {
             return .ignored
         }
+
+        switch action {
+        case .step(let steps):
+            stepValue(by: steps)
+        case .jumpToBoundary(let boundary):
+            jumpToBoundary(boundary)
+        }
+        return .handled
     }
 
     private func accessibilityAdjust(direction: AccessibilityAdjustmentDirection) {
@@ -542,4 +576,9 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         }
         return hidePercentage ? "" : positionDescription
     }
+}
+
+internal enum ColorSliderKeyAction: Equatable, Sendable {
+    case step(Int)
+    case jumpToBoundary(Double)
 }

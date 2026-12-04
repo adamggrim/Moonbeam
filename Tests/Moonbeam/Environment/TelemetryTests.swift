@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import Moonbeam
 
@@ -69,6 +70,80 @@ import Testing
 
         let received = await collect(count: 1, containing: token, from: stream)
         #expect(received == [futureMessage])
+    }
+
+    @Test("Buffer retains only the newest non-fatal errors when overflowing")
+    func bufferingNewestDropsOldestOnOverflow() async {
+        let limit = Telemetry.nonFatalErrorBufferLimit
+        let total = limit + 10
+        let token = UUID().uuidString
+        let endSentinel = "end-\(token)"
+
+        let stream = Telemetry.nonFatalErrors
+        for index in 0..<total {
+            Telemetry.reportNonFatalError("\(token)-\(index)")
+        }
+        Telemetry.reportNonFatalError(endSentinel)
+
+        var received: [String] = []
+        var seenBeforeSentinel = 0
+        for await message in stream {
+            if message == endSentinel { break }
+            seenBeforeSentinel += 1
+            if message.hasPrefix("\(token)-") {
+                received.append(message)
+            }
+        }
+
+        let expectedTail = ((total - received.count)..<total).map { "\(token)-\($0)" }
+        #expect(seenBeforeSentinel <= limit - 1)
+        #expect(received.count >= limit - 5)
+        #expect(received == expectedTail)
+    }
+
+    @Test("Invalid provider configurations emit non-fatal telemetry errors")
+    func invalidConfigurationsEmitTelemetry() async {
+        let emptyGradient = await captureTelemetry(containing: "Falling back to a clear track") {
+            _ = ColorGradient(colors: [])
+        }
+        #expect(emptyGradient.contains("ColorGradient"))
+
+        let singleGradient = await captureTelemetry(containing: "Duplicating the single color") {
+            _ = ColorGradient(colors: [.red])
+        }
+        #expect(singleGradient.contains("ColorGradient"))
+
+        let invalidHardEdge = await captureTelemetry(containing: "hardEdge(into:)") {
+            _ = ColorGradient(colors: [.black, .white]).hardEdge(into: 1)
+        }
+        #expect(invalidHardEdge.contains("received 1"))
+
+        let overlappingBends = await captureTelemetry(containing: "overlapping bend sections") {
+            _ = Spectrum<HSB>(
+                saturationBends: {
+                    OneWayBend(startHue: 0.0, endHue: 0.5, target: 0.5)
+                    OneWayBend(startHue: 0.4, endHue: 0.8, target: 0.8)
+                }
+            )
+        }
+        #expect(overlappingBends.contains("HSB Saturation"))
+
+        let overflowingMonochrome = await captureTelemetry(containing: "exceeds 1.0") {
+            _ = Spectrum<HSB>(
+                startSections: [BlackSection(fraction: 0.6)],
+                endSections: [WhiteSection(fraction: 0.6)]
+            )
+        }
+        #expect(overflowingMonochrome.contains("HSB Monochrome"))
+    }
+
+    private func captureTelemetry(
+        containing expectedSubstring: String,
+        during action: () -> Void
+    ) async -> String {
+        let stream = Telemetry.nonFatalErrors
+        action()
+        return await collect(count: 1, containing: expectedSubstring, from: stream).first ?? ""
     }
 
     private func makeConsumer(
