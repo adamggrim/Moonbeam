@@ -63,11 +63,11 @@ public enum ColorSliderDefaults {
     public static let strokeLineWidth: CGFloat = 1.0
     /// The default animation used for internal slider transitions.
     internal static let animation: Animation = .snappy(duration: 0.25)
-    /// The spring driving thumb settling, proportionate interior overshoot and
-    /// boundary squash with sub-pixel pullback.
+    /// The spring driving thumb settling across inner boundaries, proportionate
+    /// overshoot and outer boundary squash with sub-pixel pullback.
     internal static let settleSpring = Spring(duration: 0.35, bounce: 0.28)
     /// The critically damped spring used when releasing a thumb already
-    /// compressed against a track boundary.
+    /// compressed against an outer boundary.
     internal static let boundaryReleaseSpring = Spring(duration: 0.3, bounce: 0.0)
     /// The maximum absolute normalized initial velocity passed to the
     /// drag-release spring.
@@ -76,7 +76,7 @@ public enum ColorSliderDefaults {
     /// for scale-down bounce when positional travel is negligible.
     internal static let releaseVelocityScaleDistance: CGFloat = 400.0
     /// Returns the asymptotic maximum distance in points the thumb can move
-    /// past a track boundary during rubber banding for a given control size.
+    /// past an outer boundary during rubber banding for a given control size.
     internal static func rubberBandLimit(for controlSize: ControlSize) -> CGFloat {
         switch controlSize {
         case .mini: return 4.0
@@ -89,10 +89,10 @@ public enum ColorSliderDefaults {
     }
 
     /// The default resistance coefficient controlling how quickly the thumb
-    /// slows down past a track boundary during rubber banding.
+    /// slows down past an outer boundary during rubber banding.
     internal static let rubberBandResistance: CGFloat = 0.3
     /// The asymptotic maximum fraction of the thumb's main-axis length that
-    /// compresses against the track boundary.
+    /// compresses against an outer boundary.
     internal static let maxSquashFraction: CGFloat = 0.16
     /// The minimum interactive touch target size in points.
     public static let minimumTouchTarget: CGFloat = 44.0

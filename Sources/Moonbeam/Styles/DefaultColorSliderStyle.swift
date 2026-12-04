@@ -445,7 +445,7 @@ private struct SquashThumbModifier<Visual: View>: ViewModifier, Animatable {
     }
 
     func body(content: Content) -> some View {
-        let state = ColorSliderLayout.thumbWallState(
+        let state = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: mainAxisOffset,
             bounds: bounds,
             thumbSize: thumbSize,

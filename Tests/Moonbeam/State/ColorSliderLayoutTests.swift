@@ -366,12 +366,12 @@ import SwiftUI
         #expect(colorOutlineTop.resolvedPreviewOffset == -58.0)
     }
 
-    @Test("Thumb boundary state passes through unmodified when in bounds or squash is disabled")
-    func thumbWallStateInBoundsAndDisabled() {
+    @Test("Thumb outer boundary state passes through unmodified when in bounds or squash is disabled")
+    func thumbOuterBoundaryStateInBoundsAndDisabled() {
         let restingSize = CGSize(width: 50.0, height: 30.0)
         let bounds: ClosedRange<CGFloat> = -5.0...195.0
 
-        let inBounds = ColorSliderLayout.thumbWallState(
+        let inBounds = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: 80.0,
             bounds: bounds,
             thumbSize: restingSize,
@@ -382,7 +382,7 @@ import SwiftUI
         #expect(inBounds.squashedSize == restingSize)
         #expect(inBounds.alignment == .center)
 
-        let disabled = ColorSliderLayout.thumbWallState(
+        let disabled = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: -20.0,
             bounds: bounds,
             thumbSize: restingSize,
@@ -393,7 +393,7 @@ import SwiftUI
         #expect(disabled.squashedSize == restingSize)
         #expect(disabled.alignment == .center)
 
-        let missingBounds = ColorSliderLayout.thumbWallState(
+        let missingBounds = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: -20.0,
             bounds: nil,
             thumbSize: restingSize,
@@ -405,13 +405,13 @@ import SwiftUI
         #expect(missingBounds.alignment == .center)
     }
 
-    @Test("Thumb boundary state clamps boundaries, aligns to the outer boundar and conserves area")
-    func thumbWallStateClampingAlignmentAndAreaConservation() {
+    @Test("Thumb outer boundary state clamps to bounds, aligns to the outer boundary and conserves area")
+    func thumbOuterBoundaryStateClampingAlignmentAndAreaConservation() {
         let horizontalSize = CGSize(width: 50.0, height: 30.0)
         let horizontalArea = horizontalSize.width * horizontalSize.height
         let bounds: ClosedRange<CGFloat> = -5.0...195.0
 
-        let leadingHit = ColorSliderLayout.thumbWallState(
+        let leadingHit = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: -15.0,
             bounds: bounds,
             thumbSize: horizontalSize,
@@ -424,7 +424,7 @@ import SwiftUI
         #expect(leadingHit.squashedSize.height > horizontalSize.height)
         #expect(abs((leadingHit.squashedSize.width * leadingHit.squashedSize.height) - horizontalArea) < 0.001)
 
-        let trailingHit = ColorSliderLayout.thumbWallState(
+        let trailingHit = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: 205.0,
             bounds: bounds,
             thumbSize: horizontalSize,
@@ -439,7 +439,7 @@ import SwiftUI
         let verticalSize = CGSize(width: 30.0, height: 50.0)
         let verticalArea = verticalSize.width * verticalSize.height
 
-        let bottomHit = ColorSliderLayout.thumbWallState(
+        let bottomHit = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: -15.0,
             bounds: bounds,
             thumbSize: verticalSize,
@@ -452,7 +452,7 @@ import SwiftUI
         #expect(bottomHit.squashedSize.width > verticalSize.width)
         #expect(abs((bottomHit.squashedSize.width * bottomHit.squashedSize.height) - verticalArea) < 0.001)
 
-        let topHit = ColorSliderLayout.thumbWallState(
+        let topHit = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: 205.0,
             bounds: bounds,
             thumbSize: verticalSize,
@@ -465,29 +465,29 @@ import SwiftUI
         #expect(abs(topHit.squashedSize.height - bottomHit.squashedSize.height) < 0.0001)
     }
 
-    @Test("Thumb squash increases monotonically and approaches maxSquash asymptotically")
-    func thumbWallSquashAsymptoticBounds() {
+    @Test("Thumb outer boundary squash increases monotonically and approaches maxSquash asymptotically")
+    func thumbOuterBoundarySquashAsymptoticBounds() {
         let restingSize = CGSize(width: 50.0, height: 30.0)
         let restingArea = restingSize.width * restingSize.height
         let bounds: ClosedRange<CGFloat> = 0.0...200.0
         let maxSquash: CGFloat = 0.16
         let minMainAxis = restingSize.width * (1.0 - maxSquash)
 
-        let lightHit = ColorSliderLayout.thumbWallState(
+        let lightHit = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: -4.0,
             bounds: bounds,
             thumbSize: restingSize,
             axis: .horizontal,
             maxSquash: maxSquash
         )
-        let heavyHit = ColorSliderLayout.thumbWallState(
+        let heavyHit = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: -40.0,
             bounds: bounds,
             thumbSize: restingSize,
             axis: .horizontal,
             maxSquash: maxSquash
         )
-        let extremeHit = ColorSliderLayout.thumbWallState(
+        let extremeHit = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: -10_000.0,
             bounds: bounds,
             thumbSize: restingSize,
@@ -502,8 +502,8 @@ import SwiftUI
         #expect(abs((extremeHit.squashedSize.width * extremeHit.squashedSize.height) - restingArea) < 0.001)
     }
 
-    @Test("Layout thumbWallState reflects live rubber-banding drag past track edges")
-    func layoutLiveThumbBoundaryState() {
+    @Test("Layout thumbOuterBoundaryState reflects live rubber-banding drag past outer boundaries")
+    func layoutLiveThumbOuterBoundaryState() {
         var state = ColorSliderState()
         state.updateDrag(translation: -40.0, currentValue: 0.0)
 
@@ -520,7 +520,7 @@ import SwiftUI
             rubberBanding: true
         )
 
-        let boundaryState = layout.thumbWallState
+        let boundaryState = layout.thumbOuterBoundaryState
         let restingArea = layout.thumbSize.width * layout.thumbSize.height
 
         #expect(boundaryState.clampedOffset == layout.mainAxisThumbInset)

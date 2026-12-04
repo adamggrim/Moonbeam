@@ -74,11 +74,12 @@ internal struct ColorSliderLayout {
         }
     }
 
-    /// Applies asymptotic resistance to drag distance beyond the track
+    /// Applies asymptotic resistance to drag distance beyond an outer track
     /// boundary.
     ///
     /// - Parameters:
-    ///   - overflow: The positive drag distance in points past the track edge.
+    ///   - overflow: The positive drag distance in points past the outer
+    ///     boundary.
     ///   - limit: The asymptotic maximum displacement in points.
     ///   - resistance: The drag resistance coefficient.
     /// - Returns: The damped displacement in points.
@@ -92,27 +93,30 @@ internal struct ColorSliderLayout {
     }
 
     /// The clamped main-axis offset, volume-conserving squashed size and
-    /// boundary-facing alignment for a draggable thumb.
-    internal struct ThumbBoundaryState: Equatable, Sendable {
+    /// outer boundary alignment for a draggable thumb.
+    internal struct ThumbOuterBoundaryState: Equatable, Sendable {
         let clampedOffset: CGFloat
         let squashedSize: CGSize
+        /// The overlay alignment anchoring the thumb to the contacted outer
+        /// boundary while the opposite edge compresses inward, or `.center`
+        /// when within bounds.
         let alignment: Alignment
     }
 
-    /// Computes boundary wall clamping, edge alignment and volume-conserving
+    /// Computes outer boundary clamping, edge alignment and volume-conserving
     /// squash geometry for a main-axis thumb offset.
-    internal static func thumbWallState(
+    internal static func thumbOuterBoundaryState(
         mainAxisOffset: CGFloat,
         bounds: ClosedRange<CGFloat>?,
         thumbSize: CGSize,
         axis: Axis,
         maxSquash: CGFloat
-    ) -> ThumbBoundaryState {
+    ) -> ThumbOuterBoundaryState {
         let restingMain = axis == .horizontal ? thumbSize.width : thumbSize.height
         let restingCross = axis == .horizontal ? thumbSize.height : thumbSize.width
 
         guard let bounds, maxSquash > 0, restingMain > 0, restingCross > 0 else {
-            return ThumbBoundaryState(
+            return ThumbOuterBoundaryState(
                 clampedOffset: mainAxisOffset,
                 squashedSize: thumbSize,
                 alignment: .center
@@ -132,7 +136,7 @@ internal struct ColorSliderLayout {
             overflow = mainAxisOffset - bounds.upperBound
             alignment = axis == .horizontal ? .trailing : .top
         } else {
-            return ThumbBoundaryState(
+            return ThumbOuterBoundaryState(
                 clampedOffset: mainAxisOffset,
                 squashedSize: thumbSize,
                 alignment: .center
@@ -154,7 +158,7 @@ internal struct ColorSliderLayout {
             ? CGSize(width: squashedMain, height: squashedCross)
             : CGSize(width: squashedCross, height: squashedMain)
 
-        return ThumbBoundaryState(
+        return ThumbOuterBoundaryState(
             clampedOffset: clampedOffset,
             squashedSize: squashedSize,
             alignment: alignment
@@ -305,10 +309,10 @@ internal struct ColorSliderLayout {
         )
     }
 
-    /// The live boundary-clamping and squash state for the thumb's current
+    /// The outer boundary clamping and squash state for the thumb's current
     /// offset.
-    var thumbWallState: ThumbBoundaryState {
-        Self.thumbWallState(
+    var thumbOuterBoundaryState: ThumbOuterBoundaryState {
+        Self.thumbOuterBoundaryState(
             mainAxisOffset: thumbOffset,
             bounds: thumbMainAxisBounds,
             thumbSize: thumbSize,
