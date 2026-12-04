@@ -432,13 +432,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         guard !sliderState.isDragging else { return }
 
         let rawValue = layout.normalizedValue(forTrackLocation: location)
-        let targetValue = resolvedTargetValue(for: rawValue, layout: layout)
-
-        onEditingChanged(true)
-        withAnimation(settleAnimation()) {
-            value = targetValue
-        }
-        onEditingChanged(false)
+        commitValue(resolvedTargetValue(for: rawValue, layout: layout))
     }
 
     nonisolated internal static func keyPressAction(

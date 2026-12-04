@@ -301,6 +301,7 @@ private struct DefaultColorSliderStyleView: View {
 
             if let preview = configuration.preview {
                 preview
+                    .frame(width: resolvedPreviewSize, height: resolvedPreviewSize)
                     .clipShape(resolvedPreviewShape)
                     .overlay {
                         if let stroke = style.previewStroke {
@@ -413,11 +414,17 @@ private struct DefaultColorSliderStyleView: View {
         }
     }
 
+    private var resolvedPreviewSize: CGFloat {
+        dimensions.previewSize ?? ColorSliderDefaults.previewSize(for: controlSize)
+    }
+
     private var resolvedPreviewShape: AnyShape {
         if let shape = style.previewShape { return shape }
-        let size = dimensions.previewSize ?? ColorSliderDefaults.previewSize(for: controlSize)
         return AnyShape(
-            RoundedRectangle(cornerRadius: size * ColorSliderDefaults.cornerRadiusMultiplier, style: .continuous)
+            RoundedRectangle(
+                cornerRadius: resolvedPreviewSize * ColorSliderDefaults.cornerRadiusMultiplier,
+                style: .continuous
+            )
         )
     }
 }
