@@ -389,16 +389,10 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
 
             let targetThumbPosition = layout.thumbPosition(for: targetValue)
             let distancePoints = targetThumbPosition - layout.liveThumbPosition
-            let maxVelocity = ColorSliderDefaults.maxReleaseInitialVelocity
+            guard abs(distancePoints) >= 1.0 else { return nil }
 
-            if abs(distancePoints) >= 1.0 {
-                return max(-maxVelocity, min(maxVelocity, Double(axisVelocity / distancePoints)))
-            } else {
-                return min(
-                    maxVelocity,
-                    Double(abs(axisVelocity) / ColorSliderDefaults.releaseVelocityScaleDistance)
-                )
-            }
+            let maxVelocity = ColorSliderDefaults.maxReleaseInitialVelocity
+            return max(-maxVelocity, min(maxVelocity, Double(axisVelocity / distancePoints)))
         }()
 
         let releaseAnimation = settleAnimation(

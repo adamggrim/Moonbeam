@@ -63,18 +63,15 @@ public enum ColorSliderDefaults {
     public static let strokeLineWidth: CGFloat = 1.0
     /// The default animation used for internal slider transitions.
     internal static let animation: Animation = .snappy(duration: 0.25)
-    /// The spring driving thumb settling across inner boundaries, proportionate
-    /// overshoot and outer boundary squash with sub-pixel pullback.
-    internal static let settleSpring = Spring(duration: 0.35, bounce: 0.28)
-    /// The critically damped spring used when releasing a thumb already
-    /// compressed against an outer boundary.
-    internal static let boundaryReleaseSpring = Spring(duration: 0.3, bounce: 0.0)
+    /// The critically damped spring driving thumb settling without visible
+    /// wobble.
+    internal static let settleSpring = Spring(duration: 0.30, bounce: 0.0)
+    /// The critically damped spring for releasing a thumb already compressed
+    /// against an outer boundary.
+    internal static let boundaryReleaseSpring = Spring(duration: 0.30, bounce: 0.0)
     /// The maximum absolute normalized initial velocity passed to the
     /// drag-release spring.
     internal static let maxReleaseInitialVelocity: Double = 5.0
-    /// The divisor (in points per second) used to normalize release velocity
-    /// for scale-down bounce when positional travel is negligible.
-    internal static let releaseVelocityScaleDistance: CGFloat = 400.0
     /// Returns the asymptotic maximum distance in points the thumb can move
     /// past an outer boundary during rubber banding for a given control size.
     internal static func rubberBandLimit(for controlSize: ControlSize) -> CGFloat {
