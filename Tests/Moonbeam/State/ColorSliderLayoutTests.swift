@@ -279,12 +279,42 @@ import SwiftUI
         )
         let expectedOffset = ColorSliderLayout.rubberBandOffset(
             45.0,
-            limit: ColorSliderDefaults.rubberBandLimit(for: .regular),
+            limit: rubberBandedLeading.resolvedRubberBandLimit,
             resistance: ColorSliderDefaults.rubberBandResistance
         )
         #expect(abs(rubberBandedLeading.liveThumbPosition - (-expectedOffset)) < 0.0001)
-        #expect(ColorSliderDefaults.rubberBandLimit(for: .mini) < ColorSliderDefaults.rubberBandLimit(for: .regular))
-        #expect(ColorSliderDefaults.rubberBandLimit(for: .regular) < ColorSliderDefaults.rubberBandLimit(for: .extraLarge))
+
+        let miniLimit = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .mini,
+            dimensions: ColorSliderDimensions(length: 100.0),
+            previewPosition: nil,
+            previewSpacing: nil
+        ).resolvedRubberBandLimit
+        let regularLimit = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: ColorSliderDimensions(length: 100.0),
+            previewPosition: nil,
+            previewSpacing: nil
+        ).resolvedRubberBandLimit
+        let extraLargeLimit = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .extraLarge,
+            dimensions: ColorSliderDimensions(length: 100.0),
+            previewPosition: nil,
+            previewSpacing: nil
+        ).resolvedRubberBandLimit
+
+        #expect(miniLimit < regularLimit)
+        #expect(regularLimit < extraLargeLimit)
+        #expect(rubberBandedLeading.resolvedRubberBandLimit < regularLimit)
         #expect(rubberBandedLeading.liveColorPosition == 0.0)
 
         var trailingState = ColorSliderState()

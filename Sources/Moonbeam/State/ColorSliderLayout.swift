@@ -214,6 +214,12 @@ internal struct ColorSliderLayout {
         return min(max(Double(liveColorPosition / resolvedLength), 0.0), 1.0)
     }
 
+    /// The asymptotic maximum displacement in points past an outer boundary,
+    /// scaled to the thumb's resolved main-axis size.
+    var resolvedRubberBandLimit: CGFloat {
+        resolvedThumbThickness * ColorSliderDefaults.rubberBandLimitMultiplier
+    }
+
     /// The clamped or rubber-banded main-axis position of the leading edge of
     /// the draggable thumb.
     var liveThumbPosition: CGFloat {
@@ -228,7 +234,7 @@ internal struct ColorSliderLayout {
             return min(max(liveContainerThumbDrag, minPosition), maxPosition)
         }
 
-        let limit = ColorSliderDefaults.rubberBandLimit(for: controlSize)
+        let limit = resolvedRubberBandLimit
 
         if liveContainerThumbDrag < minPosition {
             let overflow = minPosition - liveContainerThumbDrag

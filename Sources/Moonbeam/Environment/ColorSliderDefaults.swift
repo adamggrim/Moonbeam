@@ -63,31 +63,22 @@ public enum ColorSliderDefaults {
     public static let strokeLineWidth: CGFloat = 1.0
     /// The default animation used for internal slider transitions.
     internal static let animation: Animation = .snappy(duration: 0.25)
-    /// The critically damped spring driving thumb settling without visible
-    /// wobble.
-    internal static let settleSpring = Spring(duration: 0.30, bounce: 0.0)
-    /// The critically damped spring for releasing a thumb already compressed
-    /// against an outer boundary.
+    /// Moderately underdamped spring, yielding one visible rebound with a sub-
+    /// pixel second peak.
+    internal static let settleSpring = Spring(duration: 0.35, bounce: 0.35)
+    /// Critically damped spring for releasing a thumb already compressed
+    /// against an outer boundary without bouncing back inward.
     internal static let boundaryReleaseSpring = Spring(duration: 0.30, bounce: 0.0)
     /// The maximum absolute normalized initial velocity passed to the
     /// drag-release spring.
-    internal static let maxReleaseInitialVelocity: Double = 5.0
-    /// Returns the asymptotic maximum distance in points the thumb can move
-    /// past an outer boundary during rubber banding for a given control size.
-    internal static func rubberBandLimit(for controlSize: ControlSize) -> CGFloat {
-        switch controlSize {
-        case .mini: return 4.0
-        case .small: return 5.0
-        case .regular: return 6.0
-        case .large: return 8.0
-        case .extraLarge: return 10.0
-        @unknown default: return 6.0
-        }
-    }
+    internal static let maxReleaseInitialVelocity: Double = 12.0
+    /// The multiplier applied to the thumb's main-axis thickness to compute
+    /// asymptotic maximum displacement past an outer boundary.
+    internal static let rubberBandLimitMultiplier: CGFloat = 1.0
 
     /// The default resistance coefficient controlling how quickly the thumb
     /// slows down past an outer boundary during rubber banding.
-    internal static let rubberBandResistance: CGFloat = 0.3
+    internal static let rubberBandResistance: CGFloat = 0.55
     /// The asymptotic maximum fraction of the thumb's main-axis length that
     /// compresses against an outer boundary.
     internal static let maxSquashFraction: CGFloat = 0.16

@@ -281,9 +281,8 @@ private struct DefaultColorSliderStyleView: View {
                             }
                         }
                         .frame(width: squashedSize.width, height: squashedSize.height)
-                        .scaleEffect(dynamicScale)
-                        .transaction(value: configuration.isDragging) { transaction in
-                            transaction.animation = resolvedAnimation
+                        .animation(resolvedAnimation) { content in
+                            content.scaleEffect(dynamicScale)
                         }
                         .shadow(
                             color: style.thumbShadow?.color ?? .clear,
