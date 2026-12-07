@@ -56,17 +56,11 @@ internal func validateMonochromeSections(
         let scale = 1.0 / totalFraction
 
         validStart = validStart.map { section in
-            let newFraction = section.fraction * scale
-            return section.color == .black
-                ? BlackSection(fraction: newFraction)
-                : WhiteSection(fraction: newFraction) as MonochromeSection
+            MonochromeSection(color: section.color, fraction: section.fraction * scale)
         }
 
         validEnd = validEnd.map { section in
-            let newFraction = section.fraction * scale
-            return section.color == .black
-                ? BlackSection(fraction: newFraction)
-                : WhiteSection(fraction: newFraction) as MonochromeSection
+            MonochromeSection(color: section.color, fraction: section.fraction * scale)
         }
     }
 
@@ -80,8 +74,12 @@ internal func validateMonochromeSections(
 extension ShaderBend {
     init(bend: BendSection) {
         self.init()
+        let bendType: Float = switch bend.kind {
+        case .oneWay: Float(BendTypeOneWay.rawValue)
+        case .twoWay: Float(MoonbeamBendTypeTwoWay.rawValue)
+        }
         self.data0 = simd_float4(
-            bend is OneWayBend ? Float(BendTypeOneWay.rawValue) : Float(MoonbeamBendTypeTwoWay.rawValue),
+            bendType,
             Float(bend.startHue),
             Float(bend.endHue),
             Float(bend.targetValue)

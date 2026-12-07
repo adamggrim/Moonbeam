@@ -2,7 +2,7 @@
 import SwiftUI
 
 #Preview("Horizontal Oklch spectrum slider") {
-    let spectrum = Spectrum<Oklch>(startHue: 0.0, endHue: 1.0)
+    let spectrum = Spectrum.oklch(startHue: 0.0, endHue: 1.0)
 
     PreviewContainer { selection, progress in
         ColorSlider(
@@ -14,14 +14,14 @@ import SwiftUI
 }
 
 #Preview("Oklch spectrum: Display P3 and sRGB") {
-    let p3Spectrum = Spectrum<Oklch>(
+    let p3Spectrum = Spectrum.oklch(
         lightness: 0.7,
         chroma: 0.3,
         startHue: 0.0,
         endHue: 1.0,
         gamut: .displayP3
     )
-    let sRGBSpectrum = Spectrum<Oklch>(
+    let sRGBSpectrum = Spectrum.oklch(
         lightness: 0.7,
         chroma: 0.3,
         startHue: 0.0,

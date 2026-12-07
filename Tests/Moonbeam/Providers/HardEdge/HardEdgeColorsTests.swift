@@ -64,7 +64,7 @@ import SwiftUI
 
     @Test("Implicit hard-edge spectrum preserves sampled accessibility color names")
     func implicitHardEdgePreservesAccessibilityNames() {
-        let spectrum = Spectrum<HSB>(
+        let spectrum = Spectrum.hsb(
             startHue: 0.0,
             endHue: 0.5,
             saturation: 0.6,
@@ -91,7 +91,7 @@ import SwiftUI
 
     @Test("Discrete VoiceOver formatting announces 1-based positions and respects overrides")
     func discreteVoiceOverFormatting() {
-        let implicitSpectrum = Spectrum<HSB>(
+        let implicitSpectrum = Spectrum.hsb(
             startHue: 0.0,
             endHue: 0.5,
             saturation: 0.6,
@@ -155,7 +155,7 @@ import SwiftUI
         )
         #expect(customFormatted == "orange @ 25")
 
-        let continuousValue = ColorSlider<Spectrum<HSB>, ColorPreviewView>.formattedAccessibilityValue(
+        let continuousValue = ColorSlider<Spectrum, ColorPreviewView>.formattedAccessibilityValue(
             value: 0.5,
             colorName: nil,
             colorCount: 0,
@@ -174,9 +174,9 @@ import SwiftUI
         #expect(explicit == identicalExplicit)
         #expect(explicit != reorderedExplicit)
 
-        let implicit = Spectrum<HSB>(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
-        let identicalImplicit = Spectrum<HSB>(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
-        let differentSteps = Spectrum<HSB>(startHue: 0.0, endHue: 0.5).hardEdge(into: 6)
+        let implicit = Spectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
+        let identicalImplicit = Spectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
+        let differentSteps = Spectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 6)
         let explicitWithSameColors = HardEdgeColors(colors: implicit.colors)
 
         #expect(implicit == identicalImplicit)

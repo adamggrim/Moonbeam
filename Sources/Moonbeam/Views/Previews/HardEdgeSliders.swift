@@ -40,13 +40,13 @@ import SwiftUI
 }
 
 #Preview("Horizontal hard-edge HSB spectrum slider with bend sections") {
-    let colorProvider = Spectrum<HSB>(
-        saturationBends: {
-            TwoWayBend(startHue: 120.0 / 360, endHue: 240.0 / 360, target: 0.3)
-        },
-        brightnessBends: {
-            TwoWayBend(startHue: 200.0 / 360, endHue: 300.0 / 360, target: 0.4)
-        }
+    let colorProvider = Spectrum.hsb(
+        saturationBends: [
+            .twoWay(startHue: 120.0 / 360, endHue: 240.0 / 360, target: 0.3)
+        ],
+        brightnessBends: [
+            .twoWay(startHue: 200.0 / 360, endHue: 300.0 / 360, target: 0.4)
+        ]
     ).hardEdge(into: 8)
 
     PreviewContainer { selection, progress in

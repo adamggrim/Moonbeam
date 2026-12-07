@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A configuration for the static properties of a spectrum.
-internal struct SpectrumConfiguration {
+internal struct SpectrumConfiguration: Equatable, Sendable {
     /// Whether to use the HSB or Oklch color space.
     let colorSpace: SpectrumColorSpace
     /// The target RGB color gamut for rendering and sampling.
@@ -20,12 +20,12 @@ internal struct SpectrumConfiguration {
     /// The base secondary value (brightness or lightness) applied to the hue
     /// spectrum.
     let secondaryValue: Double
-    /// An optional array of `BendSection` objects to modify primary values
-    /// across hue ranges.
-    let primaryBends: [BendSection]?
-    /// An optional array of `BendSection` objects to modify secondary values
-    /// across hue ranges.
-    let secondaryBends: [BendSection]?
+    /// An array of `BendSection` objects to modify primary values across hue
+    /// ranges.
+    let primaryBends: [BendSection]
+    /// An array of `BendSection` objects to modify secondary values across hue
+    /// ranges.
+    let secondaryBends: [BendSection]
 }
 
 /// A utility for generating a spectrum color for a given position, suitable for
@@ -193,31 +193,23 @@ internal struct SpectrumGenerator {
         var startTargetPrimary = primaryValue, startTargetSecondary = secondaryValue
         var endTargetPrimary = primaryValue, endTargetSecondary = secondaryValue
 
-        if let primaryBends = primaryBends {
-            for bend in primaryBends {
-                if let oneWay = bend as? OneWayBend {
-                    let leadingEdge = isReversedSpectrum ? max(oneWay.startHue, oneWay.endHue) : min(oneWay.startHue, oneWay.endHue)
-                    let trailingEdge = isReversedSpectrum ? min(oneWay.startHue, oneWay.endHue) : max(oneWay.startHue, oneWay.endHue)
-                    if abs(leadingEdge - startHue) < hueComparisonTolerance {
-                        startTargetPrimary = oneWay.targetValue
-                    } else if abs(trailingEdge - endHue) < hueComparisonTolerance {
-                        endTargetPrimary = oneWay.targetValue
-                    }
-                }
+        for bend in primaryBends where bend.kind == .oneWay {
+            let leadingEdge = isReversedSpectrum ? max(bend.startHue, bend.endHue) : min(bend.startHue, bend.endHue)
+            let trailingEdge = isReversedSpectrum ? min(bend.startHue, bend.endHue) : max(bend.startHue, bend.endHue)
+            if abs(leadingEdge - startHue) < hueComparisonTolerance {
+                startTargetPrimary = bend.targetValue
+            } else if abs(trailingEdge - endHue) < hueComparisonTolerance {
+                endTargetPrimary = bend.targetValue
             }
         }
 
-        if let secondaryBends = secondaryBends {
-            for bend in secondaryBends {
-                if let oneWay = bend as? OneWayBend {
-                    let leadingEdge = isReversedSpectrum ? max(oneWay.startHue, oneWay.endHue) : min(oneWay.startHue, oneWay.endHue)
-                    let trailingEdge = isReversedSpectrum ? min(oneWay.startHue, oneWay.endHue) : max(oneWay.startHue, oneWay.endHue)
-                    if abs(leadingEdge - startHue) < hueComparisonTolerance {
-                        startTargetSecondary = oneWay.targetValue
-                    } else if abs(trailingEdge - endHue) < hueComparisonTolerance {
-                        endTargetSecondary = oneWay.targetValue
-                    }
-                }
+        for bend in secondaryBends where bend.kind == .oneWay {
+            let leadingEdge = isReversedSpectrum ? max(bend.startHue, bend.endHue) : min(bend.startHue, bend.endHue)
+            let trailingEdge = isReversedSpectrum ? min(bend.startHue, bend.endHue) : max(bend.startHue, bend.endHue)
+            if abs(leadingEdge - startHue) < hueComparisonTolerance {
+                startTargetSecondary = bend.targetValue
+            } else if abs(trailingEdge - endHue) < hueComparisonTolerance {
+                endTargetSecondary = bend.targetValue
             }
         }
 
@@ -280,16 +272,14 @@ internal struct SpectrumGenerator {
     private static func calculateBendValue(
         hue: Double,
         defaultValue: Double,
-        bendSections: [BendSection]?,
+        bendSections: [BendSection],
         spectrumStartHue: Double,
         spectrumEndHue: Double,
         colorSpace: SpectrumColorSpace
     ) -> Double {
-        guard let bends = bendSections,
-              let bend = bends.first(where: {
-                  min($0.startHue, $0.endHue) <= hue && hue <= max($0.startHue, $0.endHue)
-              })
-        else {
+        guard let bend = bendSections.first(where: {
+            min($0.startHue, $0.endHue) <= hue && hue <= max($0.startHue, $0.endHue)
+        }) else {
             return defaultValue
         }
 
@@ -299,7 +289,8 @@ internal struct SpectrumGenerator {
         let offset = abs(hue - entryHue)
         let position = min(max(bend.hueCount != 0 ? (offset / bend.hueCount) : 0, 0.0), 1.0)
 
-        if bend is OneWayBend {
+        switch bend.kind {
+        case .oneWay:
             let touchesLeadingEdge = abs(entryHue - spectrumStartHue) < hueComparisonTolerance
             if touchesLeadingEdge {
                 let easeOut = position * (1.0 + position * (1.0 - position))
@@ -308,7 +299,8 @@ internal struct SpectrumGenerator {
                 let easeIn = position * position * (2.0 - position)
                 return defaultValue - (valueDelta * easeIn)
             }
-        } else if bend is TwoWayBend {
+
+        case .twoWay:
             let linearProgress = 1.0 - abs(position * 2.0 - 1.0)
             let hermiteProgress = hermiteTwoWayBend(
                 linearProgress,
@@ -319,6 +311,5 @@ internal struct SpectrumGenerator {
             )
             return defaultValue - (valueDelta * hermiteProgress)
         }
-        return defaultValue
     }
 }

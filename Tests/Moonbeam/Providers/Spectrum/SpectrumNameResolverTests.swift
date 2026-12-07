@@ -82,9 +82,9 @@ import Foundation
 
     @Test("Resolve accessibility names using stored configuration and shared strings")
     func spectrumAccessibilityColorNameResolution() {
-        let spectrum = Spectrum<HSB>(
-            startSections: [BlackSection(fraction: 0.2)],
-            endSections: [WhiteSection(fraction: 0.2)],
+        let spectrum = Spectrum.hsb(
+            startSections: [.black(fraction: 0.2)],
+            endSections: [.white(fraction: 0.2)],
             startHue: 0.0,
             endHue: 1.0,
             saturation: 0.6,
@@ -99,9 +99,9 @@ import Foundation
 
     @Test("Spectrum uses custom accessibility strings when provided")
     func spectrumCustomAccessibilityStrings() {
-        let spectrum = Spectrum<HSB>(
-            startSections: [BlackSection(fraction: 0.2)],
-            endSections: [WhiteSection(fraction: 0.2)],
+        let spectrum = Spectrum.hsb(
+            startSections: [.black(fraction: 0.2)],
+            endSections: [.white(fraction: 0.2)],
             startHue: 0.0,
             endHue: 1.0,
             saturation: 0.6,

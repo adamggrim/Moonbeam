@@ -5,7 +5,7 @@ import SwiftUI
 @Suite struct SpectrumGeneratorTests {
     @Test("Resolve a monochrome start section")
     func monochromeStartSection() {
-        let startSections = [BlackSection(fraction: 0.999)]
+        let startSections = [MonochromeSection.black(fraction: 0.999)]
         let configuration = SpectrumConfiguration(
             colorSpace: .hsb,
             gamut: .sRGB,
@@ -15,8 +15,8 @@ import SwiftUI
             endHue: 1.0,
             primaryValue: 1.0,
             secondaryValue: 1.0,
-            primaryBends: nil,
-            secondaryBends: nil
+            primaryBends: [],
+            secondaryBends: []
         )
         let color = SpectrumGenerator.color(
             at: 0.0,
@@ -36,8 +36,8 @@ import SwiftUI
             endHue: 1.0,
             primaryValue: 1.0,
             secondaryValue: 1.0,
-            primaryBends: nil,
-            secondaryBends: nil
+            primaryBends: [],
+            secondaryBends: []
         )
         let color = SpectrumGenerator.color(
             at: 0.5,
@@ -48,7 +48,7 @@ import SwiftUI
 
     @Test("Apply the correct bend target to primary values")
     func appliedSpectrumBend() {
-        let bends = [OneWayBend(startHue: 0.0, endHue: 0.5, target: 0.2)]
+        let bends = [BendSection.oneWay(startHue: 0.0, endHue: 0.5, target: 0.2)]
         let configuration = SpectrumConfiguration(
             colorSpace: .hsb,
             gamut: .sRGB,
@@ -59,7 +59,7 @@ import SwiftUI
             primaryValue: 1.0,
             secondaryValue: 1.0,
             primaryBends: bends,
-            secondaryBends: nil
+            secondaryBends: []
         )
         let color = SpectrumGenerator.color(
             at: 0.25,
@@ -70,7 +70,7 @@ import SwiftUI
 
     @Test("HSB spectrum defaults to Display P3 wide-gamut colors")
     func hsbDisplayP3Output() {
-        let spectrum = Spectrum<HSB>()
+        let spectrum = Spectrum.hsb()
         let red = spectrum.color(at: 0.0)
         let resolved = red.resolve(in: EnvironmentValues())
 
@@ -84,8 +84,8 @@ import SwiftUI
         arguments: [0.08, 0.4, 0.5]
     )
     func oklchDisplayP3VsSRGB(position: Double) {
-        let p3Spectrum = Spectrum<Oklch>(lightness: 0.5, chroma: 0.3, startHue: 0.0, endHue: 1.0)
-        let sRGBSpectrum = Spectrum<Oklch>(
+        let p3Spectrum = Spectrum.oklch(lightness: 0.5, chroma: 0.3, startHue: 0.0, endHue: 1.0)
+        let sRGBSpectrum = Spectrum.oklch(
             lightness: 0.5,
             chroma: 0.3,
             startHue: 0.0,
@@ -109,9 +109,9 @@ import SwiftUI
         #expect(hypot(p3Lab.a, p3Lab.b) > hypot(sRGBLab.a, sRGBLab.b))
     }
 
-    @Test("Reversed spectrum applies leading OneWayBend ease-out from startHue")
+    @Test("Reversed spectrum applies leading one-way bend ease-out from startHue")
     func reversedSpectrumLeadingOneWayBend() throws {
-        let bends = [OneWayBend(startHue: 0.5, endHue: 0.9, target: 0.2)]
+        let bends = [BendSection.oneWay(startHue: 0.5, endHue: 0.9, target: 0.2)]
         let configuration = SpectrumConfiguration(
             colorSpace: .hsb,
             gamut: .displayP3,
@@ -122,7 +122,7 @@ import SwiftUI
             primaryValue: 1.0,
             secondaryValue: 1.0,
             primaryBends: bends,
-            secondaryBends: nil
+            secondaryBends: []
         )
 
         let startComponents = try #require(
@@ -145,9 +145,9 @@ import SwiftUI
         #expect(abs(endBendComponents.primary - 1.0) < 0.0001)
     }
 
-    @Test("Reversed spectrum applies trailing OneWayBend ease-in toward endHue")
+    @Test("Reversed spectrum applies trailing one-way bend ease-in toward endHue")
     func reversedSpectrumTrailingOneWayBend() throws {
-        let bends = [OneWayBend(startHue: 0.5, endHue: 0.1, target: 0.2)]
+        let bends = [BendSection.oneWay(startHue: 0.5, endHue: 0.1, target: 0.2)]
         let configuration = SpectrumConfiguration(
             colorSpace: .hsb,
             gamut: .displayP3,
@@ -158,7 +158,7 @@ import SwiftUI
             primaryValue: 1.0,
             secondaryValue: 1.0,
             primaryBends: bends,
-            secondaryBends: nil
+            secondaryBends: []
         )
 
         let entryComponents = try #require(
@@ -184,14 +184,14 @@ import SwiftUI
     @Test("Spectrum Equatable compares HSB and Oklch configuration properties")
     func spectrumEquatable() {
         func makeHSB(
-            startSections: [MonochromeSection] = [BlackSection(fraction: 0.1)],
-            endSections: [MonochromeSection] = [WhiteSection(fraction: 0.1)],
+            startSections: [MonochromeSection] = [.black(fraction: 0.1)],
+            endSections: [MonochromeSection] = [.white(fraction: 0.1)],
             startHue: Double = 0.0,
             gamut: ColorGamut = .displayP3,
             accessibilityStrings: SpectrumAccessibilityStrings = .shared,
-            saturationBend: BendSection = OneWayBend(startHue: 0.0, endHue: 0.2, target: 0.5)
-        ) -> Spectrum<HSB> {
-            Spectrum<HSB>(
+            saturationBend: BendSection = .oneWay(startHue: 0.0, endHue: 0.2, target: 0.5)
+        ) -> Spectrum {
+            Spectrum.hsb(
                 startSections: startSections,
                 endSections: endSections,
                 startHue: startHue,
@@ -199,8 +199,8 @@ import SwiftUI
                 brightness: 0.9,
                 gamut: gamut,
                 accessibilityStrings: accessibilityStrings,
-                saturationBends: { saturationBend },
-                brightnessBends: { TwoWayBend(startHue: 0.3, endHue: 0.6, target: 0.4) }
+                saturationBends: [saturationBend],
+                brightnessBends: [.twoWay(startHue: 0.3, endHue: 0.6, target: 0.4)]
             )
         }
 
@@ -209,21 +209,27 @@ import SwiftUI
 
         let baselineHSB = makeHSB()
         #expect(baselineHSB == makeHSB())
-        #expect(baselineHSB != makeHSB(startSections: [WhiteSection(fraction: 0.1)]))
-        #expect(baselineHSB != makeHSB(endSections: [WhiteSection(fraction: 0.2)]))
+        #expect(baselineHSB != makeHSB(startSections: [.white(fraction: 0.1)]))
+        #expect(baselineHSB != makeHSB(endSections: [.white(fraction: 0.2)]))
         #expect(baselineHSB != makeHSB(startHue: 0.1))
         #expect(baselineHSB != makeHSB(gamut: .sRGB))
         #expect(baselineHSB != makeHSB(accessibilityStrings: customStrings))
-        #expect(baselineHSB != makeHSB(saturationBend: TwoWayBend(startHue: 0.0, endHue: 0.2, target: 0.5)))
+        #expect(baselineHSB != makeHSB(saturationBend: .twoWay(startHue: 0.0, endHue: 0.2, target: 0.5)))
 
         let makeOklch = { (chroma: Double) in
-            Spectrum<Oklch>(
+            Spectrum.oklch(
                 lightness: 0.7,
                 chroma: chroma,
-                lightnessBends: { OneWayBend(startHue: 0.0, endHue: 0.2, target: 0.85) }
+                lightnessBends: [.oneWay(startHue: 0.0, endHue: 0.2, target: 0.85)]
             )
         }
         #expect(makeOklch(0.2) == makeOklch(0.2))
         #expect(makeOklch(0.2) != makeOklch(0.25))
+
+        #expect(Spectrum.hsb() != Spectrum.oklch())
+        #expect(
+            Spectrum.hsb(saturation: 0.15, brightness: 0.75)
+            != Spectrum.oklch(lightness: 0.75, chroma: 0.15)
+        )
     }
 }

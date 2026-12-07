@@ -108,7 +108,7 @@ import Testing
         arguments: [Axis.horizontal, Axis.vertical]
     )
     func spectrumShaderHSBParity(axis: Axis) throws {
-        let provider = Spectrum<HSB>(
+        let provider = Spectrum.hsb(
             startHue: 0.0,
             endHue: 1.0,
             saturation: 0.85,
@@ -124,7 +124,7 @@ import Testing
         arguments: [Axis.horizontal, Axis.vertical]
     )
     func spectrumShaderHSBDisplayP3Parity(axis: Axis) throws {
-        let provider = Spectrum<HSB>(
+        let provider = Spectrum.hsb(
             startHue: 0.0,
             endHue: 1.0,
             saturation: 1.0,
@@ -137,9 +137,9 @@ import Testing
 
     @Test("spectrumShader HSB matches Swift fallback with multi-section monochrome endpoints")
     func spectrumShaderHSBMonochromeSectionsParity() throws {
-        let provider = Spectrum<HSB>(
-            startSections: [BlackSection(fraction: 0.15), WhiteSection(fraction: 0.15)],
-            endSections: [WhiteSection(fraction: 0.15), BlackSection(fraction: 0.1)],
+        let provider = Spectrum.hsb(
+            startSections: [.black(fraction: 0.15), .white(fraction: 0.15)],
+            endSections: [.white(fraction: 0.15), .black(fraction: 0.1)],
             startHue: 0.0,
             endHue: 1.0,
             gamut: .sRGB
@@ -150,20 +150,20 @@ import Testing
 
     @Test("spectrumShader HSB matches Swift fallback with simultaneous one-way and two-way bends")
     func spectrumShaderHSBBendsParity() throws {
-        let provider = Spectrum<HSB>(
-            startSections: [BlackSection(fraction: 0.1)],
-            endSections: [WhiteSection(fraction: 0.1)],
+        let provider = Spectrum.hsb(
+            startSections: [.black(fraction: 0.1)],
+            endSections: [.white(fraction: 0.1)],
             startHue: 0.0,
             endHue: 1.0,
             gamut: .sRGB,
-            saturationBends: {
-                OneWayBend(startHue: 0.0, endHue: 0.2, target: 0.4)
-                TwoWayBend(startHue: 0.35, endHue: 0.65, target: 0.3)
-            },
-            brightnessBends: {
-                TwoWayBend(startHue: 0.5, endHue: 0.8, target: 0.4)
-                OneWayBend(startHue: 0.85, endHue: 1.0, target: 0.5)
-            }
+            saturationBends: [
+                .oneWay(startHue: 0.0, endHue: 0.2, target: 0.4),
+                .twoWay(startHue: 0.35, endHue: 0.65, target: 0.3)
+            ],
+            brightnessBends: [
+                .twoWay(startHue: 0.5, endHue: 0.8, target: 0.4),
+                .oneWay(startHue: 0.85, endHue: 1.0, target: 0.5)
+            ]
         )
 
         try assertShaderParity(for: provider, axis: .horizontal)
@@ -171,14 +171,14 @@ import Testing
 
     @Test("spectrumShader HSB matches Swift fallback for reversed hue range with bends")
     func spectrumShaderReversedHSBBendsParity() throws {
-        let provider = Spectrum<HSB>(
+        let provider = Spectrum.hsb(
             startHue: 0.9,
             endHue: 0.1,
             gamut: .sRGB,
-            saturationBends: {
-                OneWayBend(startHue: 0.5, endHue: 0.9, target: 0.25)
-                OneWayBend(startHue: 0.5, endHue: 0.1, target: 0.35)
-            }
+            saturationBends: [
+                .oneWay(startHue: 0.5, endHue: 0.9, target: 0.25),
+                .oneWay(startHue: 0.5, endHue: 0.1, target: 0.35)
+            ]
         )
 
         try assertShaderParity(for: provider, axis: .horizontal)
@@ -189,20 +189,20 @@ import Testing
         arguments: [ColorGamut.sRGB, ColorGamut.displayP3]
     )
     func spectrumShaderOklchParity(gamut: ColorGamut) throws {
-        let provider = Spectrum<Oklch>(
-            startSections: [BlackSection(fraction: 0.12)],
-            endSections: [WhiteSection(fraction: 0.12)],
+        let provider = Spectrum.oklch(
+            startSections: [.black(fraction: 0.12)],
+            endSections: [.white(fraction: 0.12)],
             lightness: 0.65,
             chroma: 0.3,
             startHue: 0.0,
             endHue: 1.0,
             gamut: gamut,
-            lightnessBends: {
-                TwoWayBend(startHue: 0.2, endHue: 0.5, target: 0.8)
-            },
-            chromaBends: {
-                OneWayBend(startHue: 0.0, endHue: 0.25, target: 0.05)
-            }
+            lightnessBends: [
+                .twoWay(startHue: 0.2, endHue: 0.5, target: 0.8)
+            ],
+            chromaBends: [
+                .oneWay(startHue: 0.0, endHue: 0.25, target: 0.05)
+            ]
         )
 
         try assertShaderParity(for: provider, axis: .horizontal)
@@ -251,8 +251,8 @@ import Testing
         let shaderData = encodeSpectrumData(
             colorSpace: .hsb,
             gamut: .sRGB,
-            startSections: [BlackSection(fraction: 0.2)],
-            endSections: [WhiteSection(fraction: 0.2)],
+            startSections: [.black(fraction: 0.2)],
+            endSections: [.white(fraction: 0.2)],
             startHue: 0.0,
             endHue: 1.0,
             primaryValue: 1.0,

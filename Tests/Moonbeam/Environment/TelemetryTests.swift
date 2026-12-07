@@ -119,19 +119,19 @@ import Testing
         #expect(invalidHardEdge.contains("received 1"))
 
         let overlappingBends = await captureTelemetry(containing: "overlapping bend sections") {
-            _ = Spectrum<HSB>(
-                saturationBends: {
-                    OneWayBend(startHue: 0.0, endHue: 0.5, target: 0.5)
-                    OneWayBend(startHue: 0.4, endHue: 0.8, target: 0.8)
-                }
+            _ = Spectrum.hsb(
+                saturationBends: [
+                    .oneWay(startHue: 0.0, endHue: 0.5, target: 0.5),
+                    .oneWay(startHue: 0.4, endHue: 0.8, target: 0.8)
+                ]
             )
         }
         #expect(overlappingBends.contains("HSB Saturation"))
 
         let overflowingMonochrome = await captureTelemetry(containing: "exceeds 1.0") {
-            _ = Spectrum<HSB>(
-                startSections: [BlackSection(fraction: 0.6)],
-                endSections: [WhiteSection(fraction: 0.6)]
+            _ = Spectrum.hsb(
+                startSections: [.black(fraction: 0.6)],
+                endSections: [.white(fraction: 0.6)]
             )
         }
         #expect(overflowingMonochrome.contains("HSB Monochrome"))

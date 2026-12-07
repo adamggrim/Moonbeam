@@ -6,8 +6,8 @@ import Foundation
     @Test("Validate non-overlapping bend sections")
     func validBends() {
         let bends = [
-            OneWayBend(startHue: 0.0, endHue: 0.2, target: 0.5),
-            OneWayBend(startHue: 0.3, endHue: 0.5, target: 0.8)
+            BendSection.oneWay(startHue: 0.0, endHue: 0.2, target: 0.5),
+            BendSection.oneWay(startHue: 0.3, endHue: 0.5, target: 0.8)
         ]
         let name = "Why should I be frightened of dying? "
             + "There’s no reason for it, you’ve gotta go sometime."
@@ -20,8 +20,8 @@ import Foundation
     @Test("Validate overlapping bend sections")
     func overlappingBendsDropped() {
         let bends = [
-            OneWayBend(startHue: 0.0, endHue: 0.5, target: 0.5),
-            OneWayBend(startHue: 0.4, endHue: 0.8, target: 0.8)
+            BendSection.oneWay(startHue: 0.0, endHue: 0.5, target: 0.5),
+            BendSection.oneWay(startHue: 0.4, endHue: 0.8, target: 0.8)
         ]
         let name = "I’ve always been mad, "
             + "I know I’ve been mad, like the most of us..."
@@ -35,15 +35,15 @@ import Foundation
     @Test("Preserve more than two valid monochrome sections")
     func validMonochromeSections() {
         let startSections: [MonochromeSection] = [
-            BlackSection(fraction: 0.05),
-            WhiteSection(fraction: 0.1),
-            BlackSection(fraction: 0.1),
-            WhiteSection(fraction: 0.05)
+            MonochromeSection.black(fraction: 0.05),
+            MonochromeSection.white(fraction: 0.1),
+            MonochromeSection.black(fraction: 0.1),
+            MonochromeSection.white(fraction: 0.05)
         ]
         let endSections: [MonochromeSection] = [
-            WhiteSection(fraction: 0.1),
-            BlackSection(fraction: 0.1),
-            WhiteSection(fraction: 0.1)
+            MonochromeSection.white(fraction: 0.1),
+            MonochromeSection.black(fraction: 0.1),
+            MonochromeSection.white(fraction: 0.1)
         ]
 
         let validated = validateMonochromeSections(
@@ -61,9 +61,9 @@ import Foundation
     @Test("Filter out zero and negative monochrome section fractions")
     func nonPositiveMonochromeFractionsFiltered() {
         let startSections: [MonochromeSection] = [
-            BlackSection(fraction: 0.0),
-            WhiteSection(fraction: 0.15),
-            BlackSection(fraction: -0.05)
+            MonochromeSection.black(fraction: 0.0),
+            MonochromeSection.white(fraction: 0.15),
+            MonochromeSection.black(fraction: -0.05)
         ]
 
         let validated = validateMonochromeSections(

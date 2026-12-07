@@ -63,7 +63,7 @@ public extension ColorSlider where Preview == EmptyView {
     }
 }
 
-public extension ColorSlider where Source == Spectrum<HSB> {
+public extension ColorSlider where Source == Spectrum {
     /// Initializes a customizable color slider with a default HSB spectrum and
     /// custom preview view.
     ///
@@ -87,7 +87,7 @@ public extension ColorSlider where Source == Spectrum<HSB> {
     ) {
         self.init(
             value: value,
-            colorProvider: Spectrum<HSB>(gamut: gamut),
+            colorProvider: Spectrum.hsb(gamut: gamut),
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
@@ -96,7 +96,7 @@ public extension ColorSlider where Source == Spectrum<HSB> {
     }
 }
 
-public extension ColorSlider where Source == Spectrum<HSB>, Preview == ColorPreviewView {
+public extension ColorSlider where Source == Spectrum, Preview == ColorPreviewView {
     /// Initializes a customizable color slider with a default HSB spectrum.
     ///
     /// - Parameters:
@@ -116,7 +116,7 @@ public extension ColorSlider where Source == Spectrum<HSB>, Preview == ColorPrev
     ) {
         self.init(
             value: value,
-            colorProvider: Spectrum<HSB>(gamut: gamut),
+            colorProvider: Spectrum.hsb(gamut: gamut),
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
@@ -125,7 +125,7 @@ public extension ColorSlider where Source == Spectrum<HSB>, Preview == ColorPrev
     }
 }
 
-public extension ColorSlider where Source == Spectrum<HSB>, Preview == EmptyView {
+public extension ColorSlider where Source == Spectrum, Preview == EmptyView {
     /// Initializes a customizable color slider with a default HSB spectrum and
     /// no floating color preview.
     ///
@@ -148,7 +148,7 @@ public extension ColorSlider where Source == Spectrum<HSB>, Preview == EmptyView
     ) {
         self.init(
             value: value,
-            colorProvider: Spectrum<HSB>(gamut: gamut),
+            colorProvider: Spectrum.hsb(gamut: gamut),
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,

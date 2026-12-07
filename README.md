@@ -19,7 +19,7 @@
 
 `Moonbeam` supports three color slider modes—spectrum (HSB- and Oklch-based), gradient (color mixing-based) and hard-edge (discrete color blocks).
 
-- **For spectrum sliders:** Use either the HSB or Oklch color space. To improve the legibility of certain colors, you can bend saturation and brightness (HSB) or lightness and chroma (Oklch) in specific sections using the `saturationBends`, `brightnessBends`, `lightnessBends` or `chromaBends` parameters. `Moonbeam` also supports starting or ending spectrum sliders with `BlackSection` or `WhiteSection` via `startSections` and `endSections`.
+- **For spectrum sliders:** Use either the HSB or Oklch color space. To improve the legibility of certain colors, you can bend saturation and brightness (HSB) or lightness and chroma (Oklch) in specific sections using the `saturationBends`, `brightnessBends`, `lightnessBends` or `chromaBends` parameters. `Moonbeam` also supports starting or ending spectrum sliders with `.black()` or `.white()` monochrome sections via `startSections` and `endSections`.
 - **For gradient sliders:** Create a precise gradient across two or more colors using the RGB, Oklab or Oklch color space.
 - **For hard-edge sliders:** Create a slider with discrete color blocks by providing an explicit array of colors or adding the `.hardEdge(into:)` modifier to an existing slider.
 
@@ -39,14 +39,14 @@ HSB spectrum:
 ```swift
 @State private var progress: Double = 0.5
 
-private let spectrum = Spectrum<HSB>(
-    startSections: [BlackSection()], // Fade from black
-    endSections: [WhiteSection()],   // Fade to white
+private let spectrum = Spectrum.hsb(
+    startSections: [.black()], // Fade from black
+    endSections: [.white()],   // Fade to white
     startHue: 0.0,
     endHue: 1.0,
-    saturationBends: {
-        OneWayBend(startHue: 0.0, endHue: 40.0 / 360, target: 0.5)
-    }
+    saturationBends: [
+        .oneWay(startHue: 0.0, endHue: 40.0 / 360, target: 0.5)
+    ]
 )
 
 var selectedColor: Color {
@@ -72,14 +72,14 @@ Oklch spectrum:
 ```swift
 @State private var progress: Double = 0.5
 
-private let spectrum = Spectrum<Oklch>(
+private let spectrum = Spectrum.oklch(
     lightness: 0.75,
     chroma: 0.15,
     startHue: 0.0,
     endHue: 1.0,
-    lightnessBends: {
-        OneWayBend(startHue: 0.0, endHue: 0.2, target: 0.9)
-    }
+    lightnessBends: [
+        .oneWay(startHue: 0.0, endHue: 0.2, target: 0.9)
+    ]
 )
 
 var body: some View {
@@ -174,7 +174,7 @@ var body: some View {
 `Spectrum`, `ColorGradient` and `ColorSlider` initializers default to Display P3 (`.displayP3`). Constrain rendering to sRGB using the `.sRGB` `gamut` parameter.
 
 ```swift
-private let spectrum = Spectrum<Oklch>(
+private let spectrum = Spectrum.oklch(
     lightness: 0.7,
     chroma: 0.3,
     gamut: .sRGB

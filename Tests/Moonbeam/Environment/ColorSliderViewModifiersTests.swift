@@ -29,13 +29,13 @@ import SwiftUI
 
     @Test("Tap-to-seek defaults to true for hard-edge sliders and false for continuous sliders")
     func tapToSeekDefaultResolution() {
-        #expect(ColorSlider<Spectrum<HSB>, ColorPreviewView>.resolvedTapToSeek(nil, colorCount: 0) == false)
+        #expect(ColorSlider<Spectrum, ColorPreviewView>.resolvedTapToSeek(nil, colorCount: 0) == false)
         #expect(ColorSlider<HardEdgeColors, ColorPreviewView>.resolvedTapToSeek(nil, colorCount: 6) == true)
     }
 
     @Test("Explicit tap-to-seek overrides default resolution")
     func explicitTapToSeekOverridesDefault() {
-        #expect(ColorSlider<Spectrum<HSB>, ColorPreviewView>.resolvedTapToSeek(true, colorCount: 0) == true)
+        #expect(ColorSlider<Spectrum, ColorPreviewView>.resolvedTapToSeek(true, colorCount: 0) == true)
         #expect(ColorSlider<HardEdgeColors, ColorPreviewView>.resolvedTapToSeek(false, colorCount: 6) == false)
     }
 }
