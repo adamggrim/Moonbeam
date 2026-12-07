@@ -3,14 +3,16 @@ import Testing
 import SwiftUI
 
 private struct CustomFunctionProvider: ColorProvider {
-    let colorSource: ColorSource = .shader(
-        generator: { _, _ in
-            Shader(function: .init(library: .bundle(.module), name: "gradientShader"), arguments: [])
-        },
-        fallback: { position in
-            Color(red: position, green: 1.0 - position, blue: 0.5)
-        }
-    )
+    let colorTrack: ColorTrack = .shader { _, _ in
+        var shader = Shader(function: .init(library: .bundle(.module), name: "gradientShader"), arguments: [])
+        shader.dithersColor = true
+        return shader
+    }
+
+    func color(at position: Double, in environment: EnvironmentValues) -> Color {
+        let clampedRatio = max(0.0, min(1.0, position))
+        return Color(red: clampedRatio, green: 1.0 - clampedRatio, blue: 0.5)
+    }
 }
 
 @Suite struct ColorProviderTests {

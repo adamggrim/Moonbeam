@@ -19,8 +19,8 @@ public struct ColorGradient: ColorProvider, Equatable {
     /// The target RGB color gamut.
     public let gamut: ColorGamut
 
-    /// The Metal shader and Swift fallback used to render the gradient.
-    public let colorSource: ColorSource
+    /// The Metal shader used to render the gradient.
+    public let colorTrack: ColorTrack
 
     /// A flag indicating whether to inset the interpolation bounds so all colors
     /// occupy equal visual widths.
@@ -67,25 +67,14 @@ public struct ColorGradient: ColorProvider, Equatable {
         self.distributeEvenly = distributeEvenly
         self.gamut = gamut
 
-        let fallback: @Sendable (Double) -> Color = { position in
-            Self.interpolatedColor(
-                at: position,
-                colors: colors,
-                colorSpace: colorSpace,
-                distributeEvenly: distributeEvenly,
-                gamut: gamut,
-                in: EnvironmentValues()
-            )
-        }
-
-        self.colorSource = .shader(generator: { size, isVertical in
+        self.colorTrack = .shader { size, isVertical in
             let spaceFlag: Float
             switch colorSpace {
             case .oklch: spaceFlag = Float(ColorSpaceOklch.rawValue)
             case .oklab: spaceFlag = Float(ColorSpaceOklab.rawValue)
             default:     spaceFlag = Float(ColorSpaceRGB.rawValue)
             }
-            return ShaderLibrary.bundle(.module).gradientShader(
+            var shader = ShaderLibrary.bundle(.module).gradientShader(
                 .float2(size.width, size.height),
                 .colorArray(shaderColors),
                 .float(isVertical ? 1.0 : 0.0),
@@ -93,7 +82,9 @@ public struct ColorGradient: ColorProvider, Equatable {
                 .float(distributeEvenly ? 1.0 : 0.0),
                 .float(Float(gamut.shaderFlag))
             )
-        }, fallback: fallback)
+            shader.dithersColor = true
+            return shader
+        }
     }
 
     public static func == (lhs: ColorGradient, rhs: ColorGradient) -> Bool {

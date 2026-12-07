@@ -15,10 +15,10 @@ internal struct TrackView: View {
         )
 
         Group {
-            switch colorProvider.colorSource {
-            case .array(let colors):
+            switch colorProvider.colorTrack {
+            case .discrete(let colors):
                 hardEdgeTrackView(colors: colors)
-            case .shader(let shaderGenerator, _):
+            case .shader(let shaderGenerator):
                 Rectangle()
                     .fill(Color.white) // Pixels for Metal to paint on.
                     .colorEffect(shaderGenerator(size, axis == .vertical))

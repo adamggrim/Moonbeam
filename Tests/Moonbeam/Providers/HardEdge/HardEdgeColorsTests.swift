@@ -21,8 +21,8 @@ import SwiftUI
 
         #expect(hardEdgeProvider.colors.count == 4)
 
-        guard case .array(let sourceColors) = hardEdgeProvider.colorSource else {
-            Issue.record("Expected converted color source to be a discrete array.")
+        guard case .discrete(let sourceColors) = hardEdgeProvider.colorTrack else {
+            Issue.record("Expected converted color track to be discrete.")
             return
         }
 

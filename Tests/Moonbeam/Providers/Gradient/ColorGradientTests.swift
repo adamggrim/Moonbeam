@@ -7,12 +7,12 @@ import SwiftUI
     func gradientInterpolation() {
         let gradient = ColorGradient(colors: [.black, .white], colorSpace: .rgb)
 
-        guard case .shader(_, let fallback) = gradient.colorSource else {
-            Issue.record("Expected shader color source with a pure-Swift fallback.")
+        guard case .shader = gradient.colorTrack else {
+            Issue.record("Expected shader based color track.")
             return
         }
 
-        let midColor = fallback(0.5)
+        let midColor = gradient.color(at: 0.5)
         let expectedColor = Color.black.mix(with: .white, by: 0.5, in: .device)
 
         #expect(midColor == expectedColor)
@@ -22,14 +22,14 @@ import SwiftUI
     func gradientInterpolationProperties() {
         let gradient = ColorGradient(colors: [.black, .white], colorSpace: .rgb)
 
-        guard case .shader(_, let fallback) = gradient.colorSource else {
-            Issue.record("Expected shader color source with a pure-Swift fallback.")
+        guard case .shader = gradient.colorTrack else {
+            Issue.record("Expected shader based color track.")
             return
         }
 
         for _ in 0..<100 {
             let position = Double.random(in: 0.0...1.0)
-            let calculatedColor = fallback(position)
+            let calculatedColor = gradient.color(at: position)
             let expectedColor = Color.black.mix(with: .white, by: position, in: .device)
 
             #expect(calculatedColor == expectedColor)

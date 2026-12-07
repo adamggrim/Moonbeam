@@ -28,8 +28,8 @@ public struct Spectrum: ColorProvider, Equatable {
     /// The localized strings used to announce VoiceOver color descriptions.
     public let accessibilityStrings: SpectrumAccessibilityStrings
 
-    /// The Metal shader and Swift fallback used to render the spectrum.
-    public let colorSource: ColorSource
+    /// The Metal shader used to render the spectrum.
+    public let colorTrack: ColorTrack
 
     public static func == (lhs: Spectrum, rhs: Spectrum) -> Bool {
         lhs.configuration == rhs.configuration
@@ -89,13 +89,6 @@ public struct Spectrum: ColorProvider, Equatable {
         self.configuration = configuration
         self.accessibilityStrings = accessibilityStrings
 
-        let fallback: @Sendable (Double) -> Color = { position in
-            SpectrumGenerator.color(
-                at: position,
-                configuration: configuration
-            )
-        }
-
         let shaderData = encodeSpectrumData(
             colorSpace: colorSpace,
             gamut: gamut,
@@ -127,8 +120,8 @@ public struct Spectrum: ColorProvider, Equatable {
         let nonEmptySecondaryBends = secondaryBendsMapped.isEmpty ? [ShaderBend.empty] : secondaryBendsMapped
         let secondaryBendsData = nonEmptySecondaryBends.withUnsafeBufferPointer { Data(buffer: $0) }
 
-        self.colorSource = .shader(generator: { size, isVertical in
-            ShaderLibrary.bundle(.module)
+        self.colorTrack = .shader { size, isVertical in
+            var shader = ShaderLibrary.bundle(.module)
                 .spectrumShader(
                     .float2(size.width, size.height),
                     .float(isVertical ? 1.0 : 0.0),
@@ -138,7 +131,16 @@ public struct Spectrum: ColorProvider, Equatable {
                     .data(primaryBendsData),
                     .data(secondaryBendsData)
                 )
-        }, fallback: fallback)
+            shader.dithersColor = true
+            return shader
+        }
+    }
+
+    public func color(at position: Double, in environment: EnvironmentValues) -> Color {
+        SpectrumGenerator.color(
+            at: position,
+            configuration: configuration
+        )
     }
 
     /// Creates a dynamically generated spectrum based on the HSB (Hue,

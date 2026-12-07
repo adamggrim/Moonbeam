@@ -96,7 +96,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     }
 
     private var colorCount: Int {
-        if case .array(let colors) = colorProvider.colorSource {
+        if case .discrete(let colors) = colorProvider.colorTrack {
             return colors.count
         }
         return 0
@@ -179,7 +179,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
     /// Calculates the discrete index of the slider (used to trigger haptics on
     /// hard-edge sliders).
     private func discreteIndex(layout: ColorSliderLayout) -> Int? {
-        guard case .array(let colors) = colorProvider.colorSource, !colors.isEmpty else {
+        guard case .discrete(let colors) = colorProvider.colorTrack, !colors.isEmpty else {
             return nil
         }
 

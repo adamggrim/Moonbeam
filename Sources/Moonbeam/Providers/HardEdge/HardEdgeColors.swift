@@ -14,7 +14,7 @@ public struct HardEdgeColors: ColorProvider, Equatable {
     public let colors: [Color]
 
     /// The color array used to render the track as discrete blocks.
-    public let colorSource: ColorSource
+    public let colorTrack: ColorTrack
 
     private let accessibilityColorNames: [String?]
 
@@ -29,13 +29,13 @@ public struct HardEdgeColors: ColorProvider, Equatable {
     ///   blocks.
     public init(colors: [Color]) {
         self.colors = colors
-        self.colorSource = .array(colors)
+        self.colorTrack = .discrete(colors)
         self.accessibilityColorNames = []
     }
 
     internal init(colors: [Color], accessibilityColorNames: [String?]) {
         self.colors = colors
-        self.colorSource = .array(colors)
+        self.colorTrack = .discrete(colors)
         self.accessibilityColorNames = accessibilityColorNames
     }
 
@@ -45,6 +45,14 @@ public struct HardEdgeColors: ColorProvider, Equatable {
         let calculatedIndex = Int(Double(colors.count) * clampedRatio)
         let clampedIndex = max(0, min(colors.count - 1, calculatedIndex))
         return accessibilityColorNames[clampedIndex]
+    }
+
+    public func color(at position: Double, in environment: EnvironmentValues) -> Color {
+        let clampedRatio = max(0.0, min(1.0, position))
+        guard !colors.isEmpty else { return .clear }
+        let calculatedIndex = Int(Double(colors.count) * clampedRatio)
+        let clampedIndex = max(0, min(colors.count - 1, calculatedIndex))
+        return colors[clampedIndex]
     }
 }
 
@@ -68,8 +76,8 @@ public extension ColorProvider {
             return HardEdgeColors(colors: [])
         }
 
-        switch self.colorSource {
-        case .array(let colors):
+        switch self.colorTrack {
+        case .discrete(let colors):
             if let existing = self as? HardEdgeColors {
                 return existing
             }
