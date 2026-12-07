@@ -18,10 +18,10 @@ import SwiftUI
         )
     }
 
-    @Test("ShapeStroke uses default line width when omitted")
-    func shapeStrokeDefaultLineWidth() {
-        let defaultStroke = ShapeStroke(.white)
-        let customStroke = ShapeStroke(.secondary, lineWidth: 2.5)
+    @Test("DefaultColorSliderStyle.Stroke uses default line width when omitted")
+    func strokeDefaultLineWidth() {
+        let defaultStroke = DefaultColorSliderStyle.Stroke(.white)
+        let customStroke = DefaultColorSliderStyle.Stroke(.secondary, lineWidth: 2.5)
 
         #expect(defaultStroke.lineWidth == ColorSliderDefaults.strokeLineWidth)
         #expect(customStroke.lineWidth == 2.5)
@@ -29,13 +29,13 @@ import SwiftUI
 
     @Test("Tap-to-seek defaults to true for hard-edge sliders and false for continuous sliders")
     func tapToSeekDefaultResolution() {
-        #expect(ColorSlider<Spectrum, ColorPreviewView>.resolvedTapToSeek(nil, colorCount: 0) == false)
-        #expect(ColorSlider<HardEdgeColors, ColorPreviewView>.resolvedTapToSeek(nil, colorCount: 6) == true)
+        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedTapToSeek(nil, colorCount: 0) == false)
+        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedTapToSeek(nil, colorCount: 6) == true)
     }
 
     @Test("Explicit tap-to-seek overrides default resolution")
     func explicitTapToSeekOverridesDefault() {
-        #expect(ColorSlider<Spectrum, ColorPreviewView>.resolvedTapToSeek(true, colorCount: 0) == true)
-        #expect(ColorSlider<HardEdgeColors, ColorPreviewView>.resolvedTapToSeek(false, colorCount: 6) == false)
+        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedTapToSeek(true, colorCount: 0) == true)
+        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedTapToSeek(false, colorCount: 6) == false)
     }
 }

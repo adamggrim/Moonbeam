@@ -93,7 +93,7 @@ internal enum ColorSpaceConverter {
         from startColor: Color,
         to endColor: Color,
         at position: Double,
-        gamut: ColorGamut = .displayP3,
+        gamut: ColorSliderGamut = .displayP3,
         in environment: EnvironmentValues = EnvironmentValues()
     ) -> Color {
         let t = CGFloat(min(max(position, 0.0), 1.0))
@@ -115,7 +115,7 @@ internal enum ColorSpaceConverter {
         from startColor: Color,
         to endColor: Color,
         at position: Double,
-        gamut: ColorGamut = .displayP3,
+        gamut: ColorSliderGamut = .displayP3,
         in environment: EnvironmentValues = EnvironmentValues()
     ) -> Color {
         let t = CGFloat(min(max(position, 0.0), 1.0))
@@ -177,7 +177,7 @@ internal enum ColorSpaceConverter {
         hue: CGFloat,
         saturation: CGFloat,
         brightness: CGFloat,
-        gamut: ColorGamut = .displayP3
+        gamut: ColorSliderGamut = .displayP3
     ) -> Color {
         let wrappedHue = hue.truncatingRemainder(dividingBy: 1.0)
         let normalizedHue = wrappedHue < 0.0 ? wrappedHue + 1.0 : wrappedHue
@@ -252,7 +252,7 @@ internal enum ColorSpaceConverter {
 
     private static func isLinearRGBInGamut(
         _ linear: (red: CGFloat, green: CGFloat, blue: CGFloat),
-        gamut: ColorGamut
+        gamut: ColorSliderGamut
     ) -> Bool {
         let target = gamut == .displayP3 ? linearSRGBToDisplayP3(linear) : linear
         return target.red >= 0.0 && target.red <= 1.0
@@ -262,7 +262,7 @@ internal enum ColorSpaceConverter {
 
     private static func linearSRGBToColor(
         _ linear: (red: CGFloat, green: CGFloat, blue: CGFloat),
-        gamut: ColorGamut
+        gamut: ColorSliderGamut
     ) -> Color {
         let target = gamut == .displayP3 ? linearSRGBToDisplayP3(linear) : linear
 
@@ -288,7 +288,7 @@ internal enum ColorSpaceConverter {
         lightness: CGFloat,
         a: CGFloat,
         b: CGFloat,
-        gamut: ColorGamut = .displayP3
+        gamut: ColorSliderGamut = .displayP3
     ) -> Color {
         let linear = oklabToLinearRGB(lightness: lightness, a: a, b: b)
         return linearSRGBToColor(linear, gamut: gamut)
@@ -307,7 +307,7 @@ internal enum ColorSpaceConverter {
         lightness: CGFloat,
         chroma: CGFloat,
         hue: CGFloat,
-        gamut: ColorGamut = .displayP3
+        gamut: ColorSliderGamut = .displayP3
     ) -> Color {
         if lightness <= 0.0 { return Color(gamut.rgbColorSpace, red: 0.0, green: 0.0, blue: 0.0) }
         if lightness >= 1.0 { return Color(gamut.rgbColorSpace, red: 1.0, green: 1.0, blue: 1.0) }

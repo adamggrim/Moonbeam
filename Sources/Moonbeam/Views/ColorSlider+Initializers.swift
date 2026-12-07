@@ -1,6 +1,6 @@
 import SwiftUI
 
-public extension ColorSlider where Preview == ColorPreviewView {
+public extension ColorSlider where Preview == ColorSliderPreview {
     /// Initializes a customizable color slider with the default floating color
     /// preview.
     ///
@@ -63,7 +63,7 @@ public extension ColorSlider where Preview == EmptyView {
     }
 }
 
-public extension ColorSlider where Source == Spectrum {
+public extension ColorSlider where Source == ColorSpectrum {
     /// Initializes a customizable color slider with a default HSB spectrum and
     /// custom preview view.
     ///
@@ -81,13 +81,13 @@ public extension ColorSlider where Source == Spectrum {
         value: Binding<Double>,
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
-        gamut: ColorGamut = .displayP3,
+        gamut: ColorSliderGamut = .displayP3,
         onEditingChanged: @escaping (Bool) -> Void = { _ in },
         @ViewBuilder preview: @escaping @MainActor (Color) -> Preview
     ) {
         self.init(
             value: value,
-            colorProvider: Spectrum.hsb(gamut: gamut),
+            colorProvider: ColorSpectrum.hsb(gamut: gamut),
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
@@ -96,7 +96,7 @@ public extension ColorSlider where Source == Spectrum {
     }
 }
 
-public extension ColorSlider where Source == Spectrum, Preview == ColorPreviewView {
+public extension ColorSlider where Source == ColorSpectrum, Preview == ColorSliderPreview {
     /// Initializes a customizable color slider with a default HSB spectrum.
     ///
     /// - Parameters:
@@ -111,12 +111,12 @@ public extension ColorSlider where Source == Spectrum, Preview == ColorPreviewVi
         value: Binding<Double>,
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
-        gamut: ColorGamut = .displayP3,
+        gamut: ColorSliderGamut = .displayP3,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
         self.init(
             value: value,
-            colorProvider: Spectrum.hsb(gamut: gamut),
+            colorProvider: ColorSpectrum.hsb(gamut: gamut),
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
@@ -125,7 +125,7 @@ public extension ColorSlider where Source == Spectrum, Preview == ColorPreviewVi
     }
 }
 
-public extension ColorSlider where Source == Spectrum, Preview == EmptyView {
+public extension ColorSlider where Source == ColorSpectrum, Preview == EmptyView {
     /// Initializes a customizable color slider with a default HSB spectrum and
     /// no floating color preview.
     ///
@@ -142,13 +142,13 @@ public extension ColorSlider where Source == Spectrum, Preview == EmptyView {
         value: Binding<Double>,
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
-        gamut: ColorGamut = .displayP3,
+        gamut: ColorSliderGamut = .displayP3,
         preview: Preview?,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
         self.init(
             value: value,
-            colorProvider: Spectrum.hsb(gamut: gamut),
+            colorProvider: ColorSpectrum.hsb(gamut: gamut),
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,

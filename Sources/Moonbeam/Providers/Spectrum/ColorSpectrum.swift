@@ -1,37 +1,35 @@
 import SwiftUI
 import MoonbeamShared
 
-// MARK: - Enums and protocols
+/// A color provider for dynamically calculating HSB or Oklch spectrum colors.
+public struct ColorSpectrum: ColorSliderProvider, Equatable {
+    /// The color space used to generate the spectrum.
+    public enum ColorSpace: Sendable, Hashable {
+        case hsb, oklch
 
-/// The color space used to generate the spectrum.
-public enum SpectrumColorSpace: Sendable, Hashable {
-    case hsb, oklch
-
-    internal var displayName: String {
-        switch self {
-        case .hsb: "HSB"
-        case .oklch: "Oklch"
+        internal var displayName: String {
+            switch self {
+            case .hsb: "HSB"
+            case .oklch: "Oklch"
+            }
         }
     }
-}
 
-/// A color provider for dynamically calculating HSB or Oklch spectrum colors.
-public struct Spectrum: ColorProvider, Equatable {
     private let configuration: SpectrumConfiguration
 
     /// The color space used to generate the spectrum.
-    public var colorSpace: SpectrumColorSpace { configuration.colorSpace }
+    public var colorSpace: ColorSpace { configuration.colorSpace }
 
     /// The target RGB color gamut used to render the spectrum.
-    public var gamut: ColorGamut { configuration.gamut }
+    public var gamut: ColorSliderGamut { configuration.gamut }
 
     /// The localized strings used to announce VoiceOver color descriptions.
-    public let accessibilityStrings: SpectrumAccessibilityStrings
+    public let accessibilityStrings: AccessibilityStrings
 
     /// The Metal shader used to render the spectrum.
-    public let colorTrack: ColorTrack
+    public let colorTrack: ColorSliderTrack
 
-    public static func == (lhs: Spectrum, rhs: Spectrum) -> Bool {
+    public static func == (lhs: ColorSpectrum, rhs: ColorSpectrum) -> Bool {
         lhs.configuration == rhs.configuration
             && lhs.accessibilityStrings == rhs.accessibilityStrings
     }
@@ -52,7 +50,7 @@ public struct Spectrum: ColorProvider, Equatable {
     }
 
     internal init(
-        colorSpace: SpectrumColorSpace,
+        colorSpace: ColorSpace,
         startSections: [MonochromeSection],
         endSections: [MonochromeSection],
         startHue: Double,
@@ -63,8 +61,8 @@ public struct Spectrum: ColorProvider, Equatable {
         secondaryBends: [BendSection],
         primaryName: String,
         secondaryName: String,
-        gamut: ColorGamut,
-        accessibilityStrings: SpectrumAccessibilityStrings = .shared
+        gamut: ColorSliderGamut,
+        accessibilityStrings: AccessibilityStrings = .shared
     ) {
         let validMonochromeSections = validateMonochromeSections(
             startSections: startSections,
@@ -142,22 +140,24 @@ public struct Spectrum: ColorProvider, Equatable {
             configuration: configuration
         )
     }
+}
 
+public extension ColorSliderProvider where Self == ColorSpectrum {
     /// Creates a dynamically generated spectrum based on the HSB (Hue,
     /// Saturation, Brightness) color space.
-    public static func hsb(
-        startSections: [MonochromeSection] = [],
-        endSections: [MonochromeSection] = [],
+    static func hsb(
+        startSections: [ColorSpectrum.MonochromeSection] = [],
+        endSections: [ColorSpectrum.MonochromeSection] = [],
         startHue: Double = 0.0,
         endHue: Double = 1.0,
         saturation: Double = 1.0,
         brightness: Double = 1.0,
-        gamut: ColorGamut = .displayP3,
-        accessibilityStrings: SpectrumAccessibilityStrings = .shared,
-        saturationBends: [BendSection] = [],
-        brightnessBends: [BendSection] = []
-    ) -> Spectrum {
-        Spectrum(
+        gamut: ColorSliderGamut = .displayP3,
+        accessibilityStrings: ColorSpectrum.AccessibilityStrings = .shared,
+        saturationBends: [ColorSpectrum.BendSection] = [],
+        brightnessBends: [ColorSpectrum.BendSection] = []
+    ) -> ColorSpectrum {
+        ColorSpectrum(
             colorSpace: .hsb,
             startSections: startSections,
             endSections: endSections,
@@ -176,19 +176,19 @@ public struct Spectrum: ColorProvider, Equatable {
 
     /// Creates a dynamically generated spectrum based on the perceptually
     /// uniform Oklch color space.
-    public static func oklch(
-        startSections: [MonochromeSection] = [],
-        endSections: [MonochromeSection] = [],
+    static func oklch(
+        startSections: [ColorSpectrum.MonochromeSection] = [],
+        endSections: [ColorSpectrum.MonochromeSection] = [],
         lightness: Double = 0.75,
         chroma: Double = 0.15,
         startHue: Double = 0.0,
         endHue: Double = 1.0,
-        gamut: ColorGamut = .displayP3,
-        accessibilityStrings: SpectrumAccessibilityStrings = .shared,
-        lightnessBends: [BendSection] = [],
-        chromaBends: [BendSection] = []
-    ) -> Spectrum {
-        Spectrum(
+        gamut: ColorSliderGamut = .displayP3,
+        accessibilityStrings: ColorSpectrum.AccessibilityStrings = .shared,
+        lightnessBends: [ColorSpectrum.BendSection] = [],
+        chromaBends: [ColorSpectrum.BendSection] = []
+    ) -> ColorSpectrum {
+        ColorSpectrum(
             colorSpace: .oklch,
             startSections: startSections,
             endSections: endSections,

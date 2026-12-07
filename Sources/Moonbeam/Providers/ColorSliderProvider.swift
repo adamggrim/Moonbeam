@@ -2,7 +2,7 @@ import SwiftUI
 import MoonbeamShared
 
 /// The target RGB color gamut.
-public enum ColorGamut: Sendable, Hashable {
+public enum ColorSliderGamut: Sendable, Hashable {
     /// Wide-gamut Display P3 color space.
     case displayP3
 
@@ -27,7 +27,7 @@ public enum ColorGamut: Sendable, Hashable {
 }
 
 /// Describes how a slider track renders.
-public enum ColorTrack: Sendable {
+public enum ColorSliderTrack: Sendable {
     /// Renders the track as discrete color blocks.
     case discrete([Color])
 
@@ -35,11 +35,11 @@ public enum ColorTrack: Sendable {
     case shader(@Sendable (_ size: CGSize, _ isVertical: Bool) -> Shader)
 }
 
-/// Protocol shared by `Spectrum`, `ColorGradient` and `HardEdgeColors`.
-public protocol ColorProvider: Sendable {
+/// Protocol shared by `ColorSpectrum`, `ColorGradient` and `HardEdgeColors`.
+public protocol ColorSliderProvider: Sendable {
 
-    /// The representation used for slider track rendering.
-    var colorTrack: ColorTrack { get }
+    /// The representation used to render the slider track.
+    var colorTrack: ColorSliderTrack { get }
 
     /// Resolves a descriptive color name for VoiceOver.
     func accessibilityColorName(for value: Double) -> String?
@@ -49,7 +49,7 @@ public protocol ColorProvider: Sendable {
     func color(at position: Double, in environment: EnvironmentValues) -> Color
 }
 
-public extension ColorProvider {
+public extension ColorSliderProvider {
     /// A default that returns `nil` to indicate the data source does not
     /// provide color names.
     func accessibilityColorName(for value: Double) -> String? { return nil }

@@ -3,7 +3,7 @@ import Testing
 @testable import Moonbeam
 
 @Suite struct ColorSliderInteractionTests {
-    private typealias Slider = ColorSlider<Spectrum, ColorPreviewView>
+    private typealias Slider = ColorSlider<ColorSpectrum, ColorSliderPreview>
 
     @Test("Arrow, Home and End keys resolve actions for LTR and RTL")
     func keyPressResolution() {

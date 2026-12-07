@@ -64,7 +64,7 @@ import SwiftUI
 
     @Test("Implicit hard-edge spectrum preserves sampled accessibility color names")
     func implicitHardEdgePreservesAccessibilityNames() {
-        let spectrum = Spectrum.hsb(
+        let spectrum = ColorSpectrum.hsb(
             startHue: 0.0,
             endHue: 0.5,
             saturation: 0.6,
@@ -72,12 +72,12 @@ import SwiftUI
         )
         let hardEdge = spectrum.hardEdge(into: 6)
 
-        #expect(hardEdge.accessibilityColorName(for: 0.5 / 6.0) == SpectrumAccessibilityStrings.shared.red)
-        #expect(hardEdge.accessibilityColorName(for: 1.5 / 6.0) == SpectrumAccessibilityStrings.shared.orange)
-        #expect(hardEdge.accessibilityColorName(for: 2.5 / 6.0) == SpectrumAccessibilityStrings.shared.yellow)
+        #expect(hardEdge.accessibilityColorName(for: 0.5 / 6.0) == ColorSpectrum.AccessibilityStrings.shared.red)
+        #expect(hardEdge.accessibilityColorName(for: 1.5 / 6.0) == ColorSpectrum.AccessibilityStrings.shared.orange)
+        #expect(hardEdge.accessibilityColorName(for: 2.5 / 6.0) == ColorSpectrum.AccessibilityStrings.shared.yellow)
 
         let bypassed = hardEdge.hardEdge(into: 12)
-        #expect(bypassed.accessibilityColorName(for: 1.5 / 6.0) == SpectrumAccessibilityStrings.shared.orange)
+        #expect(bypassed.accessibilityColorName(for: 1.5 / 6.0) == ColorSpectrum.AccessibilityStrings.shared.orange)
 
         #expect(hardEdge.accessibilityColorName(for: -0.5) == hardEdge.accessibilityColorName(for: 0.0))
         #expect(hardEdge.accessibilityColorName(for: 1.5) == hardEdge.accessibilityColorName(for: 1.0))
@@ -91,7 +91,7 @@ import SwiftUI
 
     @Test("Discrete VoiceOver formatting announces 1-based positions and respects overrides")
     func discreteVoiceOverFormatting() {
-        let implicitSpectrum = Spectrum.hsb(
+        let implicitSpectrum = ColorSpectrum.hsb(
             startHue: 0.0,
             endHue: 0.5,
             saturation: 0.6,
@@ -101,7 +101,7 @@ import SwiftUI
 
         let secondStop = 1.5 / 6.0
 
-        let implicitValue = ColorSlider<HardEdgeColors, ColorPreviewView>.formattedAccessibilityValue(
+        let implicitValue = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
             colorName: implicitSpectrum.accessibilityColorName(for: secondStop),
             colorCount: 6,
@@ -110,7 +110,7 @@ import SwiftUI
         )
         #expect(implicitValue == "orange, 2 of 6")
 
-        let explicitValue = ColorSlider<HardEdgeColors, ColorPreviewView>.formattedAccessibilityValue(
+        let explicitValue = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
             colorName: explicit.accessibilityColorName(for: secondStop),
             colorCount: 6,
@@ -119,7 +119,7 @@ import SwiftUI
         )
         #expect(explicitValue == "2 of 6")
 
-        let boundaryEndValue = ColorSlider<HardEdgeColors, ColorPreviewView>.formattedAccessibilityValue(
+        let boundaryEndValue = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: 1.0,
             colorName: nil,
             colorCount: 6,
@@ -128,7 +128,7 @@ import SwiftUI
         )
         #expect(boundaryEndValue == "6 of 6")
 
-        let hiddenImplicit = ColorSlider<HardEdgeColors, ColorPreviewView>.formattedAccessibilityValue(
+        let hiddenImplicit = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
             colorName: implicitSpectrum.accessibilityColorName(for: secondStop),
             colorCount: 6,
@@ -137,7 +137,7 @@ import SwiftUI
         )
         #expect(hiddenImplicit == "orange")
 
-        let hiddenExplicit = ColorSlider<HardEdgeColors, ColorPreviewView>.formattedAccessibilityValue(
+        let hiddenExplicit = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
             colorName: nil,
             colorCount: 6,
@@ -146,7 +146,7 @@ import SwiftUI
         )
         #expect(hiddenExplicit == "")
 
-        let customFormatted = ColorSlider<HardEdgeColors, ColorPreviewView>.formattedAccessibilityValue(
+        let customFormatted = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
             colorName: implicitSpectrum.accessibilityColorName(for: secondStop),
             colorCount: 6,
@@ -155,7 +155,7 @@ import SwiftUI
         )
         #expect(customFormatted == "orange @ 25")
 
-        let continuousValue = ColorSlider<Spectrum, ColorPreviewView>.formattedAccessibilityValue(
+        let continuousValue = ColorSlider<ColorSpectrum, ColorSliderPreview>.formattedAccessibilityValue(
             value: 0.5,
             colorName: nil,
             colorCount: 0,
@@ -174,9 +174,9 @@ import SwiftUI
         #expect(explicit == identicalExplicit)
         #expect(explicit != reorderedExplicit)
 
-        let implicit = Spectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
-        let identicalImplicit = Spectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
-        let differentSteps = Spectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 6)
+        let implicit = ColorSpectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
+        let identicalImplicit = ColorSpectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
+        let differentSteps = ColorSpectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 6)
         let explicitWithSameColors = HardEdgeColors(colors: implicit.colors)
 
         #expect(implicit == identicalImplicit)

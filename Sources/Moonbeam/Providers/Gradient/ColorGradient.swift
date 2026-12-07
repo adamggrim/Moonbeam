@@ -3,24 +3,24 @@ import SwiftUI
 
 import MoonbeamShared
 
-/// The color space used to interpolate between gradient colors.
-public enum GradientColorSpace: Sendable, Hashable {
-    case rgb, oklab, oklch
-}
-
 /// Color provider for calculating gradient colors on demand.
-public struct ColorGradient: ColorProvider, Equatable {
+public struct ColorGradient: ColorSliderProvider, Equatable {
+    /// The color space used to interpolate between gradient colors.
+    public enum ColorSpace: Sendable, Hashable {
+        case rgb, oklab, oklch
+    }
+
     /// The sequence of colors making up the gradient.
     public let colors: [Color]
 
     /// The color space used to interpolate between colors.
-    public let colorSpace: GradientColorSpace
+    public let colorSpace: ColorSpace
 
     /// The target RGB color gamut.
-    public let gamut: ColorGamut
+    public let gamut: ColorSliderGamut
 
     /// The Metal shader used to render the gradient.
-    public let colorTrack: ColorTrack
+    public let colorTrack: ColorSliderTrack
 
     /// A flag indicating whether to inset the interpolation bounds so all colors
     /// occupy equal visual widths.
@@ -42,18 +42,18 @@ public struct ColorGradient: ColorProvider, Equatable {
     ///   - gamut: The target RGB color gamut. Defaults to `.displayP3`.
     public init(
         colors: [Color],
-        colorSpace: GradientColorSpace = .rgb,
+        colorSpace: ColorSpace = .rgb,
         distributeEvenly: Bool = false,
-        gamut: ColorGamut = .displayP3
+        gamut: ColorSliderGamut = .displayP3
     ) {
         let shaderColors: [Color]
         if colors.isEmpty {
-            Telemetry.reportNonFatalError(
+            MoonbeamTelemetry.reportNonFatalError(
                 "Moonbeam: ColorGradient requires at least two colors. Falling back to a clear track."
             )
             shaderColors = [.clear, .clear]
         } else if colors.count == 1 {
-            Telemetry.reportNonFatalError(
+            MoonbeamTelemetry.reportNonFatalError(
                 "Moonbeam: ColorGradient requires at least two colors. Duplicating the single color to render a solid "
                 + "track."
             )
@@ -108,9 +108,9 @@ public struct ColorGradient: ColorProvider, Equatable {
     private static func interpolatedColor(
         at position: Double,
         colors: [Color],
-        colorSpace: GradientColorSpace,
+        colorSpace: ColorSpace,
         distributeEvenly: Bool,
-        gamut: ColorGamut,
+        gamut: ColorSliderGamut,
         in environment: EnvironmentValues
     ) -> Color {
         guard let first = colors.first else { return .clear }
@@ -158,5 +158,23 @@ public struct ColorGradient: ColorProvider, Equatable {
                 in: environment
             )
         }
+    }
+}
+
+public extension ColorSliderProvider where Self == ColorGradient {
+    /// Creates a gradient color provider transitioning between the supplied
+    /// colors.
+    static func gradient(
+        _ colors: [Color],
+        colorSpace: ColorGradient.ColorSpace = .rgb,
+        distributeEvenly: Bool = false,
+        gamut: ColorSliderGamut = .displayP3
+    ) -> ColorGradient {
+        ColorGradient(
+            colors: colors,
+            colorSpace: colorSpace,
+            distributeEvenly: distributeEvenly,
+            gamut: gamut
+        )
     }
 }

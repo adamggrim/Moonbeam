@@ -2,7 +2,7 @@ import SwiftUI
 
 /// An isolated view for rendering the slider background track.
 internal struct TrackView: View {
-    let colorProvider: any ColorProvider
+    let colorProvider: any ColorSliderProvider
     let dimensions: ColorSliderDimensions
     let axis: Axis
     @Environment(\.controlSize) private var controlSize

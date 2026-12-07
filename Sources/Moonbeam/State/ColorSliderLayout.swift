@@ -8,7 +8,7 @@ internal struct ColorSliderLayout {
     let axis: Axis
     let controlSize: ControlSize
     let dimensions: ColorSliderDimensions
-    let previewPosition: PreviewPosition?
+    let previewPosition: ColorSliderPreviewPosition?
     let previewSpacing: CGFloat?
 
     var layoutDirection: LayoutDirection = .leftToRight

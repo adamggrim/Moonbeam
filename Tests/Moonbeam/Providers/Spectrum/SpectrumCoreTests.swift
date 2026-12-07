@@ -6,8 +6,8 @@ import MoonbeamShared
 @Suite struct SpectrumCoreTests {
     @Test("Shader data encoding maps to C-struct")
     func shaderDataEncoding() {
-        let startSections: [MonochromeSection] = [MonochromeSection.black(fraction: 0.2)]
-        let endSections: [MonochromeSection] = [MonochromeSection.white(fraction: 0.3)]
+        let startSections: [ColorSpectrum.MonochromeSection] = [.black(fraction: 0.2)]
+        let endSections: [ColorSpectrum.MonochromeSection] = [.white(fraction: 0.3)]
 
         let data = encodeSpectrumData(
             colorSpace: .hsb,
@@ -63,11 +63,11 @@ import MoonbeamShared
 
     @Test("Monochrome section encodes more than two sections")
     func multiSectionMonochromeEncoding() {
-        let sections: [MonochromeSection] = [
-            MonochromeSection.black(fraction: 0.1),
-            MonochromeSection.white(fraction: 0.15),
-            MonochromeSection.black(fraction: 0.05),
-            MonochromeSection.white(fraction: 0.2)
+        let sections: [ColorSpectrum.MonochromeSection] = [
+            .black(fraction: 0.1),
+            .white(fraction: 0.15),
+            .black(fraction: 0.05),
+            .white(fraction: 0.2)
         ]
 
         let data = encodeMonochromeSections(sections, startingAt: 0.2)

@@ -40,7 +40,7 @@ import SwiftUI
 }
 
 #Preview("Horizontal hard-edge HSB spectrum slider with bend sections") {
-    let colorProvider = Spectrum.hsb(
+    let colorProvider = ColorSpectrum.hsb(
         saturationBends: [
             .twoWay(startHue: 120.0 / 360, endHue: 240.0 / 360, target: 0.3)
         ],

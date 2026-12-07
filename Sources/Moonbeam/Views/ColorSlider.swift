@@ -3,7 +3,7 @@ import SwiftUI
 /// A customizable, interactive view that enables selection from a dynamically
 /// generated spectrum or gradient.
 @MainActor
-public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
+public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     /// The position of the slider, normalized to a range from 0.0 to 1.0.
     ///
     /// This is the slider's single source of truth.
@@ -48,7 +48,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
 
     /// Initializes a customizable color slider.
     ///
-    /// Created by providing a data source such as `Spectrum<ColorSpace>`,
+    /// Created by providing a data source such as `ColorSpectrum`,
     /// `ColorGradient` or `HardEdgeColors`.
     ///
     /// - Parameters:
@@ -165,9 +165,9 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         if let previewBuilder {
             return ColorSliderStyleConfiguration.Preview(previewBuilder(currentColor))
         }
-        if Preview.self == ColorPreviewView.self {
+        if Preview.self == ColorSliderPreview.self {
             return ColorSliderStyleConfiguration.Preview(
-                ColorPreviewView(
+                ColorSliderPreview(
                     currentColor: currentColor,
                     dimensions: dimensions
                 )
@@ -544,7 +544,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         if colorCount > 0 {
             let clamped = min(max(value, 0.0), 1.0)
             let index = min(max(0, Int(clamped * Double(colorCount))), colorCount - 1)
-            let format = SpectrumAccessibilityStrings.localized(
+            let format = ColorSpectrum.AccessibilityStrings.localized(
                 "hard_edge_slider_position_format",
                 defaultValue: "%1$lld of %2$lld"
             )
@@ -556,7 +556,7 @@ public struct ColorSlider<Source: ColorProvider, Preview: View>: View {
         if let colorName {
             if hidePercentage { return colorName }
 
-            let format = SpectrumAccessibilityStrings.localized(
+            let format = ColorSpectrum.AccessibilityStrings.localized(
                 "continuous_slider_value_format",
                 defaultValue: "%1$@, %2$@"
             )

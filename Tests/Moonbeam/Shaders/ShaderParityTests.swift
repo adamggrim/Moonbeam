@@ -20,18 +20,18 @@ import Testing
     // MARK: - gradientShader parity
 
     @Test(
-        "gradientShader matches Swift fallback across color spaces and orientations",
+        "gradientShader matches Swift evaluation across color spaces and orientations",
         arguments: [
-            (GradientColorSpace.rgb, Axis.horizontal),
-            (GradientColorSpace.rgb, Axis.vertical),
-            (GradientColorSpace.oklab, Axis.horizontal),
-            (GradientColorSpace.oklab, Axis.vertical),
-            (GradientColorSpace.oklch, Axis.horizontal),
-            (GradientColorSpace.oklch, Axis.vertical),
+            (ColorGradient.ColorSpace.rgb, Axis.horizontal),
+            (ColorGradient.ColorSpace.rgb, Axis.vertical),
+            (ColorGradient.ColorSpace.oklab, Axis.horizontal),
+            (ColorGradient.ColorSpace.oklab, Axis.vertical),
+            (ColorGradient.ColorSpace.oklch, Axis.horizontal),
+            (ColorGradient.ColorSpace.oklch, Axis.vertical),
         ]
     )
     func gradientShaderColorSpaceAndAxisParity(
-        colorSpace: GradientColorSpace,
+        colorSpace: ColorGradient.ColorSpace,
         axis: Axis
     ) throws {
         let provider = ColorGradient(
@@ -43,7 +43,7 @@ import Testing
         try assertShaderParity(for: provider, axis: axis)
     }
 
-    @Test("gradientShader matches Swift fallback for Oklch achromatic hue carry-over")
+    @Test("gradientShader matches Swift evaluation for Oklch achromatic hue carry-over")
     func gradientShaderOklchAchromaticParity() throws {
         let provider = ColorGradient(
             colors: [.purple, .white],
@@ -54,7 +54,7 @@ import Testing
         try assertShaderParity(for: provider, axis: .horizontal)
     }
 
-    @Test("gradientShader matches Swift fallback when distributeEvenly is enabled")
+    @Test("gradientShader matches Swift evaluation when distributeEvenly is enabled")
     func gradientShaderDistributeEvenlyParity() throws {
         let provider = ColorGradient(
             colors: [.red, .green, .blue],
@@ -66,7 +66,7 @@ import Testing
         try assertShaderParity(for: provider, axis: .horizontal)
     }
 
-    @Test("gradientShader matches Swift fallback for translucent colors")
+    @Test("gradientShader matches Swift evaluation for translucent colors")
     func gradientShaderTranslucentParity() throws {
         let provider = ColorGradient(
             colors: [
@@ -81,14 +81,14 @@ import Testing
     }
 
     @Test(
-        "gradientShader matches Swift fallback in Display P3 gamut across color spaces",
+        "gradientShader matches Swift evaluation in Display P3 gamut across color spaces",
         arguments: [
-            GradientColorSpace.rgb,
-            GradientColorSpace.oklab,
-            GradientColorSpace.oklch,
+            ColorGradient.ColorSpace.rgb,
+            ColorGradient.ColorSpace.oklab,
+            ColorGradient.ColorSpace.oklch,
         ]
     )
-    func gradientShaderDisplayP3Parity(colorSpace: GradientColorSpace) throws {
+    func gradientShaderDisplayP3Parity(colorSpace: ColorGradient.ColorSpace) throws {
         let provider = ColorGradient(
             colors: [
                 Color(.displayP3, red: 0.8, green: 0.3, blue: 0.2),
@@ -104,11 +104,11 @@ import Testing
     // MARK: - spectrumShader parity
 
     @Test(
-        "spectrumShader HSB matches Swift fallback across orientations",
+        "spectrumShader HSB matches Swift evaluation across orientations",
         arguments: [Axis.horizontal, Axis.vertical]
     )
     func spectrumShaderHSBParity(axis: Axis) throws {
-        let provider = Spectrum.hsb(
+        let provider = ColorSpectrum.hsb(
             startHue: 0.0,
             endHue: 1.0,
             saturation: 0.85,
@@ -120,11 +120,11 @@ import Testing
     }
 
     @Test(
-        "spectrumShader HSB matches Swift fallback in Display P3 gamut",
+        "spectrumShader HSB matches Swift evaluation in Display P3 gamut",
         arguments: [Axis.horizontal, Axis.vertical]
     )
     func spectrumShaderHSBDisplayP3Parity(axis: Axis) throws {
-        let provider = Spectrum.hsb(
+        let provider = ColorSpectrum.hsb(
             startHue: 0.0,
             endHue: 1.0,
             saturation: 1.0,
@@ -135,9 +135,9 @@ import Testing
         try assertShaderParity(for: provider, axis: axis)
     }
 
-    @Test("spectrumShader HSB matches Swift fallback with multi-section monochrome endpoints")
+    @Test("spectrumShader HSB matches Swift evaluation with multi-section monochrome endpoints")
     func spectrumShaderHSBMonochromeSectionsParity() throws {
-        let provider = Spectrum.hsb(
+        let provider = ColorSpectrum.hsb(
             startSections: [.black(fraction: 0.15), .white(fraction: 0.15)],
             endSections: [.white(fraction: 0.15), .black(fraction: 0.1)],
             startHue: 0.0,
@@ -148,9 +148,9 @@ import Testing
         try assertShaderParity(for: provider, axis: .horizontal)
     }
 
-    @Test("spectrumShader HSB matches Swift fallback with simultaneous one-way and two-way bends")
+    @Test("spectrumShader HSB matches Swift evaluation with simultaneous one-way and two-way bends")
     func spectrumShaderHSBBendsParity() throws {
-        let provider = Spectrum.hsb(
+        let provider = ColorSpectrum.hsb(
             startSections: [.black(fraction: 0.1)],
             endSections: [.white(fraction: 0.1)],
             startHue: 0.0,
@@ -169,9 +169,9 @@ import Testing
         try assertShaderParity(for: provider, axis: .horizontal)
     }
 
-    @Test("spectrumShader HSB matches Swift fallback for reversed hue range with bends")
+    @Test("spectrumShader HSB matches Swift evaluation for reversed hue range with bends")
     func spectrumShaderReversedHSBBendsParity() throws {
-        let provider = Spectrum.hsb(
+        let provider = ColorSpectrum.hsb(
             startHue: 0.9,
             endHue: 0.1,
             gamut: .sRGB,
@@ -185,11 +185,11 @@ import Testing
     }
 
     @Test(
-        "spectrumShader Oklch matches Swift fallback across gamuts and bends",
-        arguments: [ColorGamut.sRGB, ColorGamut.displayP3]
+        "spectrumShader Oklch matches Swift evaluation across gamuts and bends",
+        arguments: [ColorSliderGamut.sRGB, ColorSliderGamut.displayP3]
     )
-    func spectrumShaderOklchParity(gamut: ColorGamut) throws {
-        let provider = Spectrum.oklch(
+    func spectrumShaderOklchParity(gamut: ColorSliderGamut) throws {
+        let provider = ColorSpectrum.oklch(
             startSections: [.black(fraction: 0.12)],
             endSections: [.white(fraction: 0.12)],
             lightness: 0.65,
@@ -312,7 +312,7 @@ import Testing
     // MARK: - Rendering & comparison helper
 
     private func assertShaderParity(
-        for provider: some ColorProvider,
+        for provider: some ColorSliderProvider,
         axis: Axis,
         length: Int = 256,
         thickness: Int = 4,

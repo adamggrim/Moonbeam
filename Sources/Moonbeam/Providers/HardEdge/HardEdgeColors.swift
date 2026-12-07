@@ -7,14 +7,14 @@ import SwiftUI
 /// 1. **Explicit**: Initialize the slider using a custom array of `Color`
 ///   objects.
 /// 2. **Implicit**: Apply the `.hardEdge(into:)` modifier to convert a
-///   `Spectrum.hsb`, `Spectrum.oklch` or `ColorGradient` into
+///   `ColorSpectrum.hsb`, `ColorSpectrum.oklch` or `ColorGradient` into
 ///   discrete color blocks sampled from the center of each block.
-public struct HardEdgeColors: ColorProvider, Equatable {
+public struct HardEdgeColors: ColorSliderProvider, Equatable {
     /// The sequence of colors that make up the discrete blocks on the slider.
     public let colors: [Color]
 
     /// The color array used to render the track as discrete blocks.
-    public let colorTrack: ColorTrack
+    public let colorTrack: ColorSliderTrack
 
     private let accessibilityColorNames: [String?]
 
@@ -56,7 +56,14 @@ public struct HardEdgeColors: ColorProvider, Equatable {
     }
 }
 
-public extension ColorProvider {
+public extension ColorSliderProvider where Self == HardEdgeColors {
+    /// Creates a hard-edge color provider from a discrete array of colors.
+    static func hardEdge(_ colors: [Color]) -> HardEdgeColors {
+        HardEdgeColors(colors: colors)
+    }
+}
+
+public extension ColorSliderProvider {
     /// Converts a continuous color slider into a hard-edge slider with discrete
     /// color blocks.
     ///
@@ -70,7 +77,7 @@ public extension ColorProvider {
         in environment: EnvironmentValues = EnvironmentValues()
     ) -> HardEdgeColors {
         guard steps > 1 else {
-            Telemetry.reportNonFatalError(
+            MoonbeamTelemetry.reportNonFatalError(
                 "Moonbeam: hardEdge(into:) requires at least 2 steps (received \(steps)). Returning an empty color array."
             )
             return HardEdgeColors(colors: [])

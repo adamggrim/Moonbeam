@@ -2,8 +2,8 @@ import Testing
 @testable import Moonbeam
 import SwiftUI
 
-private struct CustomFunctionProvider: ColorProvider {
-    let colorTrack: ColorTrack = .shader { _, _ in
+private struct CustomFunctionProvider: ColorSliderProvider {
+    let colorTrack: ColorSliderTrack = .shader { _, _ in
         var shader = Shader(function: .init(library: .bundle(.module), name: "gradientShader"), arguments: [])
         shader.dithersColor = true
         return shader
@@ -15,7 +15,7 @@ private struct CustomFunctionProvider: ColorProvider {
     }
 }
 
-@Suite struct ColorProviderTests {
+@Suite struct ColorSliderProviderTests {
     @Test("Evaluate colors across normalized positions")
     func functionProviderEvaluation() {
         let provider = CustomFunctionProvider()
@@ -44,5 +44,27 @@ private struct CustomFunctionProvider: ColorProvider {
         #expect(hardEdge.colors[1] == Color(red: 0.375, green: 0.625, blue: 0.5))
         #expect(hardEdge.colors[2] == Color(red: 0.625, green: 0.375, blue: 0.5))
         #expect(hardEdge.colors[3] == Color(red: 0.875, green: 0.125, blue: 0.5))
+    }
+
+    @MainActor
+    @Test("Dot-syntax static factories infer ColorSliderProvider types")
+    func dotSyntaxProviderFactories() {
+        let binding = Binding.constant(0.5)
+
+        let hsbSlider = ColorSlider(value: binding, colorProvider: .hsb())
+        let oklchSlider = ColorSlider(value: binding, colorProvider: .oklch())
+        let gradientSlider = ColorSlider(
+            value: binding,
+            colorProvider: .gradient([.orange, .blue], colorSpace: .oklch)
+        )
+        let hardEdgeSlider = ColorSlider(
+            value: binding,
+            colorProvider: .hardEdge([.red, .green, .blue])
+        )
+
+        #expect(hsbSlider.colorProvider == ColorSpectrum.hsb())
+        #expect(oklchSlider.colorProvider == ColorSpectrum.oklch())
+        #expect(gradientSlider.colorProvider == ColorGradient(colors: [.orange, .blue], colorSpace: .oklch))
+        #expect(hardEdgeSlider.colorProvider == HardEdgeColors(colors: [.red, .green, .blue]))
     }
 }

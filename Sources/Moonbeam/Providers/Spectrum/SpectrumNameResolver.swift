@@ -1,97 +1,99 @@
 import Foundation
 
-/// A configuration object that allows host apps to override default VoiceOver
-/// translations.
-public struct SpectrumAccessibilityStrings: Sendable, Hashable {
-    private static let missingTranslationSentinel = "\u{FFFF}_MOONBEAM_MISSING_"
+public extension ColorSpectrum {
+    /// A configuration object that allows host apps to override default VoiceOver
+    /// translations.
+    struct AccessibilityStrings: Sendable, Hashable {
+        private static let missingTranslationSentinel = "\u{FFFF}_MOONBEAM_MISSING_"
 
-    /// Shared default instance initialized once per process to avoid repeated
-    /// bundle lookups.
-    public static let shared = SpectrumAccessibilityStrings()
+        /// Shared default instance initialized once per process to avoid repeated
+        /// bundle lookups.
+        public static let shared = AccessibilityStrings()
 
-    /// Resolves a localized accessibility string from the specified bundle,
-    /// falling back to `defaultValue` or `key` when no translation exists.
-    internal static func localized(
-        _ key: String,
-        defaultValue: String? = nil,
-        table: String? = nil,
-        bundle: Bundle = .main
-    ) -> String {
-        let resolved = bundle.localizedString(
-            forKey: key,
-            value: missingTranslationSentinel,
-            table: table
-        )
-        return resolved != missingTranslationSentinel ? resolved : (defaultValue ?? key)
-    }
+        /// Resolves a localized accessibility string from the specified bundle,
+        /// falling back to `defaultValue` or `key` when no translation exists.
+        internal static func localized(
+            _ key: String,
+            defaultValue: String? = nil,
+            table: String? = nil,
+            bundle: Bundle = .main
+        ) -> String {
+            let resolved = bundle.localizedString(
+                forKey: key,
+                value: missingTranslationSentinel,
+                table: table
+            )
+            return resolved != missingTranslationSentinel ? resolved : (defaultValue ?? key)
+        }
 
-    /// The localized accessibility string for gray colors.
-    public var gray: String
-    /// The localized accessibility string for white colors.
-    public var white: String
-    /// The localized accessibility string for black colors.
-    public var black: String
+        /// The localized accessibility string for gray colors.
+        public var gray: String
+        /// The localized accessibility string for white colors.
+        public var white: String
+        /// The localized accessibility string for black colors.
+        public var black: String
 
-    /// The localized accessibility string for red colors.
-    public var red: String
-    /// The localized accessibility string for orange colors.
-    public var orange: String
-    /// The localized accessibility string for yellow colors.
-    public var yellow: String
-    /// The localized accessibility string for green colors.
-    public var green: String
-    /// The localized accessibility string for cyan colors.
-    public var cyan: String
-    /// The localized accessibility string for blue colors.
-    public var blue: String
-    /// The localized accessibility string for purple colors.
-    public var purple: String
-    /// The localized accessibility string for pink colors.
-    public var pink: String
+        /// The localized accessibility string for red colors.
+        public var red: String
+        /// The localized accessibility string for orange colors.
+        public var orange: String
+        /// The localized accessibility string for yellow colors.
+        public var yellow: String
+        /// The localized accessibility string for green colors.
+        public var green: String
+        /// The localized accessibility string for cyan colors.
+        public var cyan: String
+        /// The localized accessibility string for blue colors.
+        public var blue: String
+        /// The localized accessibility string for purple colors.
+        public var purple: String
+        /// The localized accessibility string for pink colors.
+        public var pink: String
 
-    /// The localized tone modifier for light colors.
-    public var light: String?
-    /// The localized tone modifier for dark colors.
-    public var dark: String?
-    /// The localized tone modifier for bright colors.
-    public var bright: String?
-    /// The localized tone modifier for dull colors.
-    public var dull: String?
+        /// The localized tone modifier for light colors.
+        public var light: String?
+        /// The localized tone modifier for dark colors.
+        public var dark: String?
+        /// The localized tone modifier for bright colors.
+        public var bright: String?
+        /// The localized tone modifier for dull colors.
+        public var dull: String?
 
-    /// The format string used to combine tone modifiers and base color names.
-    public var format: String
+        /// The format string used to combine tone modifiers and base color names.
+        public var format: String
 
-    /// Initializes a new set of localized accessibility strings.
-    ///
-    /// - Parameters:
-    ///   - bundle: The bundle searched first for localized keys. Defaults to
-    ///     `Bundle.main`.
-    ///   - table: An optional `.strings` or `.xcstrings` table name.
-    public init(bundle: Bundle = .main, table: String? = nil) {
-        self.gray = Self.localized("gray", table: table, bundle: bundle)
-        self.white = Self.localized("white", table: table, bundle: bundle)
-        self.black = Self.localized("black", table: table, bundle: bundle)
+        /// Initializes a new set of localized accessibility strings.
+        ///
+        /// - Parameters:
+        ///   - bundle: The bundle searched first for localized keys. Defaults to
+        ///     `Bundle.main`.
+        ///   - table: An optional `.strings` or `.xcstrings` table name.
+        public init(bundle: Bundle = .main, table: String? = nil) {
+            self.gray = Self.localized("gray", table: table, bundle: bundle)
+            self.white = Self.localized("white", table: table, bundle: bundle)
+            self.black = Self.localized("black", table: table, bundle: bundle)
 
-        self.red = Self.localized("red", table: table, bundle: bundle)
-        self.orange = Self.localized("orange", table: table, bundle: bundle)
-        self.yellow = Self.localized("yellow", table: table, bundle: bundle)
-        self.green = Self.localized("green", table: table, bundle: bundle)
-        self.cyan = Self.localized("cyan", table: table, bundle: bundle)
-        self.blue = Self.localized("blue", table: table, bundle: bundle)
-        self.purple = Self.localized("purple", table: table, bundle: bundle)
-        self.pink = Self.localized("pink", table: table, bundle: bundle)
+            self.red = Self.localized("red", table: table, bundle: bundle)
+            self.orange = Self.localized("orange", table: table, bundle: bundle)
+            self.yellow = Self.localized("yellow", table: table, bundle: bundle)
+            self.green = Self.localized("green", table: table, bundle: bundle)
+            self.cyan = Self.localized("cyan", table: table, bundle: bundle)
+            self.blue = Self.localized("blue", table: table, bundle: bundle)
+            self.purple = Self.localized("purple", table: table, bundle: bundle)
+            self.pink = Self.localized("pink", table: table, bundle: bundle)
 
-        self.light = Self.localized("light", table: table, bundle: bundle)
-        self.dark = Self.localized("dark", table: table, bundle: bundle)
-        self.bright = Self.localized("bright", table: table, bundle: bundle)
-        self.dull = Self.localized("dull", table: table, bundle: bundle)
+            self.light = Self.localized("light", table: table, bundle: bundle)
+            self.dark = Self.localized("dark", table: table, bundle: bundle)
+            self.bright = Self.localized("bright", table: table, bundle: bundle)
+            self.dull = Self.localized("dull", table: table, bundle: bundle)
 
-        self.format = Self.localized(
-            "color_name_format",
-            defaultValue: "%1$@ %2$@",
-            table: table,
-            bundle: bundle
-        )
+            self.format = Self.localized(
+                "color_name_format",
+                defaultValue: "%1$@ %2$@",
+                table: table,
+                bundle: bundle
+            )
+        }
     }
 }
 
@@ -156,8 +158,8 @@ internal struct SpectrumNameResolver {
         hue: Double,
         primary: Double,
         secondary: Double,
-        colorSpace: SpectrumColorSpace,
-        strings: SpectrumAccessibilityStrings
+        colorSpace: ColorSpectrum.ColorSpace,
+        strings: ColorSpectrum.AccessibilityStrings
     ) -> String {
         let h = hue.truncatingRemainder(dividingBy: 1.0)
         let degrees = (h < 0 ? h + 1.0 : h) * 360.0

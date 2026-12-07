@@ -3,7 +3,7 @@ import SwiftUI
 import Testing
 @testable import Moonbeam
 
-@Suite(.serialized) struct TelemetryTests {
+@Suite(.serialized) struct MoonbeamTelemetryTests {
     @Test("Broadcast delivers the same error to multiple concurrent consumers")
     func concurrentConsumersReceiveSameError() async {
         let expectedMessage = "broadcast-\(UUID().uuidString)"
@@ -11,7 +11,7 @@ import Testing
         let firstConsumer = await makeConsumer(matching: expectedMessage)
         let secondConsumer = await makeConsumer(matching: expectedMessage)
 
-        Telemetry.reportNonFatalError(expectedMessage)
+        MoonbeamTelemetry.reportNonFatalError(expectedMessage)
 
         let firstReceived = await firstConsumer.value
         let secondReceived = await secondConsumer.value
@@ -26,11 +26,11 @@ import Testing
         let first = "first-\(token)"
         let second = "second-\(token)"
 
-        let firstStream = Telemetry.nonFatalErrors
-        let secondStream = Telemetry.nonFatalErrors
+        let firstStream = MoonbeamTelemetry.nonFatalErrors
+        let secondStream = MoonbeamTelemetry.nonFatalErrors
 
-        Telemetry.reportNonFatalError(first)
-        Telemetry.reportNonFatalError(second)
+        MoonbeamTelemetry.reportNonFatalError(first)
+        MoonbeamTelemetry.reportNonFatalError(second)
 
         let firstReceived = await collect(count: 2, containing: token, from: firstStream)
         let secondReceived = await collect(count: 2, containing: token, from: secondStream)
@@ -51,7 +51,7 @@ import Testing
         let cancelledResult = await cancelledConsumer.value
         #expect(cancelledResult == nil)
 
-        Telemetry.reportNonFatalError(expectedMessage)
+        MoonbeamTelemetry.reportNonFatalError(expectedMessage)
 
         let activeResult = await activeConsumer.value
         #expect(activeResult == expectedMessage)
@@ -63,10 +63,10 @@ import Testing
         let pastMessage = "past-\(token)"
         let futureMessage = "future-\(token)"
 
-        Telemetry.reportNonFatalError(pastMessage)
+        MoonbeamTelemetry.reportNonFatalError(pastMessage)
 
-        let stream = Telemetry.nonFatalErrors
-        Telemetry.reportNonFatalError(futureMessage)
+        let stream = MoonbeamTelemetry.nonFatalErrors
+        MoonbeamTelemetry.reportNonFatalError(futureMessage)
 
         let received = await collect(count: 1, containing: token, from: stream)
         #expect(received == [futureMessage])
@@ -74,16 +74,16 @@ import Testing
 
     @Test("Buffer retains only the newest non-fatal errors when overflowing")
     func bufferingNewestDropsOldestOnOverflow() async {
-        let limit = Telemetry.nonFatalErrorBufferLimit
+        let limit = MoonbeamTelemetry.nonFatalErrorBufferLimit
         let total = limit + 10
         let token = UUID().uuidString
         let endSentinel = "end-\(token)"
 
-        let stream = Telemetry.nonFatalErrors
+        let stream = MoonbeamTelemetry.nonFatalErrors
         for index in 0..<total {
-            Telemetry.reportNonFatalError("\(token)-\(index)")
+            MoonbeamTelemetry.reportNonFatalError("\(token)-\(index)")
         }
-        Telemetry.reportNonFatalError(endSentinel)
+        MoonbeamTelemetry.reportNonFatalError(endSentinel)
 
         var received: [String] = []
         var seenBeforeSentinel = 0
@@ -119,7 +119,7 @@ import Testing
         #expect(invalidHardEdge.contains("received 1"))
 
         let overlappingBends = await captureTelemetry(containing: "overlapping bend sections") {
-            _ = Spectrum.hsb(
+            _ = ColorSpectrum.hsb(
                 saturationBends: [
                     .oneWay(startHue: 0.0, endHue: 0.5, target: 0.5),
                     .oneWay(startHue: 0.4, endHue: 0.8, target: 0.8)
@@ -129,7 +129,7 @@ import Testing
         #expect(overlappingBends.contains("HSB Saturation"))
 
         let overflowingMonochrome = await captureTelemetry(containing: "exceeds 1.0") {
-            _ = Spectrum.hsb(
+            _ = ColorSpectrum.hsb(
                 startSections: [.black(fraction: 0.6)],
                 endSections: [.white(fraction: 0.6)]
             )
@@ -141,7 +141,7 @@ import Testing
         containing expectedSubstring: String,
         during action: () -> Void
     ) async -> String {
-        let stream = Telemetry.nonFatalErrors
+        let stream = MoonbeamTelemetry.nonFatalErrors
         action()
         return await collect(count: 1, containing: expectedSubstring, from: stream).first ?? ""
     }
@@ -151,7 +151,7 @@ import Testing
     ) async -> Task<String?, Never> {
         let (readyStream, readyContinuation) = AsyncStream.makeStream(of: Void.self)
         let task = Task<String?, Never> {
-            let stream = Telemetry.nonFatalErrors
+            let stream = MoonbeamTelemetry.nonFatalErrors
             readyContinuation.yield()
             readyContinuation.finish()
 

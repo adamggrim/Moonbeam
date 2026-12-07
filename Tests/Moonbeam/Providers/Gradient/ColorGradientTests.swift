@@ -127,24 +127,24 @@ import SwiftUI
         "Perceptual gradients preserve Display P3 gamut and clamp in sRGB",
         arguments: [
             (
-                GradientColorSpace.oklab,
+                ColorGradient.ColorSpace.oklab,
                 Color(.displayP3, red: 0.0, green: 1.0, blue: 0.0),
                 Color(.displayP3, red: 0.0, green: 1.0, blue: 1.0)
             ),
             (
-                GradientColorSpace.oklch,
+                ColorGradient.ColorSpace.oklch,
                 Color(.displayP3, red: 1.0, green: 0.0, blue: 0.0),
                 Color(.displayP3, red: 0.0, green: 1.0, blue: 0.0)
             ),
             (
-                GradientColorSpace.oklch,
+                ColorGradient.ColorSpace.oklch,
                 Color(.displayP3, red: 0.0, green: 1.0, blue: 0.0),
                 Color(.displayP3, red: 0.0, green: 1.0, blue: 1.0)
             ),
         ]
     )
     func perceptualGradientDisplayP3VsSRGB(
-        colorSpace: GradientColorSpace,
+        colorSpace: ColorGradient.ColorSpace,
         start: Color,
         end: Color
     ) {

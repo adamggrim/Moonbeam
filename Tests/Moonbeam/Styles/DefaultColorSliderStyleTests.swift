@@ -13,16 +13,16 @@ import SwiftUI
         #expect(style.trackShadow == nil)
         #expect(style.thumbShape == nil)
         #expect(style.thumbStroke == nil)
-        #expect(style.thumbShadow == ShapeShadow())
+        #expect(style.thumbShadow == DefaultColorSliderStyle.Shadow())
         #expect(style.liquidGlassThumb == .dragging)
         #expect(style.previewShape == nil)
         #expect(style.previewStroke == nil)
-        #expect(style.previewShadow == ShapeShadow())
+        #expect(style.previewShadow == DefaultColorSliderStyle.Shadow())
     }
 
     @Test("Fluent builders configure shapes, strokes, shadows, fill and Liquid Glass")
     func fluentBuilders() {
-        let customShadow = ShapeShadow(color: .black, radius: 8, x: 1, y: 2)
+        let customShadow = DefaultColorSliderStyle.Shadow(color: .black, radius: 8, x: 1, y: 2)
 
         let style = DefaultColorSliderStyle.automatic
             .trackShape(Rectangle())
@@ -47,6 +47,15 @@ import SwiftUI
         #expect(style.previewShape != nil)
         #expect(style.previewStroke?.lineWidth == ColorSliderDefaults.strokeLineWidth)
         #expect(style.previewShadow == nil)
+
+        let inlineShadowStyle = DefaultColorSliderStyle.automatic
+            .trackShadow(color: .black, radius: 8, x: 1, y: 2)
+            .thumbShadow(color: .red, radius: 4, x: 0, y: 3)
+            .previewShadow(color: .blue, radius: 6)
+
+        #expect(inlineShadowStyle.trackShadow == customShadow)
+        #expect(inlineShadowStyle.thumbShadow == DefaultColorSliderStyle.Shadow(color: .red, radius: 4, x: 0, y: 3))
+        #expect(inlineShadowStyle.previewShadow == DefaultColorSliderStyle.Shadow(color: .blue, radius: 6))
     }
 
 @MainActor
@@ -106,7 +115,7 @@ import SwiftUI
             .thumbShadow(nil)
             .liquidGlassThumb(.disabled)
             .previewStroke(.red, lineWidth: 6.0)
-            .previewShadow(ShapeShadow(color: .red, radius: 6.0))
+            .previewShadow(color: .red, radius: 6.0)
 
         let configuration = ColorSliderStyleConfiguration(
             value: 0.5,

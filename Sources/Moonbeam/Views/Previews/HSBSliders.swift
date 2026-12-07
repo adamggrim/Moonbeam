@@ -2,7 +2,7 @@
 import SwiftUI
 
 #Preview("Horizontal HSB spectrum slider") {
-    let spectrum = Spectrum.hsb()
+    let spectrum = ColorSpectrum.hsb()
 
     PreviewContainer { selection, progress in
         ColorSlider(
@@ -14,7 +14,7 @@ import SwiftUI
 }
 
 #Preview("Vertical HSB spectrum slider (custom shapes)") {
-    let spectrum = Spectrum.hsb(
+    let spectrum = ColorSpectrum.hsb(
         startSections: [.black()],
         endSections: [.white()]
     )
@@ -38,7 +38,7 @@ import SwiftUI
 }
 
 #Preview("Horizontal HSB spectrum slider with bend sections") {
-    let spectrum = Spectrum.hsb(
+    let spectrum = ColorSpectrum.hsb(
         saturationBends: [
             .oneWay(startHue: 0.0, endHue: 40.0 / 360, target: 0.5),
             .twoWay(startHue: 200.0 / 360, endHue: 280.0 / 360, target: 0.3)
@@ -55,7 +55,7 @@ import SwiftUI
 }
 
 #Preview("Horizontal HSB spectrum slider with simultaneous bends") {
-    let spectrum = Spectrum.hsb(
+    let spectrum = ColorSpectrum.hsb(
         saturationBends: [
             .twoWay(startHue: 120.0 / 360, endHue: 240.0 / 360, target: 0.3)
         ],
@@ -74,7 +74,7 @@ import SwiftUI
 }
 
 #Preview("Horizontal HSB spectrum slider with monochrome sections") {
-    let spectrum = Spectrum.hsb(
+    let spectrum = ColorSpectrum.hsb(
         startSections: [.black(), .white()],
         endSections: [.black(), .white()]
     )
@@ -89,7 +89,7 @@ import SwiftUI
 }
 
 #Preview("Horizontal HSB spectrum slider with circle thumb") {
-    let spectrum = Spectrum.hsb(
+    let spectrum = ColorSpectrum.hsb(
         startSections: [.black()],
         endSections: [.white()]
     )
@@ -106,7 +106,7 @@ import SwiftUI
 }
 
 #Preview("Vertical HSB spectrum slider with circle thumb") {
-    let spectrum = Spectrum.hsb(
+    let spectrum = ColorSpectrum.hsb(
         startSections: [.black()],
         endSections: [.white()]
     )
@@ -123,7 +123,7 @@ import SwiftUI
 }
 
 #Preview("Horizontal HSB spectrum slider with Liquid Glass disabled") {
-    let spectrum = Spectrum.hsb()
+    let spectrum = ColorSpectrum.hsb()
 
     PreviewContainer { selection, progress in
         ColorSlider(
@@ -136,8 +136,8 @@ import SwiftUI
 }
 
 #Preview("HSB spectrum: Display P3 and sRGB") {
-    let p3Spectrum = Spectrum.hsb(gamut: .displayP3)
-    let sRGBSpectrum = Spectrum.hsb(gamut: .sRGB)
+    let p3Spectrum = ColorSpectrum.hsb(gamut: .displayP3)
+    let sRGBSpectrum = ColorSpectrum.hsb(gamut: .sRGB)
 
     PreviewContainer { _, progress in
         VStack(spacing: 32) {

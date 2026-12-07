@@ -9,12 +9,15 @@ import MoonbeamShared
 /// Drops bend sections that overlap with another bend section.
 ///
 /// - Parameters:
-///   - bends: The user-provided array of `BendSection` objects.
+///   - bends: The user-provided array of `ColorSpectrum.BendSection` objects.
 ///   - name: A descriptive identifier (e.g., "HSB Saturation") used to format
 ///     the telemetry error message.
 /// - Returns: The sanitized array of bend sections.
-internal func validateBends(_ bends: [BendSection], name: String) -> [BendSection] {
-    var validBends: [BendSection] = []
+internal func validateBends(
+    _ bends: [ColorSpectrum.BendSection],
+    name: String
+) -> [ColorSpectrum.BendSection] {
+    var validBends: [ColorSpectrum.BendSection] = []
 
     for bend in bends {
         let minBend = min(bend.startHue, bend.endHue)
@@ -27,7 +30,7 @@ internal func validateBends(_ bends: [BendSection], name: String) -> [BendSectio
         if !hasOverlap {
             validBends.append(bend)
         } else {
-            Telemetry.reportNonFatalError(
+            MoonbeamTelemetry.reportNonFatalError(
                 "Moonbeam: \(name) contains overlapping bend sections. Bend sections after the first will not appear."
             )
         }
@@ -37,10 +40,10 @@ internal func validateBends(_ bends: [BendSection], name: String) -> [BendSectio
 
 /// Validates monochrome sections to prevent shader errors.
 internal func validateMonochromeSections(
-    startSections: [MonochromeSection],
-    endSections: [MonochromeSection],
+    startSections: [ColorSpectrum.MonochromeSection],
+    endSections: [ColorSpectrum.MonochromeSection],
     name: String
-) -> (start: [MonochromeSection], end: [MonochromeSection]) {
+) -> (start: [ColorSpectrum.MonochromeSection], end: [ColorSpectrum.MonochromeSection]) {
     var validStart = startSections.filter { $0.fraction > 0.0 }
     var validEnd = endSections.filter { $0.fraction > 0.0 }
 
@@ -49,18 +52,18 @@ internal func validateMonochromeSections(
     let totalFraction = startSum + endSum
 
     if totalFraction > 1.0 {
-        Telemetry.reportNonFatalError(
+        MoonbeamTelemetry.reportNonFatalError(
             "Moonbeam: \(name) monochrome sections total fraction (\(totalFraction)) exceeds 1.0. Sections scaled to "
             + "fit."
         )
         let scale = 1.0 / totalFraction
 
         validStart = validStart.map { section in
-            MonochromeSection(color: section.color, fraction: section.fraction * scale)
+            ColorSpectrum.MonochromeSection(color: section.color, fraction: section.fraction * scale)
         }
 
         validEnd = validEnd.map { section in
-            MonochromeSection(color: section.color, fraction: section.fraction * scale)
+            ColorSpectrum.MonochromeSection(color: section.color, fraction: section.fraction * scale)
         }
     }
 
@@ -70,9 +73,9 @@ internal func validateMonochromeSections(
 // MARK: - Metal data bridging
 
 /// Adds an initializer to the C-bridged `ShaderBend` struct to map Swift
-/// `BendSection` properties.
+/// `ColorSpectrum.BendSection` properties.
 extension ShaderBend {
-    init(bend: BendSection) {
+    init(bend: ColorSpectrum.BendSection) {
         self.init()
         let bendType: Float = switch bend.kind {
         case .oneWay: Float(BendTypeOneWay.rawValue)
@@ -95,7 +98,7 @@ extension ShaderMonochromeSection {
 }
 
 internal func encodeMonochromeSections(
-    _ sections: [MonochromeSection],
+    _ sections: [ColorSpectrum.MonochromeSection],
     startingAt initialPosition: Double
 ) -> Data {
     guard !sections.isEmpty else {
@@ -117,10 +120,10 @@ internal func encodeMonochromeSections(
 }
 
 internal func encodeSpectrumData(
-    colorSpace: SpectrumColorSpace,
-    gamut: ColorGamut,
-    startSections: [MonochromeSection],
-    endSections: [MonochromeSection],
+    colorSpace: ColorSpectrum.ColorSpace,
+    gamut: ColorSliderGamut,
+    startSections: [ColorSpectrum.MonochromeSection],
+    endSections: [ColorSpectrum.MonochromeSection],
     startHue: Double,
     endHue: Double,
     primaryValue: Double,

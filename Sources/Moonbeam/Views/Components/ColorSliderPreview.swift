@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// An isolated view responsible for rendering the floating color preview.
-public struct ColorPreviewView: View {
+public struct ColorSliderPreview: View {
     /// The current color displayed in the preview.
     public let currentColor: Color
     /// The dimensions for the preview's size and position.

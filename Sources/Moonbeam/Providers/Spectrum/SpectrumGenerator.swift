@@ -3,13 +3,13 @@ import SwiftUI
 /// A configuration for the static properties of a spectrum.
 internal struct SpectrumConfiguration: Equatable, Sendable {
     /// Whether to use the HSB or Oklch color space.
-    let colorSpace: SpectrumColorSpace
+    let colorSpace: ColorSpectrum.ColorSpace
     /// The target RGB color gamut for rendering and sampling.
-    let gamut: ColorGamut
+    let gamut: ColorSliderGamut
     /// An array of monochrome sections appearing before the hue spectrum.
-    let startSections: [MonochromeSection]
+    let startSections: [ColorSpectrum.MonochromeSection]
     /// An array of monochrome sections appearing after the hue spectrum.
-    let endSections: [MonochromeSection]
+    let endSections: [ColorSpectrum.MonochromeSection]
     /// The hue at the beginning of the hue section.
     let startHue: Double
     /// The hue at the end of the hue section.
@@ -20,12 +20,12 @@ internal struct SpectrumConfiguration: Equatable, Sendable {
     /// The base secondary value (brightness or lightness) applied to the hue
     /// spectrum.
     let secondaryValue: Double
-    /// An array of `BendSection` objects to modify primary values across hue
-    /// ranges.
-    let primaryBends: [BendSection]
-    /// An array of `BendSection` objects to modify secondary values across hue
-    /// ranges.
-    let secondaryBends: [BendSection]
+    /// An array of `ColorSpectrum.BendSection` objects to modify primary values
+    /// across hue ranges.
+    let primaryBends: [ColorSpectrum.BendSection]
+    /// An array of `ColorSpectrum.BendSection` objects to modify secondary
+    /// values across hue ranges.
+    let secondaryBends: [ColorSpectrum.BendSection]
 }
 
 /// A utility for generating a spectrum color for a given position, suitable for
@@ -169,7 +169,7 @@ internal struct SpectrumGenerator {
     private static func monochromeToHueColor(
         relativePosition: Double,
         isStart: Bool,
-        monochromeSection: MonochromeSection,
+        monochromeSection: ColorSpectrum.MonochromeSection,
         configuration: SpectrumConfiguration
     ) -> (hue: Double, primary: Double, secondary: Double) {
         let startHue = configuration.startHue
@@ -231,8 +231,8 @@ internal struct SpectrumGenerator {
     /// Generates a Hermite-smoothed gradient between two monochrome sections.
     private static func monochromeToMonochromeColor(
         relativePosition: Double,
-        fromSection: MonochromeSection,
-        toSection: MonochromeSection,
+        fromSection: ColorSpectrum.MonochromeSection,
+        toSection: ColorSpectrum.MonochromeSection,
         hue: Double
     ) -> (hue: Double, primary: Double, secondary: Double) {
         let startBrightness: Double = (fromSection.color == .white) ? 1.0 : 0.0
@@ -253,7 +253,7 @@ internal struct SpectrumGenerator {
         defaultValue: Double,
         targetValue: Double,
         hueCount: Double,
-        colorSpace: SpectrumColorSpace
+        colorSpace: ColorSpectrum.ColorSpace
     ) -> Double {
         let clampedU = min(max(u, 0.0), 1.0)
         let valueDelta = defaultValue - targetValue
@@ -272,10 +272,10 @@ internal struct SpectrumGenerator {
     private static func calculateBendValue(
         hue: Double,
         defaultValue: Double,
-        bendSections: [BendSection],
+        bendSections: [ColorSpectrum.BendSection],
         spectrumStartHue: Double,
         spectrumEndHue: Double,
-        colorSpace: SpectrumColorSpace
+        colorSpace: ColorSpectrum.ColorSpace
     ) -> Double {
         guard let bend = bendSections.first(where: {
             min($0.startHue, $0.endHue) <= hue && hue <= max($0.startHue, $0.endHue)

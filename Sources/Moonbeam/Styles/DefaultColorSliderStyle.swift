@@ -5,28 +5,38 @@ import SwiftUI
 /// This style includes a Liquid Glass slider thumb (on supported platforms),
 /// rounded geometry and a floating color preview.
 public struct DefaultColorSliderStyle: ColorSliderStyle {
+    /// Determines when the Liquid Glass effect is applied to the slider thumb.
+    public enum LiquidGlassThumb: Sendable, Hashable {
+        /// Always renders the draggable thumb with Liquid Glass.
+        case always
+        /// Only renders Liquid Glass during an active drag.
+        case dragging
+        /// Never renders the draggable thumb with Liquid Glass.
+        case disabled
+    }
+
     /// The shape of the slider track.
     public var trackShape: AnyShape?
     /// The stroke applied to the slider track.
-    public var trackStroke: ShapeStroke?
+    public var trackStroke: Stroke?
     /// The shadow applied to the slider track.
-    public var trackShadow: ShapeShadow?
+    public var trackShadow: Shadow?
     /// The shape of the draggable thumb.
     public var thumbShape: AnyShape?
     /// The fill style of the draggable thumb.
     public var thumbFill: AnyShapeStyle
     /// The stroke styling applied to the draggable thumb.
-    public var thumbStroke: ShapeStroke?
+    public var thumbStroke: Stroke?
     /// The shadow applied to the draggable thumb.
-    public var thumbShadow: ShapeShadow?
+    public var thumbShadow: Shadow?
     /// Determines when to render the draggable thumb with Liquid Glass.
     public var liquidGlassThumb: LiquidGlassThumb
     /// The shape applied to the floating color preview.
     public var previewShape: AnyShape?
     /// The stroke styling applied to the floating color preview.
-    public var previewStroke: ShapeStroke?
+    public var previewStroke: Stroke?
     /// The shadow applied to the floating color preview.
-    public var previewShadow: ShapeShadow?
+    public var previewShadow: Shadow?
 
     /// Initializes a default color slider style.
     ///
@@ -49,16 +59,16 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
     ///     Pass `nil` for no shadow.
     public init(
         trackShape: AnyShape? = nil,
-        trackStroke: ShapeStroke? = nil,
-        trackShadow: ShapeShadow? = nil,
+        trackStroke: Stroke? = nil,
+        trackShadow: Shadow? = nil,
         thumbShape: AnyShape? = nil,
         thumbFill: AnyShapeStyle = AnyShapeStyle(.white),
-        thumbStroke: ShapeStroke? = nil,
-        thumbShadow: ShapeShadow? = ShapeShadow(),
+        thumbStroke: Stroke? = nil,
+        thumbShadow: Shadow? = Shadow(),
         liquidGlassThumb: LiquidGlassThumb = .dragging,
         previewShape: AnyShape? = nil,
-        previewStroke: ShapeStroke? = nil,
-        previewShadow: ShapeShadow? = ShapeShadow()
+        previewStroke: Stroke? = nil,
+        previewShadow: Shadow? = Shadow()
     ) {
         self.trackShape = trackShape
         self.trackStroke = trackStroke
@@ -92,19 +102,31 @@ public extension DefaultColorSliderStyle {
         lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
     ) -> Self {
         var copy = self
-        copy.trackStroke = ShapeStroke(style, lineWidth: lineWidth)
+        copy.trackStroke = Stroke(style, lineWidth: lineWidth)
         return copy
     }
 
     /// Sets or removes the stroke applied to the slider track.
-    func trackStroke(_ stroke: ShapeStroke?) -> Self {
+    func trackStroke(_ stroke: Stroke?) -> Self {
         var copy = self
         copy.trackStroke = stroke
         return copy
     }
 
+    /// Sets the shadow applied to the slider track.
+    func trackShadow(
+        color: Color = .black.opacity(ColorSliderDefaults.shadowOpacity),
+        radius: CGFloat = ColorSliderDefaults.shadowRadius,
+        x: CGFloat = ColorSliderDefaults.shadowX,
+        y: CGFloat = ColorSliderDefaults.shadowY
+    ) -> Self {
+        var copy = self
+        copy.trackShadow = Shadow(color: color, radius: radius, x: x, y: y)
+        return copy
+    }
+
     /// Sets or removes the shadow applied to the slider track.
-    func trackShadow(_ shadow: ShapeShadow?) -> Self {
+    func trackShadow(_ shadow: Shadow?) -> Self {
         var copy = self
         copy.trackShadow = shadow
         return copy
@@ -130,19 +152,31 @@ public extension DefaultColorSliderStyle {
         lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
     ) -> Self {
         var copy = self
-        copy.thumbStroke = ShapeStroke(style, lineWidth: lineWidth)
+        copy.thumbStroke = Stroke(style, lineWidth: lineWidth)
         return copy
     }
 
     /// Sets or removes the stroke applied to the draggable thumb.
-    func thumbStroke(_ stroke: ShapeStroke?) -> Self {
+    func thumbStroke(_ stroke: Stroke?) -> Self {
         var copy = self
         copy.thumbStroke = stroke
         return copy
     }
 
+    /// Sets the shadow applied to the draggable thumb.
+    func thumbShadow(
+        color: Color = .black.opacity(ColorSliderDefaults.shadowOpacity),
+        radius: CGFloat = ColorSliderDefaults.shadowRadius,
+        x: CGFloat = ColorSliderDefaults.shadowX,
+        y: CGFloat = ColorSliderDefaults.shadowY
+    ) -> Self {
+        var copy = self
+        copy.thumbShadow = Shadow(color: color, radius: radius, x: x, y: y)
+        return copy
+    }
+
     /// Sets or removes the shadow applied to the draggable thumb.
-    func thumbShadow(_ shadow: ShapeShadow?) -> Self {
+    func thumbShadow(_ shadow: Shadow?) -> Self {
         var copy = self
         copy.thumbShadow = shadow
         return copy
@@ -168,19 +202,31 @@ public extension DefaultColorSliderStyle {
         lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
     ) -> Self {
         var copy = self
-        copy.previewStroke = ShapeStroke(style, lineWidth: lineWidth)
+        copy.previewStroke = Stroke(style, lineWidth: lineWidth)
         return copy
     }
 
     /// Sets or removes the stroke applied to the floating color preview.
-    func previewStroke(_ stroke: ShapeStroke?) -> Self {
+    func previewStroke(_ stroke: Stroke?) -> Self {
         var copy = self
         copy.previewStroke = stroke
         return copy
     }
 
+    /// Sets the shadow applied to the floating color preview.
+    func previewShadow(
+        color: Color = .black.opacity(ColorSliderDefaults.shadowOpacity),
+        radius: CGFloat = ColorSliderDefaults.shadowRadius,
+        x: CGFloat = ColorSliderDefaults.shadowX,
+        y: CGFloat = ColorSliderDefaults.shadowY
+    ) -> Self {
+        var copy = self
+        copy.previewShadow = Shadow(color: color, radius: radius, x: x, y: y)
+        return copy
+    }
+
     /// Sets or removes the shadow applied to the floating color preview.
-    func previewShadow(_ shadow: ShapeShadow?) -> Self {
+    func previewShadow(_ shadow: Shadow?) -> Self {
         var copy = self
         copy.previewShadow = shadow
         return copy

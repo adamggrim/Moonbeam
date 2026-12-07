@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The position of the floating color preview relative to the slider.
-public enum PreviewPosition: Sendable, Hashable {
+public enum ColorSliderPreviewPosition: Sendable, Hashable {
     /// Positions the floating color preview above a horizontal slider, or to
     /// the left of a vertical slider.
     case topLeading
@@ -34,16 +34,6 @@ public enum ColorSliderThumbStyle: Sendable, Hashable {
     }
 }
 
-/// Determines when the Liquid Glass effect is applied to the slider thumb.
-public enum LiquidGlassThumb: Sendable, Hashable {
-    /// Always renders the draggable thumb with Liquid Glass.
-    case always
-    /// Only renders Liquid Glass during an active drag.
-    case dragging
-    /// Never renders the draggable thumb with Liquid Glass.
-    case disabled
-}
-
 // MARK: - Environment keys
 
 private struct DimensionsKey: EnvironmentKey { static let defaultValue = ColorSliderDimensions() }
@@ -51,7 +41,7 @@ private struct DragMinimumDistanceKey: EnvironmentKey { static let defaultValue:
 private struct AccessibilityStepKey: EnvironmentKey {
     static let defaultValue: Double = ColorSliderDefaults.accessibilityStepPercentage
 }
-private struct PreviewPositionKey: EnvironmentKey { static let defaultValue: PreviewPosition? = nil }
+private struct PreviewPositionKey: EnvironmentKey { static let defaultValue: ColorSliderPreviewPosition? = nil }
 private struct PreviewSpacingKey: EnvironmentKey { static let defaultValue: CGFloat? = nil }
 private struct AccessibilityPercentageHiddenKey: EnvironmentKey { static let defaultValue: Bool = false }
 private struct AccessibilityFormatterKey: EnvironmentKey {
@@ -90,7 +80,7 @@ extension EnvironmentValues {
         set { self[AccessibilityFormatterKey.self] = newValue }
     }
 
-    public internal(set) var colorSliderPreviewPosition: PreviewPosition? {
+    public internal(set) var colorSliderPreviewPosition: ColorSliderPreviewPosition? {
         get { self[PreviewPositionKey.self] }
         set { self[PreviewPositionKey.self] = newValue }
     }
@@ -176,7 +166,7 @@ public extension View {
     }
 
     /// Customizes the position and spacing of the floating color preview.
-    func colorSliderPreviewPosition(_ position: PreviewPosition, spacing: CGFloat? = nil) -> some View {
+    func colorSliderPreviewPosition(_ position: ColorSliderPreviewPosition, spacing: CGFloat? = nil) -> some View {
         self
             .environment(\.colorSliderPreviewPosition, position)
             .environment(\.colorSliderPreviewSpacing, spacing)

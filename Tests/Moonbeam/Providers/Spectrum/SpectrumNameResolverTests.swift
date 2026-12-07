@@ -3,8 +3,8 @@ import Testing
 import Foundation
 
 @Suite struct SpectrumNameResolverTests {
-    let strings: SpectrumAccessibilityStrings = {
-        var strings = SpectrumAccessibilityStrings()
+    let strings: ColorSpectrum.AccessibilityStrings = {
+        var strings = ColorSpectrum.AccessibilityStrings()
         strings.gray = "Grau, teurer Freund, ist alle Theorie"
         strings.black = "No light; but rather darkness visible"
         strings.white = "Hail holy light, offspring of Heaven first-born"
@@ -82,7 +82,7 @@ import Foundation
 
     @Test("Resolve accessibility names using stored configuration and shared strings")
     func spectrumAccessibilityColorNameResolution() {
-        let spectrum = Spectrum.hsb(
+        let spectrum = ColorSpectrum.hsb(
             startSections: [.black(fraction: 0.2)],
             endSections: [.white(fraction: 0.2)],
             startHue: 0.0,
@@ -91,15 +91,15 @@ import Foundation
             brightness: 1.0
         )
 
-        #expect(spectrum.accessibilityColorName(for: 0.0) == SpectrumAccessibilityStrings.shared.black)
-        #expect(spectrum.accessibilityColorName(for: 0.2) == SpectrumAccessibilityStrings.shared.red)
-        #expect(spectrum.accessibilityColorName(for: 0.5) == SpectrumAccessibilityStrings.shared.cyan)
-        #expect(spectrum.accessibilityColorName(for: 1.0) == SpectrumAccessibilityStrings.shared.white)
+        #expect(spectrum.accessibilityColorName(for: 0.0) == ColorSpectrum.AccessibilityStrings.shared.black)
+        #expect(spectrum.accessibilityColorName(for: 0.2) == ColorSpectrum.AccessibilityStrings.shared.red)
+        #expect(spectrum.accessibilityColorName(for: 0.5) == ColorSpectrum.AccessibilityStrings.shared.cyan)
+        #expect(spectrum.accessibilityColorName(for: 1.0) == ColorSpectrum.AccessibilityStrings.shared.white)
     }
 
-    @Test("Spectrum uses custom accessibility strings when provided")
+    @Test("ColorSpectrum uses custom accessibility strings when provided")
     func spectrumCustomAccessibilityStrings() {
-        let spectrum = Spectrum.hsb(
+        let spectrum = ColorSpectrum.hsb(
             startSections: [.black(fraction: 0.2)],
             endSections: [.white(fraction: 0.2)],
             startHue: 0.0,

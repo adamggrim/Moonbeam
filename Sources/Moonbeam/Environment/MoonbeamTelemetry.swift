@@ -2,7 +2,7 @@ import Foundation
 import os
 
 /// A lightweight wrapper for telemetry and non-fatal production logging.
-public enum Telemetry {
+public enum MoonbeamTelemetry {
     internal static let nonFatalErrorBufferLimit: Int = 64
 
     private static let loggerStorage = OSAllocatedUnfairLock(
