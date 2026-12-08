@@ -12,6 +12,12 @@ public extension ColorSpectrum {
         /// entire slider).
         public static let defaultFraction: Double = 1.0 / 6.0
 
+        /// A spectrum section that starts or ends with black.
+        public static let black = Self(color: .black)
+
+        /// A spectrum section that starts or ends with white.
+        public static let white = Self(color: .white)
+
         /// Whether this section fades to or from `.black` or `.white`.
         public let color: MonochromeColor
 
@@ -25,12 +31,12 @@ public extension ColorSpectrum {
         }
 
         /// Creates a spectrum section that starts or ends with black.
-        public static func black(fraction: Double = Self.defaultFraction) -> Self {
+        public static func black(fraction: Double) -> Self {
             Self(color: .black, fraction: fraction)
         }
 
         /// Creates a spectrum section that starts or ends with white.
-        public static func white(fraction: Double = Self.defaultFraction) -> Self {
+        public static func white(fraction: Double) -> Self {
             Self(color: .white, fraction: fraction)
         }
     }

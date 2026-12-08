@@ -2,7 +2,7 @@
 import SwiftUI
 
 #Preview("Horizontal Oklch spectrum slider") {
-    let spectrum = ColorSpectrum.oklch(startHue: 0.0, endHue: 1.0)
+    let spectrum = ColorSpectrum.oklch
 
     PreviewContainer { selection, progress in
         ColorSlider(

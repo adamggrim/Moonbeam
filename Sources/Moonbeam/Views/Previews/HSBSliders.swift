@@ -2,7 +2,7 @@
 import SwiftUI
 
 #Preview("Horizontal HSB spectrum slider") {
-    let spectrum = ColorSpectrum.hsb()
+    let spectrum = ColorSpectrum.hsb
 
     PreviewContainer { selection, progress in
         ColorSlider(
@@ -15,8 +15,8 @@ import SwiftUI
 
 #Preview("Vertical HSB spectrum slider (custom shapes)") {
     let spectrum = ColorSpectrum.hsb(
-        startSections: [.black()],
-        endSections: [.white()]
+        startSections: [.black],
+        endSections: [.white]
     )
 
     PreviewContainer { selection, progress in
@@ -75,8 +75,8 @@ import SwiftUI
 
 #Preview("Horizontal HSB spectrum slider with monochrome sections") {
     let spectrum = ColorSpectrum.hsb(
-        startSections: [.black(), .white()],
-        endSections: [.black(), .white()]
+        startSections: [.black, .white],
+        endSections: [.black, .white]
     )
 
     PreviewContainer { selection, progress in
@@ -90,8 +90,8 @@ import SwiftUI
 
 #Preview("Horizontal HSB spectrum slider with circle thumb") {
     let spectrum = ColorSpectrum.hsb(
-        startSections: [.black()],
-        endSections: [.white()]
+        startSections: [.black],
+        endSections: [.white]
     )
 
     PreviewContainer { selection, progress in
@@ -107,8 +107,8 @@ import SwiftUI
 
 #Preview("Vertical HSB spectrum slider with circle thumb") {
     let spectrum = ColorSpectrum.hsb(
-        startSections: [.black()],
-        endSections: [.white()]
+        startSections: [.black],
+        endSections: [.white]
     )
 
     PreviewContainer { selection, progress in
@@ -123,7 +123,7 @@ import SwiftUI
 }
 
 #Preview("Horizontal HSB spectrum slider with Liquid Glass disabled") {
-    let spectrum = ColorSpectrum.hsb()
+    let spectrum = ColorSpectrum.hsb
 
     PreviewContainer { selection, progress in
         ColorSlider(

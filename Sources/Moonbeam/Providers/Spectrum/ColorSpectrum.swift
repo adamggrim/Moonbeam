@@ -143,6 +143,12 @@ public struct ColorSpectrum: ColorSliderProvider, Equatable {
 }
 
 public extension ColorSliderProvider where Self == ColorSpectrum {
+    /// A default HSB spectrum covering the full hue range.
+    static var hsb: ColorSpectrum { Self.hsb() }
+
+    /// A default Oklch spectrum covering the full hue range.
+    static var oklch: ColorSpectrum { Self.oklch() }
+
     /// Creates a dynamically generated spectrum based on the HSB (Hue,
     /// Saturation, Brightness) color space.
     static func hsb(

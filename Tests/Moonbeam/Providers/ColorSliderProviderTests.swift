@@ -51,8 +51,9 @@ private struct CustomFunctionProvider: ColorSliderProvider {
     func dotSyntaxProviderFactories() {
         let binding = Binding.constant(0.5)
 
-        let hsbSlider = ColorSlider(value: binding, colorProvider: .hsb())
-        let oklchSlider = ColorSlider(value: binding, colorProvider: .oklch())
+        let hsbSlider = ColorSlider(value: binding, colorProvider: .hsb)
+        let oklchSlider = ColorSlider(value: binding, colorProvider: .oklch)
+        let customOklchSlider = ColorSlider(value: binding, colorProvider: .oklch(lightness: 0.7))
         let gradientSlider = ColorSlider(
             value: binding,
             colorProvider: .gradient([.orange, .blue], colorSpace: .oklch)
@@ -62,8 +63,11 @@ private struct CustomFunctionProvider: ColorSliderProvider {
             colorProvider: .hardEdge([.red, .green, .blue])
         )
 
+        #expect(hsbSlider.colorProvider == ColorSpectrum.hsb)
         #expect(hsbSlider.colorProvider == ColorSpectrum.hsb())
+        #expect(oklchSlider.colorProvider == ColorSpectrum.oklch)
         #expect(oklchSlider.colorProvider == ColorSpectrum.oklch())
+        #expect(customOklchSlider.colorProvider == ColorSpectrum.oklch(lightness: 0.7))
         #expect(gradientSlider.colorProvider == ColorGradient(colors: [.orange, .blue], colorSpace: .oklch))
         #expect(hardEdgeSlider.colorProvider == HardEdgeColors(colors: [.red, .green, .blue]))
     }

@@ -103,4 +103,13 @@ import MoonbeamShared
             #expect(encoded[0].endPosition == 0.0)
         }
     }
+
+    @Test("Default monochrome section constants use defaultFraction")
+    func defaultMonochromeSections() {
+        let black: ColorSpectrum.MonochromeSection = .black
+        let white: ColorSpectrum.MonochromeSection = .white
+
+        #expect(black == .black(fraction: ColorSpectrum.MonochromeSection.defaultFraction))
+        #expect(white == .white(fraction: ColorSpectrum.MonochromeSection.defaultFraction))
+    }
 }

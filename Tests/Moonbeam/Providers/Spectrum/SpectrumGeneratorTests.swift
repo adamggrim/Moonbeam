@@ -70,7 +70,7 @@ import SwiftUI
 
     @Test("HSB spectrum defaults to Display P3 wide-gamut colors")
     func hsbDisplayP3Output() {
-        let spectrum = ColorSpectrum.hsb()
+        let spectrum = ColorSpectrum.hsb
         let red = spectrum.color(at: 0.0)
         let resolved = red.resolve(in: EnvironmentValues())
 
@@ -226,7 +226,9 @@ import SwiftUI
         #expect(makeOklch(0.2) == makeOklch(0.2))
         #expect(makeOklch(0.2) != makeOklch(0.25))
 
-        #expect(ColorSpectrum.hsb() != ColorSpectrum.oklch())
+        #expect(ColorSpectrum.hsb == ColorSpectrum.hsb())
+        #expect(ColorSpectrum.oklch == ColorSpectrum.oklch())
+        #expect(ColorSpectrum.hsb != ColorSpectrum.oklch)
         #expect(
             ColorSpectrum.hsb(saturation: 0.15, brightness: 0.75)
             != ColorSpectrum.oklch(lightness: 0.75, chroma: 0.15)
