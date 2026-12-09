@@ -43,6 +43,7 @@ private struct AccessibilityStepKey: EnvironmentKey {
 }
 private struct PreviewPositionKey: EnvironmentKey { static let defaultValue: ColorSliderPreviewPosition? = nil }
 private struct PreviewSpacingKey: EnvironmentKey { static let defaultValue: CGFloat? = nil }
+private struct PreviewHiddenKey: EnvironmentKey { static let defaultValue: Bool = false }
 private struct AccessibilityPercentageHiddenKey: EnvironmentKey { static let defaultValue: Bool = false }
 private struct AccessibilityFormatterKey: EnvironmentKey {
     static let defaultValue: (@Sendable (Double, String?) -> String)? = nil
@@ -88,6 +89,11 @@ extension EnvironmentValues {
     public internal(set) var colorSliderPreviewSpacing: CGFloat? {
         get { self[PreviewSpacingKey.self] }
         set { self[PreviewSpacingKey.self] = newValue }
+    }
+
+    public internal(set) var colorSliderPreviewHidden: Bool {
+        get { self[PreviewHiddenKey.self] }
+        set { self[PreviewHiddenKey.self] = newValue }
     }
 
     public internal(set) var colorSliderDimensions: ColorSliderDimensions {
@@ -170,6 +176,11 @@ public extension View {
         self
             .environment(\.colorSliderPreviewPosition, position)
             .environment(\.colorSliderPreviewSpacing, spacing)
+    }
+
+    /// Determines whether the floating color preview is hidden.
+    func colorSliderPreviewHidden(_ hidden: Bool = true) -> some View {
+        environment(\.colorSliderPreviewHidden, hidden)
     }
 
     /// Determines whether the slider announces its value as a percentage in

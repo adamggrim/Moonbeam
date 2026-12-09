@@ -68,12 +68,8 @@ import SwiftUI
 
         #expect(ColorSlider(value: binding).resolvedPreview(currentColor: .red, dimensions: dimensions) != nil)
         #expect(
-            ColorSlider(value: binding, preview: nil)
-                .resolvedPreview(currentColor: .red, dimensions: dimensions) == nil
-        )
-        #expect(
-            ColorSlider(value: binding, preview: EmptyView())
-                .resolvedPreview(currentColor: .red, dimensions: dimensions) == nil
+            ColorSlider(value: binding)
+                .resolvedPreview(currentColor: .red, dimensions: dimensions, isHidden: true) == nil
         )
 
         let convenienceBox = ColorBox()
@@ -81,6 +77,8 @@ import SwiftUI
             let _ = convenienceBox.colors.append(color)
             Rectangle().fill(color)
         }
+        #expect(convenienceBox.colors.isEmpty)
+        #expect(customSlider.resolvedPreview(currentColor: .red, dimensions: dimensions, isHidden: true) == nil)
         #expect(convenienceBox.colors.isEmpty)
         #expect(customSlider.resolvedPreview(currentColor: .red, dimensions: dimensions) != nil)
         #expect(customSlider.resolvedPreview(currentColor: .blue, dimensions: dimensions) != nil)
@@ -108,8 +106,15 @@ import SwiftUI
     }
 
     @MainActor
-    @Test("DefaultColorSliderStyle skips preview stroke and shadow when preview is nil")
+    @Test("DefaultColorSliderStyle skips preview stroke and shadow when preview is nil or conditionally empty")
     func defaultStyleOmitsEmptyPreviewWrappers() throws {
+        @ViewBuilder
+        func conditionalEmptyPreview(_ color: Color, show: Bool) -> some View {
+            if show {
+                Rectangle().fill(color)
+            }
+        }
+
         let style = DefaultColorSliderStyle.automatic
             .thumbFill(.clear)
             .thumbShadow(nil)
@@ -117,35 +122,81 @@ import SwiftUI
             .previewStroke(.red, lineWidth: 6.0)
             .previewShadow(color: .red, radius: 6.0)
 
-        let configuration = ColorSliderStyleConfiguration(
-            value: 0.5,
-            color: .red,
-            isDragging: true,
-            axis: .horizontal,
-            layoutDirection: .leftToRight,
-            thumbStyle: .standard,
-            thumbOffset: .zero,
-            thumbMainAxisOffset: 40.0,
-            thumbMainAxisBounds: 0.0...80.0,
-            thumbSize: CGSize(width: 20.0, height: 20.0),
-            rubberBanding: false,
-            previewOffset: .zero,
-            previewScaleAnchor: .center,
-            colorCount: 0,
-            track: ColorSliderStyleConfiguration.Track(
-                Color.clear.frame(width: 100.0, height: 20.0)
-            ),
-            thumb: ColorSliderStyleConfiguration.Thumb(
-                Color.clear.frame(width: 20.0, height: 20.0)
-            ),
-            preview: nil
-        )
+        func makeConfiguration(preview: ColorSliderStyleConfiguration.Preview?) -> ColorSliderStyleConfiguration {
+            ColorSliderStyleConfiguration(
+                value: 0.5,
+                color: .red,
+                isDragging: true,
+                axis: .horizontal,
+                layoutDirection: .leftToRight,
+                thumbStyle: .standard,
+                thumbOffset: .zero,
+                thumbMainAxisOffset: 40.0,
+                thumbMainAxisBounds: 0.0...80.0,
+                thumbSize: CGSize(width: 20.0, height: 20.0),
+                rubberBanding: false,
+                previewOffset: .zero,
+                previewScaleAnchor: .center,
+                colorCount: 0,
+                track: ColorSliderStyleConfiguration.Track(
+                    Color.clear.frame(width: 100.0, height: 20.0)
+                ),
+                thumb: ColorSliderStyleConfiguration.Thumb(
+                    Color.clear.frame(width: 20.0, height: 20.0)
+                ),
+                preview: preview
+            )
+        }
 
-        let rendered = try renderSRGBBytes(
-            of: style.makeBody(configuration: configuration).frame(width: 120.0, height: 60.0),
+        let nilPreviewRendered = try renderSRGBBytes(
+            of: style.makeBody(configuration: makeConfiguration(preview: nil)).frame(width: 120.0, height: 60.0),
             isOpaque: false
         )
-        #expect(rendered.bytes.allSatisfy { $0 == 0 })
+        #expect(nilPreviewRendered.bytes.allSatisfy { $0 == 0 })
+
+        let conditionalEmpty = ColorSliderStyleConfiguration.Preview(
+            conditionalEmptyPreview(.red, show: false)
+        )
+        let conditionalEmptyRendered = try renderSRGBBytes(
+            of: style.makeBody(configuration: makeConfiguration(preview: conditionalEmpty))
+                .frame(width: 120.0, height: 60.0),
+            isOpaque: false
+        )
+        #expect(conditionalEmptyRendered.bytes.allSatisfy { $0 == 0 })
+    }
+
+    @MainActor
+    @Test("colorSliderPreviewHidden controls whether configuration.preview is provided to styles")
+    func previewHiddenModifierSuppressesPreview() throws {
+        @MainActor
+        struct PreviewPresenceStyle: ColorSliderStyle {
+            func makeBody(configuration: Configuration) -> some View {
+                Rectangle().fill(
+                    configuration.preview == nil
+                        ? Color(.sRGB, red: 0.0, green: 1.0, blue: 0.0)
+                        : Color(.sRGB, red: 1.0, green: 0.0, blue: 0.0)
+                )
+            }
+        }
+
+        func centerPixel(hidden: Bool) throws -> (r: UInt8, g: UInt8) {
+            let view = ColorSlider(value: .constant(0.5))
+                .colorSliderPreviewHidden(hidden)
+                .colorSliderStyle(PreviewPresenceStyle())
+                .colorSliderDimensions(length: 10.0, thickness: 10.0)
+                .frame(width: 10.0, height: 10.0)
+            let rendered = try renderSRGBBytes(of: view, isOpaque: true)
+            let offset = ((rendered.height / 2) * rendered.width + (rendered.width / 2)) * 4
+            return (rendered.bytes[offset], rendered.bytes[offset + 1])
+        }
+
+        let hiddenPixel = try centerPixel(hidden: true)
+        #expect(hiddenPixel.g > 200)
+        #expect(hiddenPixel.r < 100)
+
+        let visiblePixel = try centerPixel(hidden: false)
+        #expect(visiblePixel.r > 200)
+        #expect(visiblePixel.g < 100)
     }
 
     @MainActor
@@ -161,7 +212,8 @@ import SwiftUI
         }
 
         func centerPixel(for colorScheme: ColorScheme) throws -> (r: UInt8, b: UInt8) {
-            let view = ColorSlider(value: .constant(0.5), preview: nil)
+            let view = ColorSlider(value: .constant(0.5))
+                .colorSliderPreviewHidden()
                 .colorSliderStyle(SchemeAwareStyle())
                 .colorSliderDimensions(length: 10.0, thickness: 10.0)
                 .frame(width: 10.0, height: 10.0)

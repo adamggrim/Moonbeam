@@ -28,6 +28,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.colorSliderPreviewPosition) private var previewPosition
     @Environment(\.colorSliderPreviewSpacing) private var previewSpacing
+    @Environment(\.colorSliderPreviewHidden) private var previewHidden
     @Environment(\.colorSliderAccessibilityPercentageHidden) private var hidePercentage
     @Environment(\.colorSliderAccessibilityFormatter) private var accessibilityFormatter
     @Environment(\.layoutDirection) private var layoutDirection
@@ -155,13 +156,14 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         colorProvider.color(at: layout.liveNormalizedColorPosition, in: environment)
     }
 
-    /// Resolves the floating color preview view, returning `nil` when `Preview`
-    /// is `EmptyView`.
+    /// Resolves the floating color preview view, returning `nil` when hidden or
+    /// when `Preview` is `EmptyView`.
     internal func resolvedPreview(
         currentColor: Color,
-        dimensions: ColorSliderDimensions
+        dimensions: ColorSliderDimensions,
+        isHidden: Bool = false
     ) -> ColorSliderStyleConfiguration.Preview? {
-        guard Preview.self != EmptyView.self else { return nil }
+        guard !isHidden, Preview.self != EmptyView.self else { return nil }
         if let previewBuilder {
             return ColorSliderStyleConfiguration.Preview(previewBuilder(currentColor))
         }
@@ -255,7 +257,8 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             ),
             preview: resolvedPreview(
                 currentColor: currentColor,
-                dimensions: resolvedDimensions
+                dimensions: resolvedDimensions,
+                isHidden: previewHidden
             )
         )
 

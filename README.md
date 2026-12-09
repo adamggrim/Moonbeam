@@ -252,14 +252,14 @@ var body: some View {
 }
 ```
 
-To hide the floating color preview, pass `preview: nil`:
+To hide the floating color preview, apply `.colorSliderPreviewHidden()`:
 
 ```swift
 ColorSlider(
     value: $progress,
-    colorProvider: colorProvider,
-    preview: nil
+    colorProvider: colorProvider
 )
+.colorSliderPreviewHidden()
 ```
 
 ### Environment modifiers
@@ -272,6 +272,7 @@ Apply these SwiftUI environment modifiers to a single `ColorSlider` or its paren
 - `.colorSliderRubberBanding(_:)` *(defaults to `true` for `.colorOutline` hard-edge sliders, otherwise `false`)*
 - `.colorSliderTapToSeek(_:)` *(defaults to `true` for hard-edge sliders, otherwise `false`)*
 - `.colorSliderPreviewPosition(_:spacing:)`
+- `.colorSliderPreviewHidden(_:)`
 - `.colorSliderDragMinimumDistance(_:)`
 - `.colorSliderAccessibilityStep(_:)`
 - `.colorSliderAccessibilityPercentageHidden(_:)`
