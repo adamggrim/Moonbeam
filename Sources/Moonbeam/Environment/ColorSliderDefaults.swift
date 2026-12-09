@@ -40,7 +40,7 @@ public enum ColorSliderDefaults {
         }
     }
 
-    /// The multiplier used to calculate the corner radius of the preview based
+    /// The multiplier for calculating the corner radius of the preview based
     /// on its size.
     public static let cornerRadiusMultiplier: CGFloat = 0.225
     /// The default scale ratio of the floating color preview when hidden.

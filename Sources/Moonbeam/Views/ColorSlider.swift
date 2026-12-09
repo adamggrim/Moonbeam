@@ -42,7 +42,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     public var axis: Axis
     /// A callback invoked when editing begins (`true`) and ends (`false`).
     public var onEditingChanged: (Bool) -> Void
-    /// The closure used to build a custom floating color preview from the
+    /// The closure for building a custom floating color preview from the
     /// slider's resolved current color, if provided.
     private var previewBuilder: (@MainActor (Color) -> Preview)?
 

@@ -38,10 +38,10 @@ public enum ColorSliderTrack: Sendable {
 /// Protocol shared by `ColorSpectrum`, `ColorGradient` and `HardEdgeColors`.
 public protocol ColorSliderProvider: Sendable {
 
-    /// The representation used to render the slider track.
+    /// The slider track.
     var colorTrack: ColorSliderTrack { get }
 
-    /// Resolves a descriptive color name for VoiceOver.
+    /// A descriptive color name for VoiceOver.
     func accessibilityColorName(for value: Double) -> String?
 
     /// Resolves the calculated color at a normalized position (0.0 to 1.0)

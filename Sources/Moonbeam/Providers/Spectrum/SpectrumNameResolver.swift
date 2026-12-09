@@ -59,7 +59,7 @@ public extension ColorSpectrum {
         /// The localized tone modifier for dull colors.
         public var dull: String?
 
-        /// The format string used to combine tone modifiers and base color names.
+        /// The format string that combines tone modifiers with base color names.
         public var format: String
 
         /// Initializes a new set of localized accessibility strings.

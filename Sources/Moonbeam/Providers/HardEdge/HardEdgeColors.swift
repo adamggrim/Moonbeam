@@ -13,7 +13,7 @@ public struct HardEdgeColors: ColorSliderProvider, Equatable {
     /// The sequence of colors that make up the discrete blocks on the slider.
     public let colors: [Color]
 
-    /// The color array used to render the track as discrete blocks.
+    /// The color array for rendering the track as discrete blocks.
     public let colorTrack: ColorSliderTrack
 
     private let accessibilityColorNames: [String?]
@@ -69,7 +69,7 @@ public extension ColorSliderProvider {
     ///
     /// - Parameters:
     ///   - steps: The number of discrete color blocks to generate.
-    ///   - environment: The environment used to resolve dynamic colors.
+    ///   - environment: The environment for resolving dynamic colors.
     ///     Defaults to `EnvironmentValues()`.
     /// - Returns: A `HardEdgeColors` provider containing the sampled colors.
     func hardEdge(

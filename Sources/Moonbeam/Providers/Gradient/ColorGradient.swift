@@ -5,7 +5,7 @@ import MoonbeamShared
 
 /// Color provider for calculating gradient colors on demand.
 public struct ColorGradient: ColorSliderProvider, Equatable {
-    /// The color space used to interpolate between gradient colors.
+    /// The color space for interpolating between gradient colors.
     public enum ColorSpace: Sendable, Hashable {
         case rgb, oklab, oklch
     }
@@ -13,13 +13,13 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
     /// The sequence of colors making up the gradient.
     public let colors: [Color]
 
-    /// The color space used to interpolate between colors.
+    /// The color space for interpolating between colors.
     public let colorSpace: ColorSpace
 
     /// The target RGB color gamut.
     public let gamut: ColorSliderGamut
 
-    /// The Metal shader used to render the gradient.
+    /// The Metal shader that renders the gradient.
     public let colorTrack: ColorSliderTrack
 
     /// A flag indicating whether to inset the interpolation bounds so all colors
@@ -36,7 +36,7 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
     ///
     /// - Parameters:
     ///   - colors: An array of colors to transition through sequentially.
-    ///   - colorSpace: The color space used to interpolate between the colors.
+    ///   - colorSpace: The color space for interpolating between the colors.
     ///   - distributeEvenly: If `true`, maps the slider track so that all
     ///     colors occupy an equal width.
     ///   - gamut: The target RGB color gamut. Defaults to `.displayP3`.

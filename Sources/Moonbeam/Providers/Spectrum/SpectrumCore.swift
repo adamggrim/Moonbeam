@@ -10,7 +10,7 @@ import MoonbeamShared
 ///
 /// - Parameters:
 ///   - bends: The user-provided array of `ColorSpectrum.BendSection` objects.
-///   - name: A descriptive identifier (e.g., "HSB Saturation") used to format
+///   - name: A descriptive identifier (e.g., "HSB Saturation") for formatting
 ///     the telemetry error message.
 /// - Returns: The sanitized array of bend sections.
 internal func validateBends(

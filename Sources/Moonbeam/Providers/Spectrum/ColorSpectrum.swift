@@ -3,7 +3,7 @@ import MoonbeamShared
 
 /// A color provider for dynamically calculating HSB or Oklch spectrum colors.
 public struct ColorSpectrum: ColorSliderProvider, Equatable {
-    /// The color space used to generate the spectrum.
+    /// The color space for the spectrum.
     public enum ColorSpace: Sendable, Hashable {
         case hsb, oklch
 
@@ -17,16 +17,16 @@ public struct ColorSpectrum: ColorSliderProvider, Equatable {
 
     private let configuration: SpectrumConfiguration
 
-    /// The color space used to generate the spectrum.
+    /// The color space for the spectrum.
     public var colorSpace: ColorSpace { configuration.colorSpace }
 
-    /// The target RGB color gamut used to render the spectrum.
+    /// The target RGB color gamut for the spectrum.
     public var gamut: ColorSliderGamut { configuration.gamut }
 
-    /// The localized strings used to announce VoiceOver color descriptions.
+    /// The localized strings for VoiceOver color descriptions.
     public let accessibilityStrings: AccessibilityStrings
 
-    /// The Metal shader used to render the spectrum.
+    /// The Metal shader that renders the spectrum.
     public let colorTrack: ColorSliderTrack
 
     public static func == (lhs: ColorSpectrum, rhs: ColorSpectrum) -> Bool {

@@ -14,11 +14,11 @@ public extension DefaultColorSliderStyle {
         /// The thickness of the stroke in points.
         public var lineWidth: CGFloat
 
-        /// Initializes a new stroke definition.
+        /// Creates a stroke with a given style and line width.
         ///
         /// - Parameters:
-        ///   - style: The styling applied to the stroke.
-        ///   - lineWidth: The thickness of the stroke in points. Defaults to
+        ///   - style: The shape style for drawing the stroke.
+        ///   - lineWidth: The width of the stroke, in points. Defaults to
         ///     `ColorSliderDefaults.strokeLineWidth`.
         public init<S: ShapeStyle>(
             _ style: S,
