@@ -19,7 +19,7 @@
 
 `Moonbeam` supports three color slider modes—spectrum (HSB- and Oklch-based), gradient (color mixing-based) and hard-edge (discrete color blocks).
 
-- **For spectrum sliders:** Use either the HSB or Oklch color space. To improve the legibility of certain colors, you can bend saturation and brightness (HSB) or lightness and chroma (Oklch) in specific sections using the `saturationBends`, `brightnessBends`, `lightnessBends` or `chromaBends` parameters. `Moonbeam` also supports starting or ending spectrum sliders with `.black()` or `.white()` monochrome sections via `startSections` and `endSections`.
+- **For spectrum sliders:** Use either the HSB or Oklch color space. To improve the legibility of certain colors, you can bend saturation and brightness (HSB) or lightness and chroma (Oklch) in specific sections using the `saturationBends`, `brightnessBends`, `lightnessBends` or `chromaBends` parameters. `Moonbeam` also supports starting or ending spectrum sliders with `.black` or `.white` monochrome sections via `startSections` and `endSections`.
 - **For gradient sliders:** Create a precise gradient across two or more colors using the RGB, Oklab or Oklch color space.
 - **For hard-edge sliders:** Create a slider with discrete color blocks by providing an explicit array of colors or adding the `.hardEdge(into:)` modifier to an existing slider.
 
@@ -32,16 +32,16 @@
 
 ## Example (spectrum)
 
-This example demonstrates how to create an HSB or Oklch spectrum slider using `Moonbeam`. Use `Spectrum` to define the color space and hue range, add optional black or white `startSections` or `endSections`, and bend saturation, brightness, lightness or chroma using `saturationBends`, `brightnessBends`, `lightnessBends` or `chromaBends`.
+This example demonstrates how to create an HSB or Oklch spectrum slider using `Moonbeam`. Use `ColorSpectrum` to define the color space and hue range, add optional black or white `startSections` or `endSections`, and bend saturation, brightness, lightness or chroma using `saturationBends`, `brightnessBends`, `lightnessBends` or `chromaBends`.
 
 HSB spectrum:
 
 ```swift
 @State private var progress: Double = 0.5
 
-private let spectrum = Spectrum.hsb(
-    startSections: [.black()], // Fade from black
-    endSections: [.white()],   // Fade to white
+private let spectrum = ColorSpectrum.hsb(
+    startSections: [.black], // Fade from black
+    endSections: [.white],   // Fade to white
     startHue: 0.0,
     endHue: 1.0,
     saturationBends: [
@@ -72,7 +72,7 @@ Oklch spectrum:
 ```swift
 @State private var progress: Double = 0.5
 
-private let spectrum = Spectrum.oklch(
+private let spectrum = ColorSpectrum.oklch(
     lightness: 0.75,
     chroma: 0.15,
     startHue: 0.0,
@@ -116,7 +116,7 @@ var body: some View {
 
 ## Example (hard-edge)
 
-This example demonstrates how to create a hard-edge slider. `Moonbeam` supports two types of hard-edge sliders—explicit and implicit. Explicit sliders use a custom array of `Color` objects. Implicit sliders convert a `Spectrum` or `ColorGradient` into discrete color blocks.
+This example demonstrates how to create a hard-edge slider. `Moonbeam` supports two types of hard-edge sliders—explicit and implicit. Explicit sliders use a custom array of `Color` objects. Implicit sliders convert a `ColorSpectrum` or `ColorGradient` into discrete color blocks.
 
 ### Explicit
 
@@ -171,10 +171,10 @@ var body: some View {
 
 ### Color gamut
 
-`Spectrum`, `ColorGradient` and `ColorSlider` initializers default to Display P3 (`.displayP3`). Constrain rendering to sRGB using the `.sRGB` `gamut` parameter.
+`ColorSpectrum`, `ColorGradient` and `ColorSlider` initializers default to Display P3 (`.displayP3`). Constrain rendering to sRGB using the `.sRGB` `gamut` parameter.
 
 ```swift
-private let spectrum = Spectrum.oklch(
+private let spectrum = ColorSpectrum.oklch(
     lightness: 0.7,
     chroma: 0.3,
     gamut: .sRGB
@@ -220,7 +220,7 @@ ColorSlider(
         .thumbShape(Circle())
         .thumbFill(.white)
         .thumbStroke(.white, lineWidth: 1.0)
-        .thumbShadow(ShapeShadow(color: .black, radius: 5))
+        .thumbShadow(color: .black, radius: 5)
         .liquidGlassThumb(.disabled)
         .previewShape(RoundedRectangle(cornerRadius: 8))
         .previewStroke(.white, lineWidth: 1.0)
@@ -232,7 +232,7 @@ To build a custom layout, create a struct that conforms to the `ColorSliderStyle
 
 ### Custom preview
 
-Pass a trailing `preview` closure to any `ColorSlider` initializer to replace `ColorPreviewView`. The closure receives the slider's environment-resolved `Color` and is automatically sized to `ColorSliderDimensions.previewSize`.
+Pass a trailing `preview` closure to any `ColorSlider` initializer to replace `ColorSliderPreview`. The closure receives the slider's environment-resolved `Color` and is automatically sized to `ColorSliderDimensions.previewSize`.
 
 For a split before/after comparison swatch:
 
@@ -279,7 +279,7 @@ Apply these SwiftUI environment modifiers to a single `ColorSlider` or its paren
 
 ## Accessibility
 
-Moonbeam features built-in VoiceOver and keyboard support. Sliders announce their current percentage and (for `Spectrum` providers) a descriptive color name (e.g., `"dark blue, 45%"`).
+Moonbeam features built-in VoiceOver and keyboard support. Sliders announce their current percentage and (for `ColorSpectrum` providers) a descriptive color name (e.g., `"dark blue, 45%"`).
 
 Adjust the VoiceOver increment with `.colorSliderAccessibilityStep(_:)`, hide percentages with `.colorSliderAccessibilityPercentageHidden(_:)` or supply custom descriptions with `.colorSliderAccessibilityFormatter(_:)`.
 
@@ -307,8 +307,7 @@ Moonbeam/
   │ │ ├── ColorSliderDefaults.swift: Global default metrics and constants
   │ │ ├── ColorSliderDimensions.swift: Layout and geometry dimensions for sliders
   │ │ ├── ColorSliderViewModifiers.swift: View modifiers for layout, animation and accessibility
-  │ │ ├── ShapeModifiers.swift: Shadow and stroke modifiers for component shapes
-  │ │ └── Telemetry.swift: Lightweight wrapper for telemetry and non-fatal production logging
+  │ │ └── MoonbeamTelemetry.swift: Lightweight wrapper for telemetry and non-fatal production logging
   │ ├── Providers/
   │ │ ├── Gradient/
   │ │ │ └── ColorGradient.swift: Data source model for linear color gradient calculations
@@ -318,11 +317,11 @@ Moonbeam/
   │ │ │ ├── Sections/
   │ │ │ │ ├── BendSection.swift: Bend section definitions
   │ │ │ │ └── MonochromeSection.swift: Black and white section definitions
-  │ │ │ ├── SpectrumColorSpace.swift: Dynamic generator for spectrum colors
+  │ │ │ ├── ColorSpectrum.swift: Dynamic generator for spectrum colors
   │ │ │ ├── SpectrumCore.swift: Utilities and Metal encoders for spectrums
-  │ │ │ ├── SpectrumGenerator.swift: Pure-Swift fallback logic for spectrums
+  │ │ │ ├── SpectrumGenerator.swift: Pure-Swift evaluation logic for spectrums
   │ │ │ └── SpectrumNameResolver.swift: Mapping utility that returns color names based on hue and intensity values
-  │ │ ├── ColorProvider.swift: Protocols and enums defining data sources and rendering methods
+  │ │ ├── ColorSliderProvider.swift: Protocol and enums defining color providers, track rendering and gamuts
   │ │ └── ColorSpaceConverter.swift: Mathematical conversions between Oklch, Oklab and RGB
   │ ├── Shaders/
   │ │ └── ColorSliderShaders.metal: Metal shaders for hardware-accelerated gradient and spectrum rendering
@@ -332,10 +331,11 @@ Moonbeam/
   │ ├── Styles/
   │ │ ├── ColorSliderStyle.swift: Core protocol and type-erased wrapper for styling
   │ │ ├── ColorSliderStyleConfiguration.swift: Exposes styles to slider state and internal views
-  │ │ └── DefaultColorSliderStyle.swift: Customizable ZStack layout implementation
+  │ │ ├── DefaultColorSliderStyle.swift: Customizable ZStack layout
+  │ │ └── DefaultColorSliderStyle+Modifiers.swift: Shadow and stroke definitions for the default slider style
   │ └── Views/
   │   ├── Components/
-  │   │ ├── ColorPreviewView.swift: Floating color preview of the currently selected color
+  │   │ ├── ColorSliderPreview.swift: Floating color preview of the currently selected color
   │   │ ├── ThumbView.swift: Draggable thumb view
   │   │ └── TrackView.swift: Slider track view
   │   ├── Previews/
