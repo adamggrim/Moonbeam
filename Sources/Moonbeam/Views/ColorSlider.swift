@@ -124,10 +124,10 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             get: {
                 guard span > 0 else { return 0.0 }
                 let normalized = (Double(value.wrappedValue) - lower) / span
-                return min(max(normalized, 0.0), 1.0)
+                return ColorSliderLayout.clampedValue(normalized)
             },
             set: { newNormalized, transaction in
-                let clamped = min(max(newNormalized, 0.0), 1.0)
+                let clamped = ColorSliderLayout.clampedValue(newNormalized)
                 let mapped = V(lower + clamped * span)
                 value.transaction(transaction).wrappedValue = mapped
             }
@@ -502,13 +502,14 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         colorCount: Int,
         shouldSnapToColor: Bool
     ) -> Double {
+        let clamped = ColorSliderLayout.clampedValue(value)
         if shouldSnapToColor, colorCount > 0 {
-            let clamped = min(max(value, 0.0), 1.0)
             let currentIndex = min(max(0, Int(clamped * Double(colorCount))), colorCount - 1)
             let nextIndex = min(max(0, currentIndex + steps), colorCount - 1)
             return (Double(nextIndex) + 0.5) / Double(colorCount)
         }
-        return min(max(value + (Double(steps) * stepSize), 0.0), 1.0)
+        let validStep = stepSize.isFinite ? abs(stepSize) : ColorSliderDefaults.accessibilityStepPercentage
+        return ColorSliderLayout.clampedValue(clamped + (Double(steps) * validStep))
     }
 
     nonisolated internal static func jumpToBoundary(
@@ -516,7 +517,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         colorCount: Int,
         shouldSnapToColor: Bool
     ) -> Double {
-        let clamped = min(max(boundary, 0.0), 1.0)
+        let clamped = ColorSliderLayout.clampedValue(boundary)
         if shouldSnapToColor, colorCount > 0 {
             let index = clamped <= 0.0 ? 0 : (colorCount - 1)
             return (Double(index) + 0.5) / Double(colorCount)
@@ -593,7 +594,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
 
         let positionDescription: String
         if colorCount > 0 {
-            let clamped = min(max(value, 0.0), 1.0)
+            let clamped = ColorSliderLayout.clampedValue(value)
             let index = min(max(0, Int(clamped * Double(colorCount))), colorCount - 1)
             let format = ColorSpectrum.AccessibilityStrings.localized(
                 "hard_edge_slider_position_format",

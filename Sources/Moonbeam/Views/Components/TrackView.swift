@@ -8,10 +8,11 @@ internal struct TrackView: View {
     @Environment(\.controlSize) private var controlSize
 
     var body: some View {
-        let thickness = dimensions.thickness ?? ColorSliderDefaults.trackThickness(for: controlSize)
+        let length = max(dimensions.length ?? 0, 0)
+        let thickness = max(dimensions.thickness ?? ColorSliderDefaults.trackThickness(for: controlSize), 0)
         let size = CGSize(
-            width: axis == .horizontal ? (dimensions.length ?? 0) : thickness,
-            height: axis == .horizontal ? thickness : (dimensions.length ?? 0)
+            width: axis == .horizontal ? length : thickness,
+            height: axis == .horizontal ? thickness : length
         )
 
         Group {

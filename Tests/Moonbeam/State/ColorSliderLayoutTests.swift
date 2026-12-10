@@ -608,6 +608,9 @@ import SwiftUI
         #expect(frameZero.thumbPosition(for: 0.6) == 0.0)
         #expect(frameZero.previewMainAxisOffset == -30.0)
         #expect(frameZero.liveNormalizedColorPosition == 0.6)
+        #expect(frameZero.normalizedValue(for: ColorSliderState()) == 0.6)
+        #expect(frameZero.normalizedValue(forTrackLocation: CGPoint(x: 10.0, y: 10.0)) == 0.6)
+        #expect(frameZero.snappedValue(for: .nan, snapsToColor: true) == 0.0)
 
         let subThumb = ColorSliderLayout(
             state: ColorSliderState(),

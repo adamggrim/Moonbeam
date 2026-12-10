@@ -162,13 +162,19 @@ internal struct ColorSliderLayout {
             : mainAxisThumbInset
     }
 
+    /// Clamps a value to `0.0...1.0`, mapping `NaN` to `0.0`.
+    internal static func clampedValue(_ value: Double) -> Double {
+        guard !value.isNaN else { return 0.0 }
+        return min(max(value, 0.0), 1.0)
+    }
+
     /// Calculates the resting leading-edge thumb position for a normalized
     /// slider value.
     func thumbPosition(for normalizedValue: Double) -> CGFloat {
         guard let bounds = thumbMainAxisBounds else {
             return collapsedThumbPosition
         }
-        let clampedValue = min(max(normalizedValue, 0.0), 1.0)
+        let clampedValue = Self.clampedValue(normalizedValue)
         let trackPosition = CGFloat(clampedValue) * resolvedLength
         return min(
             max(trackPosition - halfThumbThickness, bounds.lowerBound),
@@ -179,7 +185,7 @@ internal struct ColorSliderLayout {
     /// The unclamped main-axis position of the thumb's leading edge during an
     /// active drag, or its resting position when idle.
     var liveContainerThumbDrag: CGFloat {
-        let baseValue = min(max(state.isDragging ? (state.dragStartValue ?? value) : value, 0.0), 1.0)
+        let baseValue = Self.clampedValue(state.isDragging ? (state.dragStartValue ?? value) : value)
         let unclampedBasePosition = (CGFloat(baseValue) * resolvedLength) - halfThumbThickness
         return state.isDragging ? unclampedBasePosition + state.liveContainerDrag : unclampedBasePosition
     }
@@ -198,9 +204,9 @@ internal struct ColorSliderLayout {
     /// falling back to the clamped `value`.
     var liveNormalizedColorPosition: Double {
         guard resolvedLength > 0 else {
-            return min(max(value, 0.0), 1.0)
+            return Self.clampedValue(value)
         }
-        return min(max(Double(liveColorPosition / resolvedLength), 0.0), 1.0)
+        return Self.clampedValue(Double(liveColorPosition / resolvedLength))
     }
 
     /// The asymptotic maximum displacement in points past an outer boundary,
@@ -351,16 +357,15 @@ internal struct ColorSliderLayout {
 
     /// Calculates the normalized slider value (0.0 to 1.0) for a given drag state.
     func normalizedValue(for updatedState: ColorSliderState) -> Double {
-        guard resolvedLength > 0 else { return 0.0 }
         var updatedLayout = self
         updatedLayout.state = updatedState
-        return Double(updatedLayout.liveColorPosition / resolvedLength)
+        return updatedLayout.liveNormalizedColorPosition
     }
 
     /// Calculates the normalized slider value (0.0 to 1.0) for a tap location
     /// on the track.
     func normalizedValue(forTrackLocation location: CGPoint) -> Double {
-        guard resolvedLength > 0 else { return 0.0 }
+        guard resolvedLength > 0 else { return Self.clampedValue(value) }
 
         let rawPosition: CGFloat
         if axis == .horizontal {
@@ -371,13 +376,13 @@ internal struct ColorSliderLayout {
             rawPosition = resolvedLength - location.y
         }
 
-        return min(max(Double(rawPosition / resolvedLength), 0.0), 1.0)
+        return Self.clampedValue(Double(rawPosition / resolvedLength))
     }
 
     /// Clamps `rawValue` to `0.0...1.0` and optionally aligns it to the center
     /// of the corresponding discrete color block.
     func snappedValue(for rawValue: Double, snapsToColor: Bool) -> Double {
-        let clamped = min(max(rawValue, 0.0), 1.0)
+        let clamped = Self.clampedValue(rawValue)
         guard snapsToColor, colorCount > 0 else { return clamped }
         let index = min(max(0, Int(clamped * Double(colorCount))), colorCount - 1)
         return (Double(index) + 0.5) / Double(colorCount)

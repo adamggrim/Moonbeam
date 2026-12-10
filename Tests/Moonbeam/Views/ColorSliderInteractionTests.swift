@@ -63,6 +63,27 @@ import Testing
         #expect(Slider.jumpToBoundary(1.0, colorCount: 4, shouldSnapToColor: true) == 0.875)
     }
 
+    @Test("Non-finite values clamp safely in stepping, boundary jumps and accessibility formatting")
+    func nonFiniteValueSafety() {
+        #expect(Slider.stepValue(from: .nan, by: 1, stepSize: 0.05, colorCount: 4, shouldSnapToColor: true) == 0.375)
+        #expect(
+            abs(
+                Slider.stepValue(from: .nan, by: 1, stepSize: .nan, colorCount: 0, shouldSnapToColor: false)
+                    - ColorSliderDefaults.accessibilityStepPercentage
+            ) < 0.0001
+        )
+        #expect(Slider.jumpToBoundary(.nan, colorCount: 4, shouldSnapToColor: true) == 0.125)
+        #expect(
+            Slider.formattedAccessibilityValue(
+                value: .nan,
+                colorName: nil,
+                colorCount: 4,
+                percentageVisibility: .automatic,
+                formatter: nil
+            ) == "1 of 4"
+        )
+    }
+
     @MainActor
     @Test("Range bindings normalize and denormalize floating-point values across custom bounds")
     func customRangeBindings() {
