@@ -182,12 +182,19 @@ internal struct ColorSliderLayout {
         )
     }
 
+    /// The unclamped starting main-axis position of the thumb's leading edge
+    /// before applying the active drag translation.
+    private var unclampedDragBasePosition: CGFloat {
+        let baseValue = Self.clampedValue(state.isDragging ? (state.dragStartValue ?? value) : value)
+        return (CGFloat(baseValue) * resolvedLength) - halfThumbThickness
+    }
+
     /// The unclamped main-axis position of the thumb's leading edge during an
     /// active drag, or its resting position when idle.
     var liveContainerThumbDrag: CGFloat {
-        let baseValue = Self.clampedValue(state.isDragging ? (state.dragStartValue ?? value) : value)
-        let unclampedBasePosition = (CGFloat(baseValue) * resolvedLength) - halfThumbThickness
-        return state.isDragging ? unclampedBasePosition + state.liveContainerDrag : unclampedBasePosition
+        state.isDragging
+            ? unclampedDragBasePosition + state.liveContainerDrag
+            : unclampedDragBasePosition
     }
 
     /// The clamped main-axis position of the current selected color on the
@@ -230,16 +237,18 @@ internal struct ColorSliderLayout {
         }
 
         let limit = resolvedRubberBandLimit
+        let effectiveMin = min(unclampedDragBasePosition, minPosition)
+        let effectiveMax = max(unclampedDragBasePosition, maxPosition)
 
-        if liveContainerThumbDrag < minPosition {
-            let overflow = minPosition - liveContainerThumbDrag
+        if liveContainerThumbDrag < effectiveMin {
+            let overflow = effectiveMin - liveContainerThumbDrag
             return minPosition - Self.rubberBandOffset(
                 overflow,
                 limit: limit,
                 resistance: ColorSliderDefaults.rubberBandResistance
             )
-        } else if liveContainerThumbDrag > maxPosition {
-            let overflow = liveContainerThumbDrag - maxPosition
+        } else if liveContainerThumbDrag > effectiveMax {
+            let overflow = liveContainerThumbDrag - effectiveMax
             return maxPosition + Self.rubberBandOffset(
                 overflow,
                 limit: limit,
@@ -247,7 +256,7 @@ internal struct ColorSliderLayout {
             )
         }
 
-        return liveContainerThumbDrag
+        return min(max(liveContainerThumbDrag, minPosition), maxPosition)
     }
 
     /// The main axis offset for the floating color preview.

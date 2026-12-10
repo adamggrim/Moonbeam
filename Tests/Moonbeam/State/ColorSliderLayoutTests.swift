@@ -278,11 +278,39 @@ import SwiftUI
             rubberBanding: true
         )
         let expectedOffset = ColorSliderLayout.rubberBandOffset(
-            45.0,
+            40.0,
             limit: rubberBandedLeading.resolvedRubberBandLimit,
             resistance: ColorSliderDefaults.rubberBandResistance
         )
         #expect(abs(rubberBandedLeading.liveThumbPosition - (-expectedOffset)) < 0.0001)
+
+        var stationaryDragState = ColorSliderState()
+        stationaryDragState.updateDrag(translation: 0.0, currentValue: 0.0)
+        let stationaryDragLayout = ColorSliderLayout(
+            state: stationaryDragState,
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: nil,
+            previewSpacing: nil,
+            rubberBanding: true
+        )
+        #expect(stationaryDragLayout.liveThumbPosition == 0.0)
+
+        var inwardDragState = ColorSliderState()
+        inwardDragState.updateDrag(translation: 2.0, currentValue: 0.0)
+        let inwardDragLayout = ColorSliderLayout(
+            state: inwardDragState,
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: nil,
+            previewSpacing: nil,
+            rubberBanding: true
+        )
+        #expect(inwardDragLayout.liveThumbPosition == 0.0)
 
         let miniLimit = ColorSliderLayout(
             state: ColorSliderState(),
