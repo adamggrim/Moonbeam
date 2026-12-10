@@ -206,7 +206,7 @@ public extension DefaultColorSliderStyle {
         return copy
     }
 
-    /// Sets the stroke applied to the floating color preview.
+    /// Sets or removes the stroke applied to the floating color preview.
     func previewStroke(_ stroke: Stroke?) -> Self {
         var copy = self
         copy.previewStroke = stroke
@@ -364,10 +364,10 @@ private struct DefaultColorSliderStyleView: View {
                         .animation(resolvedAnimation) { content in
                             content
                                 .scaleEffect(
-                                    (!configuration.isDragging) ? previewHiddenScale : 1.0,
+                                    configuration.isDragging ? 1.0 : previewHiddenScale,
                                     anchor: configuration.previewScaleAnchor
                                 )
-                                .opacity((!configuration.isDragging) ? 0.0 : 1.0)
+                                .opacity(configuration.isDragging ? 1.0 : 0.0)
                         }
                         .allowsHitTesting(false)
                         .offset(configuration.previewOffset)
