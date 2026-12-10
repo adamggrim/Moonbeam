@@ -240,6 +240,7 @@ private struct DefaultColorSliderStyleView: View {
     @Environment(\.colorSliderDimensions) private var dimensions
     @Environment(\.colorSliderThumbDragScale) private var thumbDragScale
     @Environment(\.colorSliderPreviewHiddenScale) private var previewHiddenScale
+    @Environment(\.colorSliderPreviewVisibility) private var previewVisibility
     @Environment(\.controlSize) private var controlSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -339,6 +340,8 @@ private struct DefaultColorSliderStyleView: View {
                 )
 
             if let preview = configuration.preview {
+                let isPreviewVisible = previewVisibility == .visible || configuration.isDragging
+
                 Group(subviews: preview) { subviews in
                     if !subviews.isEmpty {
                         ZStack {
@@ -360,10 +363,10 @@ private struct DefaultColorSliderStyleView: View {
                         .animation(resolvedAnimation) { content in
                             content
                                 .scaleEffect(
-                                    configuration.isDragging ? 1.0 : previewHiddenScale,
+                                    isPreviewVisible ? 1.0 : previewHiddenScale,
                                     anchor: configuration.previewScaleAnchor
                                 )
-                                .opacity(configuration.isDragging ? 1.0 : 0.0)
+                                .opacity(isPreviewVisible ? 1.0 : 0.0)
                         }
                         .allowsHitTesting(false)
                         .offset(configuration.previewOffset)
