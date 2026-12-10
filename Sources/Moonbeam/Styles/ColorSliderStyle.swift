@@ -18,16 +18,9 @@ public protocol ColorSliderStyle: DynamicProperty, Sendable {
 
 // MARK: - Environment
 
-private struct ColorSliderStyleKey: EnvironmentKey {
-    static let defaultValue: any ColorSliderStyle = DefaultColorSliderStyle()
-}
-
 extension EnvironmentValues {
     /// The active color slider style applied to the view hierarchy.
-    var colorSliderStyle: any ColorSliderStyle {
-        get { self[ColorSliderStyleKey.self] }
-        set { self[ColorSliderStyleKey.self] = newValue }
-    }
+    @Entry var colorSliderStyle: any ColorSliderStyle = DefaultColorSliderStyle()
 }
 
 private struct ColorSliderStyleBody<Style: ColorSliderStyle>: View {

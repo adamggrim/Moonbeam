@@ -61,19 +61,22 @@ public struct ColorSliderStyleConfiguration {
 
     /// A view representing the color slider track.
     public struct Track: View {
-        public let body: AnyView
-        internal init<V: View>(_ content: V) { self.body = AnyView(content) }
+        private let content: AnyView
+        public var body: some View { content }
+        internal init<V: View>(_ content: V) { self.content = AnyView(content) }
     }
 
     /// A view representing the draggable thumb.
     public struct Thumb: View {
-        public let body: AnyView
-        internal init<V: View>(_ content: V) { self.body = AnyView(content) }
+        private let content: AnyView
+        public var body: some View { content }
+        internal init<V: View>(_ content: V) { self.content = AnyView(content) }
     }
 
     /// A view representing the floating color preview for the color slider.
     public struct Preview: View {
-        public let body: AnyView
-        internal init<V: View>(_ content: V) { self.body = AnyView(content) }
+        private let content: AnyView
+        public var body: some View { content }
+        internal init<V: View>(_ content: V) { self.content = AnyView(content) }
     }
 }

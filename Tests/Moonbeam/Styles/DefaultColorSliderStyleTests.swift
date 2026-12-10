@@ -69,7 +69,11 @@ import SwiftUI
         #expect(ColorSlider(value: binding).resolvedPreview(currentColor: .red, dimensions: dimensions) != nil)
         #expect(
             ColorSlider(value: binding)
-                .resolvedPreview(currentColor: .red, dimensions: dimensions, isHidden: true) == nil
+                .resolvedPreview(currentColor: .red, dimensions: dimensions, visibility: .visible) != nil
+        )
+        #expect(
+            ColorSlider(value: binding)
+                .resolvedPreview(currentColor: .red, dimensions: dimensions, visibility: .hidden) == nil
         )
 
         let convenienceBox = ColorBox()
@@ -78,7 +82,9 @@ import SwiftUI
             Rectangle().fill(color)
         }
         #expect(convenienceBox.colors.isEmpty)
-        #expect(customSlider.resolvedPreview(currentColor: .red, dimensions: dimensions, isHidden: true) == nil)
+        #expect(
+            customSlider.resolvedPreview(currentColor: .red, dimensions: dimensions, visibility: .hidden) == nil
+        )
         #expect(convenienceBox.colors.isEmpty)
         #expect(customSlider.resolvedPreview(currentColor: .red, dimensions: dimensions) != nil)
         #expect(customSlider.resolvedPreview(currentColor: .blue, dimensions: dimensions) != nil)
@@ -166,8 +172,8 @@ import SwiftUI
     }
 
     @MainActor
-    @Test("colorSliderPreviewHidden controls whether configuration.preview is provided to styles")
-    func previewHiddenModifierSuppressesPreview() throws {
+    @Test("colorSliderPreviewVisibility controls whether configuration.preview is provided to styles")
+    func previewVisibilityModifierControlsPreview() throws {
         @MainActor
         struct PreviewPresenceStyle: ColorSliderStyle {
             func makeBody(configuration: Configuration) -> some View {
@@ -179,9 +185,9 @@ import SwiftUI
             }
         }
 
-        func centerPixel(hidden: Bool) throws -> (r: UInt8, g: UInt8) {
+        func centerPixel(visibility: Visibility) throws -> (r: UInt8, g: UInt8) {
             let view = ColorSlider(value: .constant(0.5))
-                .colorSliderPreviewHidden(hidden)
+                .colorSliderPreviewVisibility(visibility)
                 .colorSliderStyle(PreviewPresenceStyle())
                 .colorSliderDimensions(length: 10.0, thickness: 10.0)
                 .frame(width: 10.0, height: 10.0)
@@ -190,11 +196,15 @@ import SwiftUI
             return (rendered.bytes[offset], rendered.bytes[offset + 1])
         }
 
-        let hiddenPixel = try centerPixel(hidden: true)
+        let hiddenPixel = try centerPixel(visibility: .hidden)
         #expect(hiddenPixel.g > 200)
         #expect(hiddenPixel.r < 100)
 
-        let visiblePixel = try centerPixel(hidden: false)
+        let automaticPixel = try centerPixel(visibility: .automatic)
+        #expect(automaticPixel.r > 200)
+        #expect(automaticPixel.g < 100)
+
+        let visiblePixel = try centerPixel(visibility: .visible)
         #expect(visiblePixel.r > 200)
         #expect(visiblePixel.g < 100)
     }
@@ -213,7 +223,7 @@ import SwiftUI
 
         func centerPixel(for colorScheme: ColorScheme) throws -> (r: UInt8, b: UInt8) {
             let view = ColorSlider(value: .constant(0.5))
-                .colorSliderPreviewHidden()
+                .colorSliderPreviewVisibility(.hidden)
                 .colorSliderStyle(SchemeAwareStyle())
                 .colorSliderDimensions(length: 10.0, thickness: 10.0)
                 .frame(width: 10.0, height: 10.0)

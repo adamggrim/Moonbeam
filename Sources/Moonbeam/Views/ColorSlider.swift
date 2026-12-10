@@ -28,8 +28,8 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.colorSliderPreviewPosition) private var previewPosition
     @Environment(\.colorSliderPreviewSpacing) private var previewSpacing
-    @Environment(\.colorSliderPreviewHidden) private var previewHidden
-    @Environment(\.colorSliderAccessibilityPercentageHidden) private var hidePercentage
+    @Environment(\.colorSliderPreviewVisibility) private var previewVisibility
+    @Environment(\.colorSliderAccessibilityPercentageVisibility) private var percentageVisibility
     @Environment(\.colorSliderAccessibilityFormatter) private var accessibilityFormatter
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.colorSliderThumbStyle) private var thumbStyle
@@ -161,9 +161,9 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     internal func resolvedPreview(
         currentColor: Color,
         dimensions: ColorSliderDimensions,
-        isHidden: Bool = false
+        visibility: Visibility = .automatic
     ) -> ColorSliderStyleConfiguration.Preview? {
-        guard !isHidden, Preview.self != EmptyView.self else { return nil }
+        guard visibility != .hidden, Preview.self != EmptyView.self else { return nil }
         if let previewBuilder {
             return ColorSliderStyleConfiguration.Preview(previewBuilder(currentColor))
         }
@@ -258,7 +258,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             preview: resolvedPreview(
                 currentColor: currentColor,
                 dimensions: resolvedDimensions,
-                isHidden: previewHidden
+                visibility: previewVisibility
             )
         )
 
@@ -290,7 +290,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
                         value: value,
                         colorName: colorProvider.accessibilityColorName(for: value),
                         colorCount: colorCount,
-                        hidePercentage: hidePercentage,
+                        percentageVisibility: percentageVisibility,
                         formatter: accessibilityFormatter
                     )
                 )
@@ -536,11 +536,15 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         value: Double,
         colorName: String?,
         colorCount: Int,
-        hidePercentage: Bool,
+        percentageVisibility: Visibility,
         formatter: (@Sendable (Double, String?) -> String)?
     ) -> String {
         if let formatter {
             return formatter(value, colorName)
+        }
+
+        if percentageVisibility == .hidden {
+            return colorName ?? ""
         }
 
         let positionDescription: String
@@ -557,15 +561,13 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         }
 
         if let colorName {
-            if hidePercentage { return colorName }
-
             let format = ColorSpectrum.AccessibilityStrings.localized(
                 "continuous_slider_value_format",
                 defaultValue: "%1$@, %2$@"
             )
             return String(format: format, colorName, positionDescription)
         }
-        return hidePercentage ? "" : positionDescription
+        return positionDescription
     }
 }
 

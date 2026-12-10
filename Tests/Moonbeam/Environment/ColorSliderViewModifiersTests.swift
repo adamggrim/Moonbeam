@@ -39,8 +39,13 @@ import SwiftUI
         #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedTapToSeek(false, colorCount: 6) == false)
     }
 
-    @Test("Preview hidden environment defaults to false")
-    func previewHiddenDefault() {
-        #expect(EnvironmentValues().colorSliderPreviewHidden == false)
+    @Test("Preview visibility environment defaults to automatic")
+    func previewVisibilityDefault() {
+        #expect(EnvironmentValues().colorSliderPreviewVisibility == .automatic)
+    }
+
+    @Test("Accessibility percentage visibility environment defaults to automatic")
+    func accessibilityPercentageVisibilityDefault() {
+        #expect(EnvironmentValues().colorSliderAccessibilityPercentageVisibility == .automatic)
     }
 }

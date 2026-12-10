@@ -34,87 +34,29 @@ public enum ColorSliderThumbStyle: Sendable, Hashable {
     }
 }
 
-// MARK: - Environment keys
+// MARK: - Environment values
 
-private struct DimensionsKey: EnvironmentKey { static let defaultValue = ColorSliderDimensions() }
-private struct DragMinimumDistanceKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
-private struct AccessibilityStepKey: EnvironmentKey {
-    static let defaultValue: Double = ColorSliderDefaults.accessibilityStepPercentage
-}
-private struct PreviewPositionKey: EnvironmentKey { static let defaultValue: ColorSliderPreviewPosition? = nil }
-private struct PreviewSpacingKey: EnvironmentKey { static let defaultValue: CGFloat? = nil }
-private struct PreviewHiddenKey: EnvironmentKey { static let defaultValue: Bool = false }
-private struct AccessibilityPercentageHiddenKey: EnvironmentKey { static let defaultValue: Bool = false }
 private struct AccessibilityFormatterKey: EnvironmentKey {
     static let defaultValue: (@Sendable (Double, String?) -> String)? = nil
 }
-private struct ThumbStyleKey: EnvironmentKey { static let defaultValue: ColorSliderThumbStyle? = nil }
-private struct SnapToColorKey: EnvironmentKey { static let defaultValue: Bool? = nil }
-private struct RubberBandingKey: EnvironmentKey {
-    static let defaultValue: Bool? = nil
-}
-private struct TapToSeekKey: EnvironmentKey { static let defaultValue: Bool? = nil }
 
 extension EnvironmentValues {
-    public internal(set) var colorSliderThumbStyle: ColorSliderThumbStyle? {
-        get { self[ThumbStyleKey.self] }
-        set { self[ThumbStyleKey.self] = newValue }
-    }
-
-    public internal(set) var colorSliderSnapsToColor: Bool? {
-        get { self[SnapToColorKey.self] }
-        set { self[SnapToColorKey.self] = newValue }
-    }
-
-    public internal(set) var colorSliderRubberBanding: Bool? {
-        get { self[RubberBandingKey.self] }
-        set { self[RubberBandingKey.self] = newValue }
-    }
-
-    public internal(set) var colorSliderTapToSeek: Bool? {
-        get { self[TapToSeekKey.self] }
-        set { self[TapToSeekKey.self] = newValue }
-    }
+    @Entry public internal(set) var colorSliderThumbStyle: ColorSliderThumbStyle? = nil
+    @Entry public internal(set) var colorSliderSnapsToColor: Bool? = nil
+    @Entry public internal(set) var colorSliderRubberBanding: Bool? = nil
+    @Entry public internal(set) var colorSliderTapToSeek: Bool? = nil
 
     var colorSliderAccessibilityFormatter: (@Sendable (Double, String?) -> String)? {
         get { self[AccessibilityFormatterKey.self] }
         set { self[AccessibilityFormatterKey.self] = newValue }
     }
-
-    public internal(set) var colorSliderPreviewPosition: ColorSliderPreviewPosition? {
-        get { self[PreviewPositionKey.self] }
-        set { self[PreviewPositionKey.self] = newValue }
-    }
-
-    public internal(set) var colorSliderPreviewSpacing: CGFloat? {
-        get { self[PreviewSpacingKey.self] }
-        set { self[PreviewSpacingKey.self] = newValue }
-    }
-
-    public internal(set) var colorSliderPreviewHidden: Bool {
-        get { self[PreviewHiddenKey.self] }
-        set { self[PreviewHiddenKey.self] = newValue }
-    }
-
-    public internal(set) var colorSliderDimensions: ColorSliderDimensions {
-        get { self[DimensionsKey.self] }
-        set { self[DimensionsKey.self] = newValue }
-    }
-
-    var colorSliderDragMinimumDistance: CGFloat {
-        get { self[DragMinimumDistanceKey.self] }
-        set { self[DragMinimumDistanceKey.self] = newValue }
-    }
-
-    var colorSliderAccessibilityStep: Double {
-        get { self[AccessibilityStepKey.self] }
-        set { self[AccessibilityStepKey.self] = newValue }
-    }
-
-    var colorSliderAccessibilityPercentageHidden: Bool {
-        get { self[AccessibilityPercentageHiddenKey.self] }
-        set { self[AccessibilityPercentageHiddenKey.self] = newValue }
-    }
+    @Entry public internal(set) var colorSliderPreviewPosition: ColorSliderPreviewPosition? = nil
+    @Entry public internal(set) var colorSliderPreviewSpacing: CGFloat? = nil
+    @Entry public internal(set) var colorSliderPreviewVisibility: Visibility = .automatic
+    @Entry public internal(set) var colorSliderDimensions: ColorSliderDimensions = ColorSliderDimensions()
+    @Entry var colorSliderDragMinimumDistance: CGFloat = 0
+    @Entry var colorSliderAccessibilityStep: Double = ColorSliderDefaults.accessibilityStepPercentage
+    @Entry var colorSliderAccessibilityPercentageVisibility: Visibility = .automatic
 }
 
 // MARK: - View modifiers
@@ -178,15 +120,15 @@ public extension View {
             .environment(\.colorSliderPreviewSpacing, spacing)
     }
 
-    /// Determines whether the floating color preview is hidden.
-    func colorSliderPreviewHidden(_ hidden: Bool = true) -> some View {
-        environment(\.colorSliderPreviewHidden, hidden)
+    /// Sets the visibility of the floating color preview.
+    func colorSliderPreviewVisibility(_ visibility: Visibility) -> some View {
+        environment(\.colorSliderPreviewVisibility, visibility)
     }
 
-    /// Determines whether the slider announces its value as a percentage in
-    /// VoiceOver.
-    func colorSliderAccessibilityPercentageHidden(_ hidden: Bool = true) -> some View {
-        environment(\.colorSliderAccessibilityPercentageHidden, hidden)
+    /// Sets whether the slider announces its percentage or discrete position
+    /// in VoiceOver.
+    func colorSliderAccessibilityPercentageVisibility(_ visibility: Visibility) -> some View {
+        environment(\.colorSliderAccessibilityPercentageVisibility, visibility)
     }
 
     /// Sets a custom VoiceOver formatter to override default descriptions.
