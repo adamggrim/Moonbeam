@@ -268,11 +268,7 @@ private struct DefaultColorSliderStyleView: View {
                 .modifier(
                     SquashThumbModifier(
                         mainAxisOffset: configuration.thumbMainAxisOffset,
-                        bounds: configuration.thumbMainAxisBounds,
-                        thumbSize: configuration.thumbSize,
-                        axis: configuration.axis,
-                        layoutDirection: configuration.layoutDirection,
-                        maxSquash: configuration.rubberBanding ? ColorSliderDefaults.maxSquashFraction : 0,
+                        configuration: configuration,
                         hoverShape: resolvedThumbShape
                     ) { squashedSize, clampedOffset in
                         let dynamicScale: CGFloat = configuration.isDragging ? thumbDragScale : 1.0
@@ -480,11 +476,7 @@ private struct DefaultColorSliderStyleView: View {
 
 private struct SquashThumbModifier<Visual: View>: ViewModifier, Animatable {
     var mainAxisOffset: CGFloat
-    let bounds: ClosedRange<CGFloat>?
-    let thumbSize: CGSize
-    let axis: Axis
-    let layoutDirection: LayoutDirection
-    let maxSquash: CGFloat
+    let configuration: ColorSliderStyleConfiguration
     let hoverShape: AnyShape
     @ViewBuilder let visual: @MainActor (CGSize, CGFloat) -> Visual
 
@@ -494,16 +486,10 @@ private struct SquashThumbModifier<Visual: View>: ViewModifier, Animatable {
     }
 
     func body(content: Content) -> some View {
-        let state = ColorSliderLayout.thumbOuterBoundaryState(
-            mainAxisOffset: mainAxisOffset,
-            bounds: bounds,
-            thumbSize: thumbSize,
-            axis: axis,
-            maxSquash: maxSquash
-        )
-        let isRTL = layoutDirection == .rightToLeft
-        let xOffset = axis == .horizontal ? (isRTL ? -state.clampedOffset : state.clampedOffset) : 0
-        let yOffset = axis == .horizontal ? 0 : -state.clampedOffset
+        let state = configuration.thumbBoundaryState(for: mainAxisOffset)
+        let isRTL = configuration.layoutDirection == .rightToLeft
+        let xOffset = configuration.axis == .horizontal ? (isRTL ? -state.clampedOffset : state.clampedOffset) : 0
+        let yOffset = configuration.axis == .horizontal ? 0 : -state.clampedOffset
 
         content
             .overlay(alignment: state.alignment) {

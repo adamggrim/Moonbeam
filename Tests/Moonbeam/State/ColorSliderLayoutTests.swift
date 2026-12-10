@@ -623,4 +623,31 @@ import SwiftUI
         #expect(subThumb.thumbPosition(for: 0.5) == -4.0)
         #expect(subThumb.previewScaleAnchor.x == 0.5)
     }
+
+    @Test("Track size resolves main-axis length and cross-axis thickness for both orientations")
+    func resolvedTrackSize() {
+        let dimensions = ColorSliderDimensions(length: 180.0, thickness: 20.0)
+
+        let horizontal = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.5,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: nil,
+            previewSpacing: nil
+        )
+        #expect(horizontal.trackSize == CGSize(width: 180.0, height: 20.0))
+
+        let vertical = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.5,
+            axis: .vertical,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: nil,
+            previewSpacing: nil
+        )
+        #expect(vertical.trackSize == CGSize(width: 20.0, height: 180.0))
+    }
 }

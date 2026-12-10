@@ -92,17 +92,6 @@ internal struct ColorSliderLayout {
         return (overflow * limit * resistance) / (limit + resistance * overflow)
     }
 
-    /// The clamped main-axis offset, volume-conserving squashed size and
-    /// outer boundary alignment for a draggable thumb.
-    internal struct ThumbOuterBoundaryState: Equatable, Sendable {
-        let clampedOffset: CGFloat
-        let squashedSize: CGSize
-        /// The overlay alignment anchoring the thumb to the contacted outer
-        /// boundary while the opposite edge compresses inward, or `.center`
-        /// when within bounds.
-        let alignment: Alignment
-    }
-
     /// Computes outer boundary clamping, edge alignment and volume-conserving
     /// squash geometry for a main-axis thumb offset.
     internal static func thumbOuterBoundaryState(
@@ -111,12 +100,12 @@ internal struct ColorSliderLayout {
         thumbSize: CGSize,
         axis: Axis,
         maxSquash: CGFloat
-    ) -> ThumbOuterBoundaryState {
+    ) -> ColorSliderStyleConfiguration.ThumbBoundaryState {
         let restingMain = axis == .horizontal ? thumbSize.width : thumbSize.height
         let restingCross = axis == .horizontal ? thumbSize.height : thumbSize.width
 
         guard let bounds, maxSquash > 0, restingMain > 0, restingCross > 0 else {
-            return ThumbOuterBoundaryState(
+            return ColorSliderStyleConfiguration.ThumbBoundaryState(
                 clampedOffset: mainAxisOffset,
                 squashedSize: thumbSize,
                 alignment: .center
@@ -136,7 +125,7 @@ internal struct ColorSliderLayout {
             overflow = mainAxisOffset - bounds.upperBound
             alignment = axis == .horizontal ? .trailing : .top
         } else {
-            return ThumbOuterBoundaryState(
+            return ColorSliderStyleConfiguration.ThumbBoundaryState(
                 clampedOffset: mainAxisOffset,
                 squashedSize: thumbSize,
                 alignment: .center
@@ -158,7 +147,7 @@ internal struct ColorSliderLayout {
             ? CGSize(width: squashedMain, height: squashedCross)
             : CGSize(width: squashedCross, height: squashedMain)
 
-        return ThumbOuterBoundaryState(
+        return ColorSliderStyleConfiguration.ThumbBoundaryState(
             clampedOffset: clampedOffset,
             squashedSize: squashedSize,
             alignment: alignment
@@ -307,6 +296,15 @@ internal struct ColorSliderLayout {
         return maxPosition >= minPosition ? minPosition...maxPosition : nil
     }
 
+    /// The resolved size of the slider track matching `TrackView`.
+    var trackSize: CGSize {
+        CGSize(
+            width: axis == .horizontal ? resolvedLength : resolvedTrackThickness,
+            height: axis == .horizontal ? resolvedTrackThickness : resolvedLength
+        )
+    }
+
+
     /// The resting size of the thumb matching `ThumbView`.
     var thumbSize: CGSize {
         CGSize(
@@ -317,7 +315,7 @@ internal struct ColorSliderLayout {
 
     /// The outer boundary clamping and squash state for the thumb's current
     /// offset.
-    var thumbOuterBoundaryState: ThumbOuterBoundaryState {
+    var thumbOuterBoundaryState: ColorSliderStyleConfiguration.ThumbBoundaryState {
         Self.thumbOuterBoundaryState(
             mainAxisOffset: thumbOffset,
             bounds: thumbMainAxisBounds,

@@ -257,6 +257,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             axis: axis,
             layoutDirection: layoutDirection,
             thumbStyle: resolvedThumbStyle,
+            trackSize: layout.trackSize,
             thumbOffset: layout.thumbOffsetSize,
             thumbMainAxisOffset: layout.thumbOffset,
             thumbMainAxisBounds: layout.thumbMainAxisBounds,

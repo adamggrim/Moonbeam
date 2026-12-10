@@ -11,7 +11,7 @@ public enum ColorSliderPreviewPosition: Sendable, Hashable {
     case bottomTrailing
 }
 
-/// Determines the visual rendering style of the draggable thumb.
+/// Determines the rendering style of the draggable thumb.
 public enum ColorSliderThumbStyle: Sendable, Hashable {
     /// The standard solid draggable thumb shape.
     case standard

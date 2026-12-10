@@ -81,7 +81,7 @@ public enum ColorSliderDefaults {
     internal static let rubberBandResistance: CGFloat = 0.55
     /// The asymptotic maximum fraction of the thumb's main-axis length that
     /// compresses against an outer boundary.
-    internal static let maxSquashFraction: CGFloat = 0.16
+    public static let maxSquashFraction: CGFloat = 0.16
     /// The minimum interactive touch target size in points.
     public static let minimumTouchTarget: CGFloat = 44.0
 }

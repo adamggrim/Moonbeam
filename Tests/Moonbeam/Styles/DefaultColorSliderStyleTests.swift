@@ -136,6 +136,7 @@ import SwiftUI
                 axis: .horizontal,
                 layoutDirection: .leftToRight,
                 thumbStyle: .standard,
+                trackSize: CGSize(width: 100.0, height: 20.0),
                 thumbOffset: .zero,
                 thumbMainAxisOffset: 40.0,
                 thumbMainAxisBounds: 0.0...80.0,
@@ -240,6 +241,51 @@ import SwiftUI
         let lightPixel = try centerPixel(for: .light)
         #expect(lightPixel.b > 200)
         #expect(lightPixel.r < 100)
+    }
+
+    @MainActor
+    @Test("ColorSliderStyleConfiguration exposes trackSize, thumb bounds and boundary squash state to custom styles")
+    func configurationExposesGeometryAndBoundaryState() throws {
+        @MainActor
+        struct MetricsCheckingStyle: ColorSliderStyle {
+            func makeBody(configuration: Configuration) -> some View {
+                let metricsMatch = configuration.trackSize == CGSize(width: 120.0, height: 20.0)
+                    && configuration.thumbSize == CGSize(width: 20.0, height: 40.0)
+                    && configuration.thumbMainAxisBounds == 0.0...100.0
+                    && abs(configuration.thumbMainAxisOffset - 50.0) < 0.001
+                    && configuration.rubberBanding
+
+                let overshot = configuration.thumbBoundaryState(for: -12.0)
+                let restingArea = configuration.thumbSize.width * configuration.thumbSize.height
+                let boundaryMatches = overshot.clampedOffset == 0.0
+                    && overshot.alignment == .leading
+                    && overshot.squashedSize.width < configuration.thumbSize.width
+                    && abs((overshot.squashedSize.width * overshot.squashedSize.height) - restingArea) < 0.001
+
+                let disabledSquash = configuration.thumbBoundaryState(for: -12.0, maxSquash: 0.0)
+                let overrideMatches = disabledSquash.clampedOffset == -12.0
+                    && disabledSquash.squashedSize == configuration.thumbSize
+                    && disabledSquash.alignment == .center
+
+                Rectangle().fill(
+                    (metricsMatch && boundaryMatches && overrideMatches)
+                        ? Color(.sRGB, red: 0.0, green: 1.0, blue: 0.0)
+                        : Color(.sRGB, red: 1.0, green: 0.0, blue: 0.0)
+                )
+            }
+        }
+
+        let view = ColorSlider(value: .constant(0.5))
+            .colorSliderStyle(MetricsCheckingStyle())
+            .colorSliderTrackDimensions(length: 120.0, thickness: 20.0)
+            .colorSliderThumbDimensions(thickness: 20.0, length: 40.0)
+            .colorSliderRubberBanding(true)
+            .frame(width: 10.0, height: 10.0)
+
+        let rendered = try renderSRGBBytes(of: view, isOpaque: true)
+        let offset = ((rendered.height / 2) * rendered.width + (rendered.width / 2)) * 4
+        #expect(rendered.bytes[offset] < 50)
+        #expect(rendered.bytes[offset + 1] > 200)
     }
 
     @MainActor

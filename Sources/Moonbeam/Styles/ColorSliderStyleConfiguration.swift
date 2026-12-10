@@ -20,24 +20,27 @@ public struct ColorSliderStyleConfiguration {
     /// The layout direction of the view.
     public let layoutDirection: LayoutDirection
 
-    /// The resolved visual rendering style of the draggable thumb.
+    /// The rendering style of the draggable thumb.
     public let thumbStyle: ColorSliderThumbStyle
+
+    /// The size of the slider track.
+    public let trackSize: CGSize
 
     /// The calculated spatial offset for the leading edge of the draggable
     /// thumb.
     public let thumbOffset: CGSize
 
     /// The scalar main-axis offset of the draggable thumb's leading edge.
-    internal let thumbMainAxisOffset: CGFloat
+    public let thumbMainAxisOffset: CGFloat
 
     /// The resting main-axis bounds of the draggable thumb's leading edge.
-    internal let thumbMainAxisBounds: ClosedRange<CGFloat>?
+    public let thumbMainAxisBounds: ClosedRange<CGFloat>?
 
     /// The resting size of the draggable thumb.
-    internal let thumbSize: CGSize
+    public let thumbSize: CGSize
 
     /// Whether boundary rubber banding is enabled for the slider.
-    internal let rubberBanding: Bool
+    public let rubberBanding: Bool
 
     /// The calculated spatial offset for the floating color preview.
     public let previewOffset: CGSize
@@ -78,5 +81,54 @@ public struct ColorSliderStyleConfiguration {
         private let content: AnyView
         public var body: some View { content }
         internal init<V: View>(_ content: V) { self.content = AnyView(content) }
+    }
+
+    /// The clamped main-axis offset, volume-conserving squashed size and
+    /// outer boundary alignment for a draggable thumb.
+    public struct ThumbBoundaryState: Equatable, Sendable {
+        /// The thumb's main-axis offset clamped within its resting bounds.
+        public let clampedOffset: CGFloat
+        /// The thumb's volume-conserving size when compressed against an outer
+        /// boundary, or its resting size when within bounds.
+        public let squashedSize: CGSize
+        /// The overlay alignment anchoring the thumb to the contacted outer
+        /// boundary while the opposite edge compresses inward, or `.center`
+        /// when within bounds.
+        public let alignment: Alignment
+
+        /// Creates a thumb outer boundary state.
+        public init(
+            clampedOffset: CGFloat,
+            squashedSize: CGSize,
+            alignment: Alignment
+        ) {
+            self.clampedOffset = clampedOffset
+            self.squashedSize = squashedSize
+            self.alignment = alignment
+        }
+    }
+
+    /// Computes outer boundary clamping, edge alignment and volume-conserving
+    /// squash geometry for a main-axis thumb offset.
+    ///
+    /// - Parameters:
+    ///   - mainAxisOffset: The main-axis offset to evaluate. Defaults to
+    ///     `thumbMainAxisOffset`.
+    ///   - maxSquash: The asymptotic maximum squash fraction. Defaults to
+    ///     `ColorSliderDefaults.maxSquashFraction` when `rubberBanding` is
+    ///     enabled, otherwise `0`.
+    /// - Returns: The resolved outer boundary clamping and squash geometry.
+    public func thumbBoundaryState(
+        for mainAxisOffset: CGFloat? = nil,
+        maxSquash: CGFloat? = nil
+    ) -> ThumbBoundaryState {
+        let resolvedMaxSquash = maxSquash ?? (rubberBanding ? ColorSliderDefaults.maxSquashFraction : 0)
+        return ColorSliderLayout.thumbOuterBoundaryState(
+            mainAxisOffset: mainAxisOffset ?? thumbMainAxisOffset,
+            bounds: thumbMainAxisBounds,
+            thumbSize: thumbSize,
+            axis: axis,
+            maxSquash: resolvedMaxSquash
+        )
     }
 }
