@@ -113,11 +113,19 @@ public extension View {
         environment(\.colorSliderAccessibilityStep, step)
     }
 
-    /// Customizes the position and spacing of the floating color preview.
+    /// Customizes the position and optional spacing of the floating color
+    /// preview.
+    ///
+    /// When `spacing` is `nil`, preserves any spacing inherited from an
+    /// ancestor view.
     func colorSliderPreviewPosition(_ position: ColorSliderPreviewPosition, spacing: CGFloat? = nil) -> some View {
         self
             .environment(\.colorSliderPreviewPosition, position)
-            .environment(\.colorSliderPreviewSpacing, spacing)
+            .transformEnvironment(\.colorSliderPreviewSpacing) { currentSpacing in
+                if let spacing {
+                    currentSpacing = spacing
+                }
+            }
     }
 
     /// Sets the visibility of the floating color preview.
