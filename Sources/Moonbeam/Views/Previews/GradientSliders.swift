@@ -46,11 +46,8 @@ import SwiftUI
             colorProvider: gradient,
             axis: .horizontal
         )
-        .colorSliderDimensions(
-            length: 200,
-            thickness: 40,
-            previewSize: 100
-        )
+        .colorSliderTrackDimensions(length: 200, thickness: 40)
+        .colorSliderPreviewSize(100)
         .colorSliderPreviewPosition(.topLeading, spacing: 20)
     }
 }

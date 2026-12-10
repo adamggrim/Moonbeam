@@ -266,11 +266,15 @@ ColorSlider(
 
 Apply these SwiftUI environment modifiers to a single `ColorSlider` or its parent view:
 
-- `.colorSliderDimensions(length:thickness:cornerRadius:thumbThickness:thumbLength:previewSize:previewHiddenScale:thumbDragScale:)`
+- `.colorSliderTrackDimensions(length:thickness:cornerRadius:)`
+- `.colorSliderThumbDimensions(thickness:length:)`
+- `.colorSliderThumbDragScale(_:)`
 - `.colorSliderThumbStyle(_:)` *(defaults to `.colorOutline()` for hard-edge sliders, otherwise `.standard`)*
 - `.colorSliderSnapsToColor(_:)` *(defaults to `true` for `.colorOutline` hard-edge sliders)*
 - `.colorSliderRubberBanding(_:)` *(defaults to `true` for `.colorOutline` hard-edge sliders, otherwise `false`)*
 - `.colorSliderTapToSeek(_:)` *(defaults to `true` for hard-edge sliders, otherwise `false`)*
+- `.colorSliderPreviewSize(_:)`
+- `.colorSliderPreviewHiddenScale(_:)`
 - `.colorSliderPreviewPosition(_:spacing:)`
 - `.colorSliderPreviewVisibility(_:)`
 - `.colorSliderDragMinimumDistance(_:)`

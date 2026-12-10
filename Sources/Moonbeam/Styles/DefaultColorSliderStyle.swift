@@ -238,6 +238,8 @@ private struct DefaultColorSliderStyleView: View {
     let configuration: ColorSliderStyleConfiguration
 
     @Environment(\.colorSliderDimensions) private var dimensions
+    @Environment(\.colorSliderThumbDragScale) private var thumbDragScale
+    @Environment(\.colorSliderPreviewHiddenScale) private var previewHiddenScale
     @Environment(\.controlSize) private var controlSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -273,7 +275,7 @@ private struct DefaultColorSliderStyleView: View {
                         maxSquash: configuration.rubberBanding ? ColorSliderDefaults.maxSquashFraction : 0,
                         hoverShape: resolvedThumbShape
                     ) { squashedSize, clampedOffset in
-                        let dynamicScale: CGFloat = configuration.isDragging ? dimensions.thumbDragScale : 1.0
+                        let dynamicScale: CGFloat = configuration.isDragging ? thumbDragScale : 1.0
 
                         Group {
                             switch configuration.thumbStyle {
@@ -362,7 +364,7 @@ private struct DefaultColorSliderStyleView: View {
                         .animation(resolvedAnimation) { content in
                             content
                                 .scaleEffect(
-                                    configuration.isDragging ? 1.0 : dimensions.previewHiddenScale,
+                                    (!configuration.isDragging) ? previewHiddenScale : 1.0,
                                     anchor: configuration.previewScaleAnchor
                                 )
                                 .opacity((!configuration.isDragging) ? 0.0 : 1.0)

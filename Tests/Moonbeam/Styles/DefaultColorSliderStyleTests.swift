@@ -189,7 +189,7 @@ import SwiftUI
             let view = ColorSlider(value: .constant(0.5))
                 .colorSliderPreviewVisibility(visibility)
                 .colorSliderStyle(PreviewPresenceStyle())
-                .colorSliderDimensions(length: 10.0, thickness: 10.0)
+                .colorSliderTrackDimensions(length: 10.0, thickness: 10.0)
                 .frame(width: 10.0, height: 10.0)
             let rendered = try renderSRGBBytes(of: view, isOpaque: true)
             let offset = ((rendered.height / 2) * rendered.width + (rendered.width / 2)) * 4
@@ -225,7 +225,7 @@ import SwiftUI
             let view = ColorSlider(value: .constant(0.5))
                 .colorSliderPreviewVisibility(.hidden)
                 .colorSliderStyle(SchemeAwareStyle())
-                .colorSliderDimensions(length: 10.0, thickness: 10.0)
+                .colorSliderTrackDimensions(length: 10.0, thickness: 10.0)
                 .frame(width: 10.0, height: 10.0)
                 .environment(\.colorScheme, colorScheme)
             let rendered = try renderSRGBBytes(of: view, isOpaque: true)

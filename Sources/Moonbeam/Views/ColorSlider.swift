@@ -43,6 +43,8 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     public var axis: Axis
     /// A callback invoked when editing begins (`true`) and ends (`false`).
     public var onEditingChanged: (Bool) -> Void
+    /// An optional binding synchronized with the slider's resolved color.
+    private var selection: Binding<Color>?
     /// The closure for building a custom floating color preview from the
     /// slider's resolved current color, if provided.
     private var previewBuilder: (@MainActor (Color) -> Preview)?
@@ -53,7 +55,10 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     /// `ColorGradient` or `HardEdgeColors`.
     ///
     /// - Parameters:
-    ///   - value: A binding to the slider's normalized position (0.0 to 1.0).
+    ///   - value: A binding to the slider's value within `bounds`.
+    ///   - bounds: The range of valid values. Defaults to `0...1`.
+    ///   - selection: An optional binding that receives the slider's resolved
+    ///     color whenever the value or environment changes.
     ///   - colorProvider: The source defining the color calculations and
     ///     rendering.
     ///   - label: A localized string key used for VoiceOver accessibility.
@@ -63,15 +68,18 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     ///   - onEditingChanged: A callback for when editing begins and ends.
     ///   - preview: A view builder that receives the slider's resolved current
     ///     color and creates a floating color preview.
-    public init(
-        value: Binding<Double>,
+    public init<V: BinaryFloatingPoint & Sendable>(
+        value: Binding<V>,
+        in bounds: ClosedRange<V> = 0...1,
+        selection: Binding<Color>? = nil,
         colorProvider: Source,
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
         onEditingChanged: @escaping (Bool) -> Void = { _ in },
         @ViewBuilder preview: @escaping @MainActor (Color) -> Preview
     ) {
-        self._value = value
+        self._value = Self.normalizedBinding(for: value, in: bounds)
+        self.selection = selection
         self.colorProvider = colorProvider
         self.label = label
         self.axis = axis
@@ -82,6 +90,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     /// Internal initializer to support cross-file convenience initializers.
     internal init(
         value: Binding<Double>,
+        selection: Binding<Color>?,
         colorProvider: Source,
         label: LocalizedStringKey,
         axis: Axis,
@@ -89,11 +98,40 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         previewBuilder: (@MainActor (Color) -> Preview)?
     ) {
         self._value = value
+        self.selection = selection
         self.colorProvider = colorProvider
         self.label = label
         self.axis = axis
         self.onEditingChanged = onEditingChanged
         self.previewBuilder = previewBuilder
+    }
+
+    /// Converts a `value` between `bounds` and a clamped `0.0...1.0` `Double`
+    /// binding.
+    nonisolated internal static func normalizedBinding<V: BinaryFloatingPoint & Sendable>(
+        for value: Binding<V>,
+        in bounds: ClosedRange<V>
+    ) -> Binding<Double> {
+        let lower = Double(bounds.lowerBound)
+        let upper = Double(bounds.upperBound)
+
+        if lower == 0.0, upper == 1.0, let direct = value as? Binding<Double> {
+            return direct
+        }
+
+        let span = upper - lower
+        return Binding(
+            get: {
+                guard span > 0 else { return 0.0 }
+                let normalized = (Double(value.wrappedValue) - lower) / span
+                return min(max(normalized, 0.0), 1.0)
+            },
+            set: { newNormalized, transaction in
+                let clamped = min(max(newNormalized, 0.0), 1.0)
+                let mapped = V(lower + clamped * span)
+                value.transaction(transaction).wrappedValue = mapped
+            }
+        )
     }
 
     private var colorCount: Int {
@@ -267,6 +305,11 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             .transaction(value: value) { transaction in
                 if sliderState.isDragging || reduceMotion {
                     transaction.animation = nil
+                }
+            }
+            .onChange(of: currentColor, initial: true) { _, newColor in
+                if let selection, selection.wrappedValue != newColor {
+                    selection.wrappedValue = newColor
                 }
             }
             .onChange(of: isGestureActive) { _, isActive in

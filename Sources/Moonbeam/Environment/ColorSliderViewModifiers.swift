@@ -53,6 +53,8 @@ extension EnvironmentValues {
     @Entry public internal(set) var colorSliderPreviewPosition: ColorSliderPreviewPosition? = nil
     @Entry public internal(set) var colorSliderPreviewSpacing: CGFloat? = nil
     @Entry public internal(set) var colorSliderPreviewVisibility: Visibility = .automatic
+    @Entry public internal(set) var colorSliderPreviewHiddenScale: CGFloat = ColorSliderDefaults.previewHiddenScale
+    @Entry public internal(set) var colorSliderThumbDragScale: CGFloat = ColorSliderDefaults.thumbDragScale
     @Entry public internal(set) var colorSliderDimensions: ColorSliderDimensions = ColorSliderDimensions()
     @Entry var colorSliderDragMinimumDistance: CGFloat = 0
     @Entry var colorSliderAccessibilityStep: Double = ColorSliderDefaults.accessibilityStepPercentage
@@ -62,43 +64,62 @@ extension EnvironmentValues {
 // MARK: - View modifiers
 
 public extension View {
-    /// Customizes the layout dimensions of the color slider.
+    /// Customizes the track geometry of the color slider.
     ///
     /// Only non-`nil` parameters override values inherited from ancestor views.
     ///
     /// - Parameters:
     ///   - length: The length of the slider track along the main axis.
-    ///   - thickness: The thickness of the cross axis.
+    ///   - thickness: The thickness of the slider track along the cross axis.
     ///   - cornerRadius: The corner radius of the slider track.
-    ///   - thumbThickness: The thickness of the draggable thumb.
-    ///   - thumbLength: The length of the draggable thumb.
-    ///   - previewSize: The width and height of the floating color preview.
-    ///   - previewHiddenScale: The scale of the preview when not actively being
-    ///     dragged.
-    ///   - thumbDragScale: The scale applied to the thumb during an active
-    ///     drag.
-    func colorSliderDimensions(
+    func colorSliderTrackDimensions(
         length: CGFloat? = nil,
         thickness: CGFloat? = nil,
-        cornerRadius: CGFloat? = nil,
-        thumbThickness: CGFloat? = nil,
-        thumbLength: CGFloat? = nil,
-        previewSize: CGFloat? = nil,
-        previewHiddenScale: CGFloat? = nil,
-        thumbDragScale: CGFloat? = nil
+        cornerRadius: CGFloat? = nil
     ) -> some View {
         transformEnvironment(\.colorSliderDimensions) { dimensions in
             dimensions.merge(
                 length: length,
                 thickness: thickness,
-                cornerRadius: cornerRadius,
-                thumbThickness: thumbThickness,
-                thumbLength: thumbLength,
-                previewSize: previewSize,
-                previewHiddenScale: previewHiddenScale,
-                thumbDragScale: thumbDragScale
+                cornerRadius: cornerRadius
             )
         }
+    }
+
+    /// Customizes the dimensions of the draggable slider thumb.
+    ///
+    /// Only non-`nil` parameters override values inherited from ancestor views.
+    ///
+    /// - Parameters:
+    ///   - thickness: The thickness of the thumb along the main axis.
+    ///   - length: The length of the thumb along the cross axis.
+    func colorSliderThumbDimensions(
+        thickness: CGFloat? = nil,
+        length: CGFloat? = nil
+    ) -> some View {
+        transformEnvironment(\.colorSliderDimensions) { dimensions in
+            dimensions.merge(
+                thumbThickness: thickness,
+                thumbLength: length
+            )
+        }
+    }
+
+    /// Sets the scale applied to the thumb during an active drag interaction.
+    func colorSliderThumbDragScale(_ scale: CGFloat) -> some View {
+        environment(\.colorSliderThumbDragScale, scale)
+    }
+
+    /// Sets the width and height of the floating color preview.
+    func colorSliderPreviewSize(_ size: CGFloat) -> some View {
+        transformEnvironment(\.colorSliderDimensions) { dimensions in
+            dimensions.merge(previewSize: size)
+        }
+    }
+
+    /// Sets the scale of the floating color preview when it is hidden.
+    func colorSliderPreviewHiddenScale(_ scale: CGFloat) -> some View {
+        environment(\.colorSliderPreviewHiddenScale, scale)
     }
 
     /// Customizes the minimum distance to drag the thumb before the slider

@@ -50,9 +50,8 @@ import SwiftUI
         var dimensions = ColorSliderDimensions(
             length: 200.0,
             thickness: 24.0,
-            previewSize: 60.0,
-            previewHiddenScale: 0.5,
-            thumbDragScale: 1.25
+            thumbLength: 40.0,
+            previewSize: 60.0
         )
 
         dimensions.merge(thickness: 32.0, cornerRadius: 8.0)
@@ -60,8 +59,7 @@ import SwiftUI
         #expect(dimensions.length == 200.0)
         #expect(dimensions.thickness == 32.0)
         #expect(dimensions.cornerRadius == 8.0)
+        #expect(dimensions.thumbLength == 40.0)
         #expect(dimensions.previewSize == 60.0)
-        #expect(dimensions.previewHiddenScale == 0.5)
-        #expect(dimensions.thumbDragScale == 1.25)
     }
 }

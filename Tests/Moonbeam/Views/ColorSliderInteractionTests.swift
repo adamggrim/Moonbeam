@@ -62,4 +62,47 @@ import Testing
         #expect(Slider.jumpToBoundary(0.0, colorCount: 4, shouldSnapToColor: true) == 0.125)
         #expect(Slider.jumpToBoundary(1.0, colorCount: 4, shouldSnapToColor: true) == 0.875)
     }
+
+    @MainActor
+    @Test("Range bindings normalize and denormalize floating-point values across custom bounds")
+    func customRangeBindings() {
+        var degrees: Double = 90.0
+        let degreesBinding = Binding(get: { degrees }, set: { degrees = $0 })
+        let normalizedDegrees = Slider.normalizedBinding(for: degreesBinding, in: 0.0...360.0)
+
+        #expect(abs(normalizedDegrees.wrappedValue - 0.25) < 0.0001)
+        normalizedDegrees.wrappedValue = 0.75
+        #expect(abs(degrees - 270.0) < 0.0001)
+        normalizedDegrees.wrappedValue = 1.5
+        #expect(degrees == 360.0)
+        normalizedDegrees.wrappedValue = -0.5
+        #expect(degrees == 0.0)
+
+        var offset: CGFloat = 0.0
+        let offsetBinding = Binding(get: { offset }, set: { offset = $0 })
+        let normalizedOffset = Slider.normalizedBinding(for: offsetBinding, in: -10.0...10.0)
+
+        #expect(abs(normalizedOffset.wrappedValue - 0.5) < 0.0001)
+        normalizedOffset.wrappedValue = 0.0
+        #expect(offset == -10.0)
+        normalizedOffset.wrappedValue = 1.0
+        #expect(offset == 10.0)
+
+        var degenerate: Float = 5.0
+        let degenerateBinding = Binding(get: { degenerate }, set: { degenerate = $0 })
+        let normalizedDegenerate = Slider.normalizedBinding(for: degenerateBinding, in: 5.0...5.0)
+        #expect(normalizedDegenerate.wrappedValue == 0.0)
+        normalizedDegenerate.wrappedValue = 0.8
+        #expect(degenerate == 5.0)
+
+        var selectedColor: Color = .clear
+        let selectionBinding = Binding(get: { selectedColor }, set: { selectedColor = $0 })
+        let slider = ColorSlider(
+            value: degreesBinding,
+            in: 0.0...360.0,
+            selection: selectionBinding,
+            colorProvider: .oklch
+        )
+        #expect(slider.value == 0.0)
+    }
 }

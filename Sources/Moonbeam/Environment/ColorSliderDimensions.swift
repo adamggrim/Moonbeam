@@ -27,13 +27,6 @@ public struct ColorSliderDimensions: Sendable, Hashable {
     /// to the native control size.
     public var previewSize: CGFloat? = nil
 
-    /// The scale of the floating color preview when it is hidden and not
-    /// actively being dragged.
-    public var previewHiddenScale: CGFloat = ColorSliderDefaults.previewHiddenScale
-
-    /// The scale applied to the thumb during an active drag interaction.
-    public var thumbDragScale: CGFloat = ColorSliderDefaults.thumbDragScale
-
     /// Initializes layout dimensions for a color slider.
     public init(
         length: CGFloat? = nil,
@@ -41,9 +34,7 @@ public struct ColorSliderDimensions: Sendable, Hashable {
         cornerRadius: CGFloat? = nil,
         thumbThickness: CGFloat? = nil,
         thumbLength: CGFloat? = nil,
-        previewSize: CGFloat? = nil,
-        previewHiddenScale: CGFloat = ColorSliderDefaults.previewHiddenScale,
-        thumbDragScale: CGFloat = ColorSliderDefaults.thumbDragScale
+        previewSize: CGFloat? = nil
     ) {
         self.length = length
         self.thickness = thickness
@@ -51,8 +42,6 @@ public struct ColorSliderDimensions: Sendable, Hashable {
         self.thumbThickness = thumbThickness
         self.thumbLength = thumbLength
         self.previewSize = previewSize
-        self.previewHiddenScale = previewHiddenScale
-        self.thumbDragScale = thumbDragScale
     }
 
     /// Calculates the resolved track thickness, falling back to the control
@@ -110,9 +99,7 @@ public struct ColorSliderDimensions: Sendable, Hashable {
         cornerRadius: CGFloat? = nil,
         thumbThickness: CGFloat? = nil,
         thumbLength: CGFloat? = nil,
-        previewSize: CGFloat? = nil,
-        previewHiddenScale: CGFloat? = nil,
-        thumbDragScale: CGFloat? = nil
+        previewSize: CGFloat? = nil
     ) {
         if let length { self.length = length }
         if let thickness { self.thickness = thickness }
@@ -120,7 +107,5 @@ public struct ColorSliderDimensions: Sendable, Hashable {
         if let thumbThickness { self.thumbThickness = thumbThickness }
         if let thumbLength { self.thumbLength = thumbLength }
         if let previewSize { self.previewSize = previewSize }
-        if let previewHiddenScale { self.previewHiddenScale = previewHiddenScale }
-        if let thumbDragScale { self.thumbDragScale = thumbDragScale }
     }
 }

@@ -101,7 +101,7 @@ import SwiftUI
             axis: .horizontal
         )
         .colorSliderStyle(.automatic.thumbShape(Circle()))
-        .colorSliderDimensions(thumbLength: 25)
+        .colorSliderThumbDimensions(length: 25)
     }
 }
 
@@ -118,7 +118,7 @@ import SwiftUI
             axis: .vertical
         )
         .colorSliderStyle(.automatic.thumbShape(Circle()))
-        .colorSliderDimensions(thumbLength: 25)
+        .colorSliderThumbDimensions(length: 25)
     }
 }
 
