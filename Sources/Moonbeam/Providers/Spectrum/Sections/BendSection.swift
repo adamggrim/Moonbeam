@@ -5,7 +5,7 @@ public extension ColorSpectrum {
     /// bends toward a target value across a hue range.
     struct BendSection: Sendable, Hashable {
         /// The easing profile of a bend section.
-        public enum Kind: Sendable, Hashable {
+        internal enum Kind: Sendable, Hashable {
             /// Fades smoothly from or into the start or end edge of a spectrum.
             case oneWay
             /// Peaks in the middle of a hue range and returns to the baseline.
@@ -13,7 +13,7 @@ public extension ColorSpectrum {
         }
 
         /// The easing profile of the bend section.
-        public let kind: Kind
+        internal let kind: Kind
         /// The starting hue of the bend section, normalized from 0.0 to 1.0.
         public let startHue: Double
         /// The ending hue of the bend section, normalized from 0.0 to 1.0.
@@ -28,7 +28,7 @@ public extension ColorSpectrum {
         }
 
         /// Initializes a bend section.
-        public init(kind: Kind, startHue: Double, endHue: Double, target: Double) {
+        internal init(kind: Kind, startHue: Double, endHue: Double, target: Double) {
             self.kind = kind
             self.startHue = startHue
             self.endHue = endHue
