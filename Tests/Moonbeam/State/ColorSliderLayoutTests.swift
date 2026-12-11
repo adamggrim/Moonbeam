@@ -681,4 +681,14 @@ import SwiftUI
         )
         #expect(vertical.trackSize == CGSize(width: 20.0, height: 180.0))
     }
+
+    @Test("clampedValue maps NaN to 0.0 and clamps infinities and out-of-range values to [0, 1]")
+    func clampedValueEdgeCases() {
+        #expect(ColorSliderLayout.clampedValue(.nan) == 0.0)
+        #expect(ColorSliderLayout.clampedValue(-.infinity) == 0.0)
+        #expect(ColorSliderLayout.clampedValue(.infinity) == 1.0)
+        #expect(ColorSliderLayout.clampedValue(-0.25) == 0.0)
+        #expect(ColorSliderLayout.clampedValue(0.4) == 0.4)
+        #expect(ColorSliderLayout.clampedValue(1.25) == 1.0)
+    }
 }

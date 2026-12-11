@@ -174,8 +174,8 @@ internal struct ColorSliderLayout {
         guard let bounds = thumbMainAxisBounds else {
             return collapsedThumbPosition
         }
-        let clampedValue = Self.clampedValue(normalizedValue)
-        let trackPosition = CGFloat(clampedValue) * resolvedLength
+        let clamped = Self.clampedValue(normalizedValue)
+        let trackPosition = CGFloat(clamped) * resolvedLength
         return min(
             max(trackPosition - halfThumbThickness, bounds.lowerBound),
             bounds.upperBound

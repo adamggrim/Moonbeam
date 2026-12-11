@@ -58,7 +58,7 @@ import SwiftUI
         #expect(inlineShadowStyle.previewShadow == DefaultColorSliderStyle.Shadow(color: .blue, radius: 6))
     }
 
-@MainActor
+    @MainActor
     @Test("ColorSlider omits preview when hidden and passes currentColor to custom preview builders")
     func colorSliderPreviewResolution() {
         @MainActor final class ColorBox { var colors: [Color] = [] }
@@ -206,42 +206,42 @@ import SwiftUI
         #expect(automaticPixel.g < 100)
 
         let visiblePixel = try centerPixel(visibility: .visible)
-            #expect(visiblePixel.r > 200)
-            #expect(visiblePixel.g < 100)
+        #expect(visiblePixel.r > 200)
+        #expect(visiblePixel.g < 100)
+    }
+
+    @MainActor
+    @Test("DefaultColorSliderStyle renders idle preview only when visibility is .visible")
+    func defaultStyleRendersAlwaysVisiblePreview() throws {
+        let red = Color(.sRGB, red: 1.0, green: 0.0, blue: 0.0)
+        let provider = ColorGradient(colors: [red, red], colorSpace: .rgb, gamut: .sRGB)
+        let style = DefaultColorSliderStyle.automatic
+            .thumbFill(.clear)
+            .thumbShadow(nil)
+            .liquidGlassThumb(.disabled)
+            .previewShadow(nil)
+
+        func previewCenterPixel(visibility: Visibility) throws -> (r: UInt8, a: UInt8) {
+            let view = ColorSlider(value: .constant(0.5), colorProvider: provider)
+                .colorSliderStyle(style)
+                .colorSliderTrackDimensions(length: 100.0, thickness: 20.0)
+                .colorSliderThumbDimensions(thickness: 20.0, length: 20.0)
+                .colorSliderPreviewSize(20.0)
+                .colorSliderPreviewPosition(.topLeading, spacing: 10.0)
+                .colorSliderPreviewVisibility(visibility)
+                .padding(40.0)
+            let rendered = try renderSRGBBytes(of: view, isOpaque: false)
+            let offset = (20 * rendered.width + 90) * 4
+            return (rendered.bytes[offset], rendered.bytes[offset + 3])
         }
 
-        @MainActor
-        @Test("DefaultColorSliderStyle renders idle preview only when visibility is .visible")
-        func defaultStyleRendersAlwaysVisiblePreview() throws {
-            let red = Color(.sRGB, red: 1.0, green: 0.0, blue: 0.0)
-            let provider = ColorGradient(colors: [red, red], colorSpace: .rgb, gamut: .sRGB)
-            let style = DefaultColorSliderStyle.automatic
-                .thumbFill(.clear)
-                .thumbShadow(nil)
-                .liquidGlassThumb(.disabled)
-                .previewShadow(nil)
+        let automaticIdle = try previewCenterPixel(visibility: .automatic)
+        #expect(automaticIdle.a == 0)
 
-            func previewCenterPixel(visibility: Visibility) throws -> (r: UInt8, a: UInt8) {
-                let view = ColorSlider(value: .constant(0.5), colorProvider: provider)
-                    .colorSliderStyle(style)
-                    .colorSliderTrackDimensions(length: 100.0, thickness: 20.0)
-                    .colorSliderThumbDimensions(thickness: 20.0, length: 20.0)
-                    .colorSliderPreviewSize(20.0)
-                    .colorSliderPreviewPosition(.topLeading, spacing: 10.0)
-                    .colorSliderPreviewVisibility(visibility)
-                    .padding(40.0)
-                let rendered = try renderSRGBBytes(of: view, isOpaque: false)
-                let offset = (20 * rendered.width + 90) * 4
-                return (rendered.bytes[offset], rendered.bytes[offset + 3])
-            }
-
-            let automaticIdle = try previewCenterPixel(visibility: .automatic)
-            #expect(automaticIdle.a == 0)
-
-            let visibleIdle = try previewCenterPixel(visibility: .visible)
-            #expect(visibleIdle.a > 200)
-            #expect(visibleIdle.r > 200)
-        }
+        let visibleIdle = try previewCenterPixel(visibility: .visible)
+        #expect(visibleIdle.a > 200)
+        #expect(visibleIdle.r > 200)
+    }
 
     @MainActor
     @Test("Custom ColorSliderStyle reads DynamicProperty values from the environment")
