@@ -16,9 +16,9 @@ internal struct ColorSliderLayout {
     var colorCount: Int = 0
     var allowsRubberBanding: Bool = false
 
-    var resolvedLength: CGFloat { max(dimensions.length ?? 0, 0) }
+    var resolvedLength: CGFloat { dimensions.sanitizedLength ?? 0 }
     var resolvedTrackThickness: CGFloat { dimensions.resolvedTrackThickness(for: controlSize) }
-    var resolvedPreviewSize: CGFloat { dimensions.previewSize ?? ColorSliderDefaults.previewSize(for: controlSize) }
+    var resolvedPreviewSize: CGFloat { dimensions.resolvedPreviewSize(for: controlSize) }
 
     /// The thumb thickness along the slider's main axis.
     ///
@@ -27,12 +27,14 @@ internal struct ColorSliderLayout {
     var resolvedThumbThickness: CGFloat {
         switch thumbStyle {
         case .colorOutline(let lineWidth, let padding):
+            let safeLineWidth = ColorSliderDimensions.sanitized(lineWidth)
+            let safePadding = ColorSliderDimensions.sanitized(padding)
             let blockWidth = colorCount > 0
                 ? (resolvedLength / CGFloat(colorCount))
-                : (dimensions.thumbThickness ?? resolvedTrackThickness)
-            return blockWidth + (padding * 2) + lineWidth
+                : (dimensions.sanitizedThumbThickness ?? resolvedTrackThickness)
+            return blockWidth + (safePadding * 2) + safeLineWidth
         case .standard:
-            return dimensions.thumbThickness ?? resolvedTrackThickness
+            return dimensions.sanitizedThumbThickness ?? resolvedTrackThickness
         }
     }
 
@@ -68,7 +70,9 @@ internal struct ColorSliderLayout {
     var mainAxisThumbInset: CGFloat {
         switch thumbStyle {
         case .colorOutline(let lineWidth, let padding):
-            return -(padding + (lineWidth / 2))
+            let safeLineWidth = ColorSliderDimensions.sanitized(lineWidth)
+            let safePadding = ColorSliderDimensions.sanitized(padding)
+            return -(safePadding + (safeLineWidth / 2))
         case .standard:
             return (resolvedTrackThickness - resolvedThumbThickness) / 2
         }

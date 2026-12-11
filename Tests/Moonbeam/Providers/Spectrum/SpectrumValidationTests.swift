@@ -78,4 +78,20 @@ import Foundation
         #expect(validated.start.first?.color == .white)
         #expect(validated.start.first?.fraction == 0.15)
     }
+
+    @Test("Filter out bend sections with non-finite hues or target values")
+    func nonFiniteBendsFiltered() {
+        let bends: [ColorSpectrum.BendSection] = [
+            .oneWay(startHue: .nan, endHue: 0.2, target: 0.5),
+            .twoWay(startHue: 0.1, endHue: .infinity, target: 0.5),
+            .oneWay(startHue: 0.2, endHue: 0.4, target: -.infinity),
+            .oneWay(startHue: 0.2, endHue: 0.4, target: .nan),
+            .twoWay(startHue: 0.3, endHue: 0.6, target: 0.7)
+        ]
+
+        let validated = validateBends(bends, name: "HSB Saturation")
+
+        #expect(validated.count == 1)
+        #expect(validated.first == .twoWay(startHue: 0.3, endHue: 0.6, target: 0.7))
+    }
 }

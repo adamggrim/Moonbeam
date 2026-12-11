@@ -20,6 +20,13 @@ internal func validateBends(
     var validBends: [ColorSpectrum.BendSection] = []
 
     for bend in bends {
+        guard bend.startHue.isFinite, bend.endHue.isFinite, bend.targetValue.isFinite else {
+            MoonbeamTelemetry.reportNonFatalError(
+                "Moonbeam: \(name) contains a bend section with non-finite values. Ignoring invalid bend."
+            )
+            continue
+        }
+
         let minBend = min(bend.startHue, bend.endHue)
         let maxBend = max(bend.startHue, bend.endHue)
 

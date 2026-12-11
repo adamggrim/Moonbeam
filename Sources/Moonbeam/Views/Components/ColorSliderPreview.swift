@@ -22,7 +22,7 @@ public struct ColorSliderPreview: View {
     }
 
     public var body: some View {
-        let size = dimensions.previewSize ?? ColorSliderDefaults.previewSize(for: controlSize)
+        let size = dimensions.resolvedPreviewSize(for: controlSize)
         Rectangle()
             .fill(currentColor)
             .frame(width: size, height: size)

@@ -378,7 +378,7 @@ private struct DefaultColorSliderStyleView: View {
 
     private var resolvedTrackShape: AnyShape {
         if let shape = style.trackShape { return shape }
-        if let radius = dimensions.cornerRadius {
+        if let radius = dimensions.sanitizedCornerRadius {
             return AnyShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         } else {
             return AnyShape(Capsule(style: .continuous))
@@ -410,9 +410,10 @@ private struct DefaultColorSliderStyleView: View {
     ) -> UnevenRoundedRectangle {
         let colorCount = configuration.colorCount
         let value = normalizedValue ?? configuration.value
-        let baseRadius = dimensions.cornerRadius ?? (dimensions.resolvedTrackThickness(for: controlSize) / 2)
-        let strokeWidth = style.thumbStroke?.lineWidth ?? lineWidth
-        let radius = baseRadius + padding + (strokeWidth / 2)
+        let baseRadius = dimensions.sanitizedCornerRadius ?? (dimensions.resolvedTrackThickness(for: controlSize) / 2)
+        let strokeWidth = ColorSliderDimensions.sanitized(style.thumbStroke?.lineWidth ?? lineWidth)
+        let safePadding = ColorSliderDimensions.sanitized(padding)
+        let radius = baseRadius + safePadding + (strokeWidth / 2)
 
         if colorCount <= 1 {
             return UnevenRoundedRectangle(
@@ -463,7 +464,7 @@ private struct DefaultColorSliderStyleView: View {
     }
 
     private var resolvedPreviewSize: CGFloat {
-        dimensions.previewSize ?? ColorSliderDefaults.previewSize(for: controlSize)
+        dimensions.resolvedPreviewSize(for: controlSize)
     }
 
     private var resolvedPreviewShape: AnyShape {

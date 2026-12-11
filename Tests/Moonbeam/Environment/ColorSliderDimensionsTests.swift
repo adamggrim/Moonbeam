@@ -62,4 +62,55 @@ import SwiftUI
         #expect(dimensions.thumbLength == 40.0)
         #expect(dimensions.previewSize == 60.0)
     }
+
+    @Test("Negative and non-finite explicit dimensions clamp to zero")
+    func negativeAndNonFiniteDimensionsClampToZero() {
+        let negative = ColorSliderDimensions(
+            length: -100.0,
+            thickness: -12.0,
+            cornerRadius: -4.0,
+            thumbThickness: -8.0,
+            thumbLength: -20.0,
+            previewSize: -40.0
+        )
+
+        #expect(negative.sanitizedLength == 0.0)
+        #expect(negative.sanitizedCornerRadius == 0.0)
+        #expect(negative.sanitizedThumbThickness == 0.0)
+        #expect(negative.resolvedTrackThickness(for: .regular) == 0.0)
+        #expect(negative.resolvedThumbLength(for: .regular) == 0.0)
+        #expect(negative.resolvedCrossAxisLength(for: .regular) == 0.0)
+        #expect(negative.resolvedPreviewSize(for: .regular) == 0.0)
+
+        let nonFinite = ColorSliderDimensions(
+            length: .nan,
+            thickness: .infinity,
+            cornerRadius: -.infinity,
+            thumbThickness: .nan,
+            thumbLength: .infinity,
+            previewSize: .nan
+        )
+
+        #expect(nonFinite.sanitizedLength == 0.0)
+        #expect(nonFinite.sanitizedCornerRadius == 0.0)
+        #expect(nonFinite.sanitizedThumbThickness == 0.0)
+        #expect(nonFinite.resolvedTrackThickness(for: .regular) == 0.0)
+        #expect(nonFinite.resolvedThumbLength(for: .regular) == 0.0)
+        #expect(nonFinite.resolvedCrossAxisLength(for: .regular) == 0.0)
+        #expect(nonFinite.resolvedPreviewSize(for: .regular) == 0.0)
+
+        let validTrack = ColorSliderDimensions(thickness: 20.0)
+        #expect(
+            validTrack.resolvedThumbLength(
+                for: .regular,
+                thumbStyle: .colorOutline(lineWidth: -3.0, padding: .nan)
+            ) == 20.0
+        )
+        #expect(
+            validTrack.resolvedCrossAxisLength(
+                for: .regular,
+                thumbStyle: .colorOutline(lineWidth: .infinity, padding: -4.0)
+            ) == 20.0
+        )
+    }
 }

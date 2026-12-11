@@ -343,8 +343,8 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             .accessibilityAdjustableAction(accessibilityAdjust)
             .accessibilityLabel(label)
             .frame(
-                width: axis == .vertical ? resolvedCrossAxisLength : dimensions.length,
-                height: axis == .horizontal ? resolvedCrossAxisLength : dimensions.length
+                width: axis == .vertical ? resolvedCrossAxisLength : dimensions.sanitizedLength,
+                height: axis == .horizontal ? resolvedCrossAxisLength : dimensions.sanitizedLength
             )
             .frame(
                 maxWidth: axis == .horizontal && dimensions.length == nil ? .infinity : nil,

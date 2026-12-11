@@ -44,13 +44,42 @@ public struct ColorSliderDimensions: Sendable, Hashable {
         self.previewSize = previewSize
     }
 
+    /// Clamps a dimension to a finite, non-negative value, mapping negative or
+    /// non-finite inputs to `0`.
+    internal static func sanitized(_ value: CGFloat) -> CGFloat {
+        guard value.isFinite else { return 0 }
+        return max(value, 0)
+    }
+
+    internal var sanitizedLength: CGFloat? {
+        length.map(Self.sanitized)
+    }
+
+    internal var sanitizedCornerRadius: CGFloat? {
+        cornerRadius.map(Self.sanitized)
+    }
+
+    internal var sanitizedThumbThickness: CGFloat? {
+        thumbThickness.map(Self.sanitized)
+    }
+
+    internal func resolvedPreviewSize(for controlSize: ControlSize) -> CGFloat {
+        if let previewSize {
+            return Self.sanitized(previewSize)
+        }
+        return ColorSliderDefaults.previewSize(for: controlSize)
+    }
+
     /// Calculates the resolved track thickness, falling back to the control
     /// size default if there is no provided thickness.
     ///
     /// - Parameter controlSize: The active control size from the environment.
     /// - Returns: The resolved track thickness in points.
     public func resolvedTrackThickness(for controlSize: ControlSize) -> CGFloat {
-        thickness ?? ColorSliderDefaults.trackThickness(for: controlSize)
+        if let thickness {
+            return Self.sanitized(thickness)
+        }
+        return ColorSliderDefaults.trackThickness(for: controlSize)
     }
 
     /// Calculates the resolved thumb length along the cross axis.
@@ -69,9 +98,14 @@ public struct ColorSliderDimensions: Sendable, Hashable {
     ) -> CGFloat {
         switch thumbStyle {
         case .colorOutline(let lineWidth, let padding):
-            return resolvedTrackThickness(for: controlSize) + (padding * 2) + lineWidth
+            let safeLineWidth = Self.sanitized(lineWidth)
+            let safePadding = Self.sanitized(padding)
+            return resolvedTrackThickness(for: controlSize) + (safePadding * 2) + safeLineWidth
         case .standard:
-            return thumbLength ?? (resolvedTrackThickness(for: controlSize) * 2)
+            if let thumbLength {
+                return Self.sanitized(thumbLength)
+            }
+            return resolvedTrackThickness(for: controlSize) * 2
         }
     }
 
@@ -84,7 +118,8 @@ public struct ColorSliderDimensions: Sendable, Hashable {
         let thumbOuterLength: CGFloat
         switch thumbStyle {
         case .colorOutline(let lineWidth, _):
-            thumbOuterLength = resolvedThumbLength(for: controlSize, thumbStyle: thumbStyle) + lineWidth
+            thumbOuterLength = resolvedThumbLength(for: controlSize, thumbStyle: thumbStyle)
+                + Self.sanitized(lineWidth)
         case .standard:
             thumbOuterLength = resolvedThumbLength(for: controlSize, thumbStyle: thumbStyle)
         }
