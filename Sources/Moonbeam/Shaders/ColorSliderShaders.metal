@@ -3,7 +3,7 @@
 #include "../../MoonbeamShared/include/MoonbeamShared.h"
 using namespace metal;
 
-// MARK: – HSB to RGB
+// MARK: - HSB to RGB
 
 constant float4 hsbConversionConstants = float4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
 
@@ -190,7 +190,7 @@ float3 convertRGBtoOklab(float3 c) {
     return lmsToOklabMatrix * lms;
 }
 
-// MARK: – Spectrum bends
+// MARK: - Spectrum bends
 
 constant float hueComparisonTolerance = 0.0001f;
 
@@ -244,7 +244,7 @@ float calculateBend(
     return defaultValue;
 }
 
-// MARK: – Monochrome fade helper
+// MARK: - Monochrome fade helper
 
 inline float2 calculateMonochromeFade(
     float isWhiteSection,
