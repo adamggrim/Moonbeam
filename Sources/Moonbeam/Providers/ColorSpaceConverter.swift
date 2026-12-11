@@ -130,15 +130,15 @@ internal enum ColorSpaceConverter {
         var hEnd = atan2(labEnd.b, labEnd.a)
         if hEnd < 0.0 { hEnd += ColorScience.fullCircleRadians }
 
-        let startIsAchromatic = cStart < ColorScience.achromaticChromaThreshold
-        let endIsAchromatic = cEnd < ColorScience.achromaticChromaThreshold
+        let isStartAchromatic = cStart < ColorScience.achromaticChromaThreshold
+        let isEndAchromatic = cEnd < ColorScience.achromaticChromaThreshold
 
-        if startIsAchromatic && endIsAchromatic {
+        if isStartAchromatic && isEndAchromatic {
             hStart = 0.0
             hEnd = 0.0
-        } else if startIsAchromatic {
+        } else if isStartAchromatic {
             hStart = hEnd
-        } else if endIsAchromatic {
+        } else if isEndAchromatic {
             hEnd = hStart
         } else {
             let hDelta = (hEnd - hStart) / ColorScience.fullCircleRadians

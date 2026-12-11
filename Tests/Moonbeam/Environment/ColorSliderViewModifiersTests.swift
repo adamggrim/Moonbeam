@@ -28,15 +28,15 @@ import SwiftUI
     }
 
     @Test("Tap-to-seek defaults to true for hard-edge sliders and false for continuous sliders")
-    func tapToSeekDefaultResolution() {
-        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedTapToSeek(nil, colorCount: 0) == false)
-        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedTapToSeek(nil, colorCount: 6) == true)
+    func allowsTapToSeekDefaultResolution() {
+        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedAllowsTapToSeek(nil, colorCount: 0) == false)
+        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedAllowsTapToSeek(nil, colorCount: 6) == true)
     }
 
     @Test("Explicit tap-to-seek overrides default resolution")
-    func explicitTapToSeekOverridesDefault() {
-        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedTapToSeek(true, colorCount: 0) == true)
-        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedTapToSeek(false, colorCount: 6) == false)
+    func explicitAllowsTapToSeekOverridesDefault() {
+        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedAllowsTapToSeek(true, colorCount: 0) == true)
+        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedAllowsTapToSeek(false, colorCount: 6) == false)
     }
 
     @Test("Preview visibility environment defaults to automatic")

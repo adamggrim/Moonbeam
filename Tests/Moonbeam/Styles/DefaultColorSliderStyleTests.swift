@@ -141,7 +141,7 @@ import SwiftUI
                 thumbMainAxisOffset: 40.0,
                 thumbMainAxisBounds: 0.0...80.0,
                 thumbSize: CGSize(width: 20.0, height: 20.0),
-                rubberBanding: false,
+                allowsRubberBanding: false,
                 previewOffset: .zero,
                 previewScaleAnchor: .center,
                 colorCount: 0,
@@ -286,7 +286,7 @@ import SwiftUI
                     && configuration.thumbSize == CGSize(width: 20.0, height: 40.0)
                     && configuration.thumbMainAxisBounds == 0.0...100.0
                     && abs(configuration.thumbMainAxisOffset - 50.0) < 0.001
-                    && configuration.rubberBanding
+                    && configuration.allowsRubberBanding
 
                 let overshot = configuration.thumbBoundaryState(for: -12.0)
                 let restingArea = configuration.thumbSize.width * configuration.thumbSize.height
@@ -312,7 +312,7 @@ import SwiftUI
             .colorSliderStyle(MetricsCheckingStyle())
             .colorSliderTrackDimensions(length: 120.0, thickness: 20.0)
             .colorSliderThumbDimensions(thickness: 20.0, length: 40.0)
-            .colorSliderRubberBanding(true)
+            .colorSliderAllowsRubberBanding(true)
             .frame(width: 10.0, height: 10.0)
 
         let rendered = try renderSRGBBytes(of: view, isOpaque: true)

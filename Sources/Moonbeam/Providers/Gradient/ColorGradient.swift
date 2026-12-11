@@ -24,7 +24,7 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
 
     /// A flag indicating whether to inset the interpolation bounds so all colors
     /// occupy equal visual widths.
-    public let distributeEvenly: Bool
+    public let distributesEvenly: Bool
 
     /// The starting color of the gradient (computed for backward compatibility).
     public var startColor: Color { colors.first ?? .clear }
@@ -37,13 +37,13 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
     /// - Parameters:
     ///   - colors: An array of colors to transition through sequentially.
     ///   - colorSpace: The color space for interpolating between the colors.
-    ///   - distributeEvenly: If `true`, maps the slider track so that all
+    ///   - distributesEvenly: If `true`, maps the slider track so that all
     ///     colors occupy an equal width.
     ///   - gamut: The target RGB color gamut. Defaults to `.displayP3`.
     public init(
         colors: [Color],
         colorSpace: ColorSpace = .rgb,
-        distributeEvenly: Bool = false,
+        distributesEvenly: Bool = false,
         gamut: ColorSliderGamut = .displayP3
     ) {
         let shaderColors: [Color]
@@ -64,7 +64,7 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
 
         self.colors = colors
         self.colorSpace = colorSpace
-        self.distributeEvenly = distributeEvenly
+        self.distributesEvenly = distributesEvenly
         self.gamut = gamut
 
         self.colorTrack = .shader { size, isVertical in
@@ -79,7 +79,7 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
                 .colorArray(shaderColors),
                 .float(isVertical ? 1.0 : 0.0),
                 .float(spaceFlag),
-                .float(distributeEvenly ? 1.0 : 0.0),
+                .float(distributesEvenly ? 1.0 : 0.0),
                 .float(Float(gamut.shaderFlag))
             )
             shader.dithersColor = true
@@ -91,7 +91,7 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
         lhs.colors == rhs.colors
             && lhs.colorSpace == rhs.colorSpace
             && lhs.gamut == rhs.gamut
-            && lhs.distributeEvenly == rhs.distributeEvenly
+            && lhs.distributesEvenly == rhs.distributesEvenly
     }
 
     public func color(at position: Double, in environment: EnvironmentValues) -> Color {
@@ -99,7 +99,7 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
             at: position,
             colors: colors,
             colorSpace: colorSpace,
-            distributeEvenly: distributeEvenly,
+            distributesEvenly: distributesEvenly,
             gamut: gamut,
             in: environment
         )
@@ -109,7 +109,7 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
         at position: Double,
         colors: [Color],
         colorSpace: ColorSpace,
-        distributeEvenly: Bool,
+        distributesEvenly: Bool,
         gamut: ColorSliderGamut,
         in environment: EnvironmentValues
     ) -> Color {
@@ -121,7 +121,7 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
         }
 
         var adjustedPosition = max(0.0, min(1.0, position))
-        if distributeEvenly {
+        if distributesEvenly {
             let inset = 0.5 / Double(colors.count)
             adjustedPosition = min(max(adjustedPosition, inset), 1.0 - inset)
             adjustedPosition = (adjustedPosition - inset) / (1.0 - 2.0 * inset)
@@ -167,13 +167,13 @@ public extension ColorSliderProvider where Self == ColorGradient {
     static func gradient(
         _ colors: [Color],
         colorSpace: ColorGradient.ColorSpace = .rgb,
-        distributeEvenly: Bool = false,
+        distributesEvenly: Bool = false,
         gamut: ColorSliderGamut = .displayP3
     ) -> ColorGradient {
         ColorGradient(
             colors: colors,
             colorSpace: colorSpace,
-            distributeEvenly: distributeEvenly,
+            distributesEvenly: distributesEvenly,
             gamut: gamut
         )
     }

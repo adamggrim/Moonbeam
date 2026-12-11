@@ -54,12 +54,12 @@ import Testing
         try assertShaderParity(for: provider, axis: .horizontal)
     }
 
-    @Test("gradientShader matches Swift evaluation when distributeEvenly is enabled")
-    func gradientShaderDistributeEvenlyParity() throws {
+    @Test("gradientShader matches Swift evaluation when distributesEvenly is enabled")
+    func gradientShaderDistributesEvenlyParity() throws {
         let provider = ColorGradient(
             colors: [.red, .green, .blue],
             colorSpace: .oklab,
-            distributeEvenly: true,
+            distributesEvenly: true,
             gamut: .sRGB
         )
 

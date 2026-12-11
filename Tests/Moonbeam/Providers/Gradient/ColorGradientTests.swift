@@ -178,13 +178,13 @@ import SwiftUI
         let baseline = ColorGradient(
             colors: [.orange, .blue],
             colorSpace: .oklch,
-            distributeEvenly: true,
+            distributesEvenly: true,
             gamut: .displayP3
         )
         let identical = ColorGradient(
             colors: [.orange, .blue],
             colorSpace: .oklch,
-            distributeEvenly: true,
+            distributesEvenly: true,
             gamut: .displayP3
         )
 
@@ -193,7 +193,7 @@ import SwiftUI
             baseline != ColorGradient(
                 colors: [.orange, .purple],
                 colorSpace: .oklch,
-                distributeEvenly: true,
+                distributesEvenly: true,
                 gamut: .displayP3
             )
         )
@@ -201,7 +201,7 @@ import SwiftUI
             baseline != ColorGradient(
                 colors: [.orange, .blue],
                 colorSpace: .oklab,
-                distributeEvenly: true,
+                distributesEvenly: true,
                 gamut: .displayP3
             )
         )
@@ -209,7 +209,7 @@ import SwiftUI
             baseline != ColorGradient(
                 colors: [.orange, .blue],
                 colorSpace: .oklch,
-                distributeEvenly: false,
+                distributesEvenly: false,
                 gamut: .displayP3
             )
         )
@@ -217,7 +217,7 @@ import SwiftUI
             baseline != ColorGradient(
                 colors: [.orange, .blue],
                 colorSpace: .oklch,
-                distributeEvenly: true,
+                distributesEvenly: true,
                 gamut: .sRGB
             )
         )

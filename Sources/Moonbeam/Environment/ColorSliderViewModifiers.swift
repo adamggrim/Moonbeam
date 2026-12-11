@@ -43,8 +43,8 @@ private struct AccessibilityFormatterKey: EnvironmentKey {
 extension EnvironmentValues {
     @Entry public internal(set) var colorSliderThumbStyle: ColorSliderThumbStyle? = nil
     @Entry public internal(set) var colorSliderSnapsToColor: Bool? = nil
-    @Entry public internal(set) var colorSliderRubberBanding: Bool? = nil
-    @Entry public internal(set) var colorSliderTapToSeek: Bool? = nil
+    @Entry public internal(set) var colorSliderAllowsRubberBanding: Bool? = nil
+    @Entry public internal(set) var colorSliderAllowsTapToSeek: Bool? = nil
 
     public internal(set) var colorSliderAccessibilityFormatter: (@Sendable (Double, String?) -> String)? {
         get { self[AccessibilityFormatterKey.self] }
@@ -189,8 +189,8 @@ public extension View {
     ///
     /// Defaults to `true` for `.colorOutline` hard-edge sliders and `false`
     /// otherwise.
-    func colorSliderRubberBanding(_ enabled: Bool = true) -> some View {
-        environment(\.colorSliderRubberBanding, enabled)
+    func colorSliderAllowsRubberBanding(_ allowed: Bool = true) -> some View {
+        environment(\.colorSliderAllowsRubberBanding, allowed)
     }
 
     /// Determines whether tapping directly on the slider track jumps to that
@@ -198,7 +198,7 @@ public extension View {
     ///
     /// Respects discrete color snapping and animation settings when enabled.
     /// Defaults to `true` for hard-edge sliders and `false` otherwise.
-    func colorSliderTapToSeek(_ enabled: Bool = true) -> some View {
-        environment(\.colorSliderTapToSeek, enabled)
+    func colorSliderAllowsTapToSeek(_ allowed: Bool = true) -> some View {
+        environment(\.colorSliderAllowsTapToSeek, allowed)
     }
 }

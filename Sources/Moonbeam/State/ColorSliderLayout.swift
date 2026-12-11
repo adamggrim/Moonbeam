@@ -14,7 +14,7 @@ internal struct ColorSliderLayout {
     var layoutDirection: LayoutDirection = .leftToRight
     var thumbStyle: ColorSliderThumbStyle = .standard
     var colorCount: Int = 0
-    var rubberBanding: Bool = false
+    var allowsRubberBanding: Bool = false
 
     var resolvedLength: CGFloat { max(dimensions.length ?? 0, 0) }
     var resolvedTrackThickness: CGFloat { dimensions.resolvedTrackThickness(for: controlSize) }
@@ -232,7 +232,7 @@ internal struct ColorSliderLayout {
         let minPosition = bounds.lowerBound
         let maxPosition = bounds.upperBound
 
-        guard rubberBanding, state.isDragging else {
+        guard allowsRubberBanding, state.isDragging else {
             return min(max(liveContainerThumbDrag, minPosition), maxPosition)
         }
 
@@ -336,7 +336,7 @@ internal struct ColorSliderLayout {
             bounds: thumbMainAxisBounds,
             thumbSize: thumbSize,
             axis: axis,
-            maxSquash: rubberBanding ? ColorSliderDefaults.maxSquashFraction : 0
+            maxSquash: allowsRubberBanding ? ColorSliderDefaults.maxSquashFraction : 0
         )
     }
 

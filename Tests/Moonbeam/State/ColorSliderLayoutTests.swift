@@ -262,7 +262,7 @@ import SwiftUI
             dimensions: dimensions,
             previewPosition: nil,
             previewSpacing: nil,
-            rubberBanding: false
+            allowsRubberBanding: false
         )
         #expect(clampedLeading.liveThumbPosition == 0.0)
         #expect(clampedLeading.liveColorPosition == 0.0)
@@ -275,7 +275,7 @@ import SwiftUI
             dimensions: dimensions,
             previewPosition: nil,
             previewSpacing: nil,
-            rubberBanding: true
+            allowsRubberBanding: true
         )
         let expectedOffset = ColorSliderLayout.rubberBandOffset(
             40.0,
@@ -294,7 +294,7 @@ import SwiftUI
             dimensions: dimensions,
             previewPosition: nil,
             previewSpacing: nil,
-            rubberBanding: true
+            allowsRubberBanding: true
         )
         #expect(stationaryDragLayout.liveThumbPosition == 0.0)
 
@@ -308,7 +308,7 @@ import SwiftUI
             dimensions: dimensions,
             previewPosition: nil,
             previewSpacing: nil,
-            rubberBanding: true
+            allowsRubberBanding: true
         )
         #expect(inwardDragLayout.liveThumbPosition == 0.0)
 
@@ -356,7 +356,7 @@ import SwiftUI
             dimensions: dimensions,
             previewPosition: nil,
             previewSpacing: nil,
-            rubberBanding: true
+            allowsRubberBanding: true
         )
         #expect(abs(rubberBandedTrailing.liveThumbPosition - (90.0 + expectedOffset)) < 0.0001)
         #expect(rubberBandedTrailing.liveColorPosition == 100.0)
@@ -370,7 +370,7 @@ import SwiftUI
             dimensions: dimensions,
             previewPosition: nil,
             previewSpacing: nil,
-            rubberBanding: true
+            allowsRubberBanding: true
         )
         #expect(idleTrailing.liveThumbPosition == 90.0)
     }
@@ -575,7 +575,7 @@ import SwiftUI
             previewSpacing: nil,
             thumbStyle: .colorOutline(lineWidth: 2.0, padding: 4.0),
             colorCount: 6,
-            rubberBanding: true
+            allowsRubberBanding: true
         )
 
         let boundaryState = layout.thumbOuterBoundaryState

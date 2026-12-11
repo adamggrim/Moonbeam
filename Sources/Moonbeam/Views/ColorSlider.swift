@@ -34,8 +34,8 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.colorSliderThumbStyle) private var thumbStyle
     @Environment(\.colorSliderSnapsToColor) private var snapsToColor
-    @Environment(\.colorSliderRubberBanding) private var rubberBanding
-    @Environment(\.colorSliderTapToSeek) private var tapToSeek
+    @Environment(\.colorSliderAllowsRubberBanding) private var allowsRubberBanding
+    @Environment(\.colorSliderAllowsTapToSeek) private var allowsTapToSeek
 
     /// A localized string key used for VoiceOver accessibility.
     public var label: LocalizedStringKey
@@ -149,8 +149,8 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
 
     /// Whether boundary rubber banding is active, defaulting to `true` for
     /// `.colorOutline` thumbs on hard-edge sliders and `false` otherwise.
-    private var resolvedRubberBanding: Bool {
-        if let rubberBanding { return rubberBanding }
+    private var resolvedAllowsRubberBanding: Bool {
+        if let allowsRubberBanding { return allowsRubberBanding }
         if case .colorOutline = resolvedThumbStyle, colorCount > 0 { return true }
         return false
     }
@@ -171,11 +171,11 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
 
     /// Whether tapping directly on the slider track jumps to that position.
     /// Defaults to `true` for hard-edge sliders and `false` otherwise.
-    private var resolvedTapToSeek: Bool {
-        Self.resolvedTapToSeek(tapToSeek, colorCount: colorCount)
+    private var resolvedAllowsTapToSeek: Bool {
+        Self.resolvedAllowsTapToSeek(allowsTapToSeek, colorCount: colorCount)
     }
 
-    nonisolated internal static func resolvedTapToSeek(
+    nonisolated internal static func resolvedAllowsTapToSeek(
         _ explicitValue: Bool?,
         colorCount: Int
     ) -> Bool {
@@ -245,7 +245,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             layoutDirection: layoutDirection,
             thumbStyle: resolvedThumbStyle,
             colorCount: colorCount,
-            rubberBanding: resolvedRubberBanding
+            allowsRubberBanding: resolvedAllowsRubberBanding
         )
 
         let currentColor = calculatedColor(layout: layout)
@@ -262,7 +262,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             thumbMainAxisOffset: layout.thumbOffset,
             thumbMainAxisBounds: layout.thumbMainAxisBounds,
             thumbSize: layout.thumbSize,
-            rubberBanding: resolvedRubberBanding,
+            allowsRubberBanding: resolvedAllowsRubberBanding,
             previewOffset: layout.previewOffsetSize,
             previewScaleAnchor: layout.previewScaleAnchor,
             colorCount: colorCount,
@@ -276,7 +276,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
                 .gesture(
                     SpatialTapGesture(coordinateSpace: .local)
                         .onEnded { onTrackTapped($0.location, layout: layout) },
-                    including: resolvedTapToSeek ? .all : .none
+                    including: resolvedAllowsTapToSeek ? .all : .none
                 )
             ),
             thumb: ColorSliderStyleConfiguration.Thumb(
@@ -375,7 +375,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         allowsOvershoot: Bool = true
     ) -> Animation? {
         guard !reduceMotion else { return nil }
-        guard initialVelocity != nil || resolvedRubberBanding else {
+        guard initialVelocity != nil || resolvedAllowsRubberBanding else {
             return ColorSliderDefaults.animation
         }
 

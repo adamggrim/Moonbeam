@@ -325,7 +325,7 @@ half4 gradientShader(
     int colorsCount,
     float isVertical,
     float colorSpaceFlag,
-    float distributeEvenly,
+    float distributesEvenly,
     float gamutFlag
 ) {
     if (colorsCount <= 0) {
@@ -334,7 +334,7 @@ half4 gradientShader(
 
     float normalizedPosition = calculateNormalizedPosition(position, size, isVertical);
 
-    if (distributeEvenly > 0.5f && colorsCount > 1) {
+    if (distributesEvenly > 0.5f && colorsCount > 1) {
         float inset = 0.5f / float(colorsCount);
         normalizedPosition = clamp(normalizedPosition, inset, 1.0f - inset);
         normalizedPosition = (normalizedPosition - inset) / (1.0f - 2.0f * inset);
@@ -391,15 +391,15 @@ half4 gradientShader(
         float hEnd = atan2(labEnd.z, labEnd.y);
         if (hEnd < 0.0) hEnd += 2.0 * M_PI_F;
 
-        bool startIsAchromatic = cStart < achromaticChromaThreshold;
-        bool endIsAchromatic = cEnd < achromaticChromaThreshold;
+        bool isStartAchromatic = cStart < achromaticChromaThreshold;
+        bool isEndAchromatic = cEnd < achromaticChromaThreshold;
 
-        if (startIsAchromatic && endIsAchromatic) {
+        if (isStartAchromatic && isEndAchromatic) {
             hStart = 0.0;
             hEnd = 0.0;
-        } else if (startIsAchromatic) {
+        } else if (isStartAchromatic) {
             hStart = hEnd;
-        } else if (endIsAchromatic) {
+        } else if (isEndAchromatic) {
             hEnd = hStart;
         } else {
             float hDelta = (hEnd - hStart) / (2.0 * M_PI_F);
@@ -509,9 +509,9 @@ half4 spectrumShader(
                         currentColor.a
                     );
                 } else {
-                    float nextSectionIsWhite = startSectionsData[sectionIndex + 1].isWhite;
+                    float isNextSectionWhite = startSectionsData[sectionIndex + 1].isWhite;
                     half startingBrightness = select(0.0h, 1.0h, isWhiteSection == 1.0f);
-                    half endingBrightness = select(0.0h, 1.0h, nextSectionIsWhite == 1.0f);
+                    half endingBrightness = select(0.0h, 1.0h, isNextSectionWhite == 1.0f);
                     float brightnessDelta = endingBrightness - startingBrightness;
                     float smoothRel = smoothstep(0.0f, 1.0f, relativePositionInSection);
                     float interpolatedBrightness = startingBrightness + brightnessDelta * smoothRel;
@@ -590,8 +590,8 @@ half4 spectrumShader(
                         currentColor.a
                     );
                 } else {
-                    float previousSectionIsWhite = endSectionsData[sectionIndex - 1].isWhite;
-                    half startingBrightness = select(0.0h, 1.0h, previousSectionIsWhite == 1.0f);
+                    float isPreviousSectionWhite = endSectionsData[sectionIndex - 1].isWhite;
+                    half startingBrightness = select(0.0h, 1.0h, isPreviousSectionWhite == 1.0f);
                     half endingBrightness = select(0.0h, 1.0h, isWhiteSection == 1.0f);
                     float brightnessDelta = endingBrightness - startingBrightness;
                     float smoothRel = smoothstep(0.0f, 1.0f, relativePositionInSection);

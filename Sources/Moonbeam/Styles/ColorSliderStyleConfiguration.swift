@@ -40,7 +40,7 @@ public struct ColorSliderStyleConfiguration {
     public let thumbSize: CGSize
 
     /// Whether boundary rubber banding is enabled for the slider.
-    public let rubberBanding: Bool
+    public let allowsRubberBanding: Bool
 
     /// The calculated spatial offset for the floating color preview.
     public let previewOffset: CGSize
@@ -115,14 +115,14 @@ public struct ColorSliderStyleConfiguration {
     ///   - mainAxisOffset: The main-axis offset to evaluate. Defaults to
     ///     `thumbMainAxisOffset`.
     ///   - maxSquash: The asymptotic maximum squash fraction. Defaults to
-    ///     `ColorSliderDefaults.maxSquashFraction` when `rubberBanding` is
+    ///     `ColorSliderDefaults.maxSquashFraction` when `allowsRubberBanding` is
     ///     enabled, otherwise `0`.
     /// - Returns: The resolved outer boundary clamping and squash geometry.
     public func thumbBoundaryState(
         for mainAxisOffset: CGFloat? = nil,
         maxSquash: CGFloat? = nil
     ) -> ThumbBoundaryState {
-        let resolvedMaxSquash = maxSquash ?? (rubberBanding ? ColorSliderDefaults.maxSquashFraction : 0)
+        let resolvedMaxSquash = maxSquash ?? (allowsRubberBanding ? ColorSliderDefaults.maxSquashFraction : 0)
         return ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: mainAxisOffset ?? thumbMainAxisOffset,
             bounds: thumbMainAxisBounds,
