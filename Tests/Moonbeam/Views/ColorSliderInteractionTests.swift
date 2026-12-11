@@ -82,6 +82,42 @@ import Testing
                 formatter: nil
             ) == "1 of 4"
         )
+        #expect(
+            Slider.formattedAccessibilityValue(
+                value: .nan,
+                colorName: nil,
+                colorCount: 0,
+                percentageVisibility: .automatic,
+                formatter: nil
+            ) == 0.0.formatted(.percent)
+        )
+        #expect(
+            Slider.formattedAccessibilityValue(
+                value: -0.5,
+                colorName: nil,
+                colorCount: 0,
+                percentageVisibility: .automatic,
+                formatter: nil
+            ) == 0.0.formatted(.percent)
+        )
+        #expect(
+            Slider.formattedAccessibilityValue(
+                value: 1.5,
+                colorName: nil,
+                colorCount: 0,
+                percentageVisibility: .automatic,
+                formatter: nil
+            ) == 1.0.formatted(.percent)
+        )
+        #expect(
+            Slider.formattedAccessibilityValue(
+                value: .infinity,
+                colorName: nil,
+                colorCount: 0,
+                percentageVisibility: .automatic,
+                formatter: nil
+            ) == 1.0.formatted(.percent)
+        )
     }
 
     @MainActor
@@ -115,6 +151,15 @@ import Testing
         #expect(normalizedDegenerate.wrappedValue == 0.0)
         normalizedDegenerate.wrappedValue = 0.8
         #expect(degenerate == 5.0)
+
+        var unbounded: Double = 42.0
+        let unboundedBinding = Binding(get: { unbounded }, set: { unbounded = $0 })
+        let normalizedUnbounded = Slider.normalizedBinding(for: unboundedBinding, in: 0.0...Double.infinity)
+        #expect(normalizedUnbounded.wrappedValue == 0.0)
+        normalizedUnbounded.wrappedValue = 0.5
+        #expect(unbounded == 42.0)
+        normalizedUnbounded.wrappedValue = 0.0
+        #expect(unbounded == 42.0)
 
         var selectedColor: Color = .clear
         let selectionBinding = Binding(get: { selectedColor }, set: { selectedColor = $0 })

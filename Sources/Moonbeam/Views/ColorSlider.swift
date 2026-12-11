@@ -122,11 +122,12 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         let span = upper - lower
         return Binding(
             get: {
-                guard span > 0 else { return 0.0 }
+                guard lower.isFinite, upper.isFinite, span > 0, span.isFinite else { return 0.0 }
                 let normalized = (Double(value.wrappedValue) - lower) / span
                 return ColorSliderLayout.clampedValue(normalized)
             },
             set: { newNormalized, transaction in
+                guard lower.isFinite, upper.isFinite, span > 0, span.isFinite else { return }
                 let clamped = ColorSliderLayout.clampedValue(newNormalized)
                 let mapped = V(lower + clamped * span)
                 value.transaction(transaction).wrappedValue = mapped
@@ -592,9 +593,9 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             return colorName ?? ""
         }
 
+        let clamped = ColorSliderLayout.clampedValue(value)
         let positionDescription: String
         if colorCount > 0 {
-            let clamped = ColorSliderLayout.clampedValue(value)
             let index = min(max(0, Int(clamped * Double(colorCount))), colorCount - 1)
             let format = ColorSpectrum.AccessibilityStrings.localized(
                 "hard_edge_slider_position_format",
@@ -602,7 +603,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             )
             positionDescription = String(format: format, Int64(index + 1), Int64(colorCount))
         } else {
-            positionDescription = value.formatted(.percent)
+            positionDescription = clamped.formatted(.percent)
         }
 
         if let colorName {
