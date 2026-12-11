@@ -42,9 +42,11 @@ private struct AccessibilityFormatterKey: EnvironmentKey {
 
 extension EnvironmentValues {
     @Entry public internal(set) var colorSliderThumbStyle: ColorSliderThumbStyle? = nil
+    @Entry public internal(set) var colorSliderThumbVisibility: Visibility = .automatic
     @Entry public internal(set) var colorSliderSnapsToColor: Bool? = nil
     @Entry public internal(set) var colorSliderAllowsRubberBanding: Bool? = nil
     @Entry public internal(set) var colorSliderAllowsTapToSeek: Bool? = nil
+    @Entry public internal(set) var colorSliderAllowsTrackScrubbing: Bool? = nil
 
     public internal(set) var colorSliderAccessibilityFormatter: (@Sendable (Double, String?) -> String)? {
         get { self[AccessibilityFormatterKey.self] }
@@ -174,6 +176,14 @@ public extension View {
         environment(\.colorSliderThumbStyle, style)
     }
 
+    /// Sets the visibility of the draggable thumb.
+    ///
+    /// Passing `.hidden` omits the thumb and enables track scrubbing by
+    /// default.
+    func colorSliderThumbVisibility(_ visibility: Visibility) -> some View {
+        environment(\.colorSliderThumbVisibility, visibility)
+    }
+
     /// Determines whether the slider automatically snaps to the center of the
     /// nearest discrete color block when a drag or tap ends.
     ///
@@ -187,8 +197,8 @@ public extension View {
     /// Determines whether dragging past the start or end of the slider track
     /// applies asymptotic rubber banding.
     ///
-    /// Defaults to `true` for `.colorOutline` hard-edge sliders and `false`
-    /// otherwise.
+    /// Defaults to `true` for `.colorOutline` hard-edge sliders where the thumb
+    /// is visible, and `false` otherwise.
     func colorSliderAllowsRubberBanding(_ allowed: Bool = true) -> some View {
         environment(\.colorSliderAllowsRubberBanding, allowed)
     }
@@ -200,5 +210,15 @@ public extension View {
     /// Defaults to `true` for hard-edge sliders and `false` otherwise.
     func colorSliderAllowsTapToSeek(_ allowed: Bool = true) -> some View {
         environment(\.colorSliderAllowsTapToSeek, allowed)
+    }
+
+    /// Determines whether touching down and dragging anywhere on the slider
+    /// track immediately jumps to that position, opens the floating color
+    /// preview and scrubs continuously until release.
+    ///
+    /// Defaults to `true` when `.colorSliderThumbVisibility(.hidden)` is
+    /// applied and `false` otherwise.
+    func colorSliderAllowsTrackScrubbing(_ allowed: Bool = true) -> some View {
+        environment(\.colorSliderAllowsTrackScrubbing, allowed)
     }
 }

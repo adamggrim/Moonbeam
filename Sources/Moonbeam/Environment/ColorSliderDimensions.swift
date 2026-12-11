@@ -111,10 +111,17 @@ public struct ColorSliderDimensions: Sendable, Hashable {
 
     /// Calculates the outer cross-axis extent of the slider, including outline
     /// stroke overhang, clamped to at least the track thickness.
+    ///
+    /// When `thumbVisibility` is `.hidden`, collapses to the resolved track
+    /// thickness.
     public func resolvedCrossAxisLength(
         for controlSize: ControlSize,
-        thumbStyle: ColorSliderThumbStyle = .standard
+        thumbStyle: ColorSliderThumbStyle = .standard,
+        thumbVisibility: Visibility = .automatic
     ) -> CGFloat {
+        let trackThickness = resolvedTrackThickness(for: controlSize)
+        guard thumbVisibility != .hidden else { return trackThickness }
+
         let thumbOuterLength: CGFloat
         switch thumbStyle {
         case .colorOutline(let lineWidth, _):
@@ -123,7 +130,7 @@ public struct ColorSliderDimensions: Sendable, Hashable {
         case .standard:
             thumbOuterLength = resolvedThumbLength(for: controlSize, thumbStyle: thumbStyle)
         }
-        return max(resolvedTrackThickness(for: controlSize), thumbOuterLength)
+        return max(trackThickness, thumbOuterLength)
     }
 
     /// Overrides non-`nil` dimension properties while preserving existing

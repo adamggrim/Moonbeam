@@ -13,8 +13,11 @@ internal struct ColorSliderLayout {
 
     var layoutDirection: LayoutDirection = .leftToRight
     var thumbStyle: ColorSliderThumbStyle = .standard
+    var thumbVisibility: Visibility = .automatic
     var colorCount: Int = 0
     var allowsRubberBanding: Bool = false
+
+    private var isThumbHidden: Bool { thumbVisibility == .hidden }
 
     var resolvedLength: CGFloat { dimensions.sanitizedLength ?? 0 }
     var resolvedTrackThickness: CGFloat { dimensions.resolvedTrackThickness(for: controlSize) }
@@ -49,7 +52,11 @@ internal struct ColorSliderLayout {
     /// The outer cross-axis extent of the slider, accounting for both track
     /// thickness and thumb geometry.
     var resolvedCrossAxisLength: CGFloat {
-        dimensions.resolvedCrossAxisLength(for: controlSize, thumbStyle: thumbStyle)
+        dimensions.resolvedCrossAxisLength(
+            for: controlSize,
+            thumbStyle: thumbStyle,
+            thumbVisibility: thumbVisibility
+        )
     }
 
     /// The signed cross-axis offset from the track center to the floating color
@@ -263,29 +270,27 @@ internal struct ColorSliderLayout {
         return min(max(liveContainerThumbDrag, minPosition), maxPosition)
     }
 
+    /// The main-axis point where the floating color preview centers.
+    private var previewAnchorMainAxisPosition: CGFloat {
+        isThumbHidden ? liveColorPosition : (liveThumbPosition + halfThumbThickness)
+    }
+
     /// The main axis offset for the floating color preview.
-    ///
-    /// Except at the ends of the slider, the floating color preview centers
-    /// over the draggable thumb's center. When the track is shorter than the
-    /// preview, the preview centers over the track.
     var previewMainAxisOffset: CGFloat {
         let maxOffset = resolvedLength - resolvedPreviewSize
         guard maxOffset >= 0 else {
             return maxOffset / 2
         }
 
-        let centeredOffset = (liveThumbPosition + halfThumbThickness) - (resolvedPreviewSize / 2)
+        let centeredOffset = previewAnchorMainAxisPosition - (resolvedPreviewSize / 2)
         return min(max(centeredOffset, 0), maxOffset)
     }
 
-    /// Calculates the exact relative position of the draggable thumb inside the
-    /// preview.
-    ///
-    /// The preview always animates out of and back into the slider thumb.
+    /// The scale anchor in the preview's coordinate space closest to and
+    /// aligned with the draggable thumb or active color point.
     var previewScaleAnchor: UnitPoint {
-        let halfThumbOffset = thumbOffset + halfThumbThickness
         let relativeMainAxis: CGFloat = resolvedPreviewSize > 0
-            ? min(max((halfThumbOffset - previewMainAxisOffset) / resolvedPreviewSize, 0.0), 1.0)
+            ? min(max((previewAnchorMainAxisPosition - previewMainAxisOffset) / resolvedPreviewSize, 0.0), 1.0)
             : 0.5
 
         let isRightToLeft = layoutDirection == .rightToLeft
