@@ -92,7 +92,10 @@ internal struct SpectrumGenerator {
             for (index, section) in startSections.enumerated() {
                 let sectionEnd = cumulativeStart + section.fraction
                 if clampedPosition < sectionEnd || (index == startSections.count - 1) {
-                    let sectionProgress = (clampedPosition - cumulativeStart) / (sectionEnd - cumulativeStart)
+                    let sectionWidth = sectionEnd - cumulativeStart
+                    let sectionProgress = sectionWidth > 0.0
+                        ? (clampedPosition - cumulativeStart) / sectionWidth
+                        : 0.0
                     let relativePosition = min(1.0, max(0.0, sectionProgress))
                     if index == startSections.count - 1 {
                         return monochromeToHueColor(
@@ -142,7 +145,10 @@ internal struct SpectrumGenerator {
             for (index, section) in endSections.enumerated() {
                 let sectionEnd = cumulativeEnd + section.fraction
                 if clampedPosition <= sectionEnd || (index == endSections.count - 1) {
-                    let sectionProgress = (clampedPosition - cumulativeEnd) / (sectionEnd - cumulativeEnd)
+                    let sectionWidth = sectionEnd - cumulativeEnd
+                    let sectionProgress = sectionWidth > 0.0
+                        ? (clampedPosition - cumulativeEnd) / sectionWidth
+                        : 0.0
                     let relativePosition = min(1.0, max(0.0, sectionProgress))
                     if index == 0 {
                         return monochromeToHueColor(

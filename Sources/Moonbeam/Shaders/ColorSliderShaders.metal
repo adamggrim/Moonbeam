@@ -252,7 +252,8 @@ inline float2 calculateMonochromeFade(
     float baseSaturation,
     float baseBrightness,
     uint colorSpaceFlag,
-    float targetHue,
+    float minimumHue,
+    float maximumHue,
     bool isReversedSpectrum,
     device const ShaderBend* saturationBendsData,
     uint saturationBendsCount,
@@ -264,13 +265,14 @@ inline float2 calculateMonochromeFade(
     float finalBrightness = isWhiteSection == 1.0 ? baseBrightness : fadeFactor * baseBrightness;
 
     for (uint bendIndex = 0; bendIndex < saturationBendsCount; bendIndex++) {
+        if (saturationBendsData[bendIndex].data0.x != float(BendTypeOneWay)) { continue; }
         float startHue = saturationBendsData[bendIndex].data0.y;
         float endHue = saturationBendsData[bendIndex].data0.z;
         float leadingEdge = isReversedSpectrum ? max(startHue, endHue) : min(startHue, endHue);
         float trailingEdge = isReversedSpectrum ? min(startHue, endHue) : max(startHue, endHue);
-        float bendHue = isStartBend ? leadingEdge : trailingEdge;
-        if (abs(bendHue - targetHue) < hueComparisonTolerance
-            && saturationBendsData[bendIndex].data0.x == float(BendTypeOneWay)) {
+        bool matchesStart = abs(leadingEdge - minimumHue) < hueComparisonTolerance;
+        bool matchesEnd = !matchesStart && abs(trailingEdge - maximumHue) < hueComparisonTolerance;
+        if (isStartBend ? matchesStart : matchesEnd) {
             finalSaturation = isWhiteSection == 1.0
                 ? fadeFactor * saturationBendsData[bendIndex].data0.w
                 : saturationBendsData[bendIndex].data0.w;
@@ -278,13 +280,14 @@ inline float2 calculateMonochromeFade(
     }
 
     for (uint bendIndex = 0; bendIndex < brightnessBendsCount; bendIndex++) {
+        if (brightnessBendsData[bendIndex].data0.x != float(BendTypeOneWay)) { continue; }
         float startHue = brightnessBendsData[bendIndex].data0.y;
         float endHue = brightnessBendsData[bendIndex].data0.z;
         float leadingEdge = isReversedSpectrum ? max(startHue, endHue) : min(startHue, endHue);
         float trailingEdge = isReversedSpectrum ? min(startHue, endHue) : max(startHue, endHue);
-        float bendHue = isStartBend ? leadingEdge : trailingEdge;
-        if (abs(bendHue - targetHue) < hueComparisonTolerance
-            && brightnessBendsData[bendIndex].data0.x == float(BendTypeOneWay)) {
+        bool matchesStart = abs(leadingEdge - minimumHue) < hueComparisonTolerance;
+        bool matchesEnd = !matchesStart && abs(trailingEdge - maximumHue) < hueComparisonTolerance;
+        if (isStartBend ? matchesStart : matchesEnd) {
             finalBrightness = isWhiteSection == 1.0
                 ? brightnessBendsData[bendIndex].data0.w
                 : fadeFactor * brightnessBendsData[bendIndex].data0.w;
@@ -301,7 +304,11 @@ inline float2 calculateMonochromeFade(
 // MARK: - Coordinate helper
 
 inline float calculateNormalizedPosition(float2 position, float2 size, float isVertical) {
-    float normalized = isVertical > 0.5 ? (1.0 - (position.y / size.y)) : (position.x / size.x);
+    float axisLength = isVertical > 0.5 ? size.y : size.x;
+    if (axisLength <= 0.0) {
+        return 0.0;
+    }
+    float normalized = isVertical > 0.5 ? (1.0 - (position.y / axisLength)) : (position.x / axisLength);
     return clamp(normalized, 0.0, 1.0);
 }
 
@@ -481,7 +488,9 @@ half4 spectrumShader(
             if (normalizedPosition < sectionEndPosition || isLastSection) {
                 float distanceMoved = normalizedPosition - cumulativeStartPosition;
                 float sectionWidth = sectionEndPosition - cumulativeStartPosition;
-                float relativePositionInSection = clamp(distanceMoved / sectionWidth, 0.0, 1.0);
+                float relativePositionInSection = sectionWidth > 0.0f
+                    ? clamp(distanceMoved / sectionWidth, 0.0f, 1.0f)
+                    : 0.0f;
 
                 if (isLastSection) {
                     float rawFade = relativePositionInSection;
@@ -490,7 +499,7 @@ half4 spectrumShader(
                         : rawFade * (1.0f + rawFade * (1.0f - rawFade));
                     float2 fade = calculateMonochromeFade(
                         isWhiteSection, easedFade, baseSaturation, baseBrightness,
-                        colorSpaceFlag, minimumHue, isReversedSpectrum,
+                        colorSpaceFlag, minimumHue, maximumHue, isReversedSpectrum,
                         saturationBendsData, saturationBendsCount,
                         brightnessBendsData, brightnessBendsCount, true
                     );
@@ -560,7 +569,9 @@ half4 spectrumShader(
             if (normalizedPosition <= sectionEndPosition || isLastSection) {
                 float distanceFromEnd = normalizedPosition - cumulativeEndPosition;
                 float sectionWidth = sectionEndPosition - cumulativeEndPosition;
-                float relativePositionInSection = clamp(distanceFromEnd / sectionWidth, 0.0, 1.0);
+                float relativePositionInSection = sectionWidth > 0.0f
+                    ? clamp(distanceFromEnd / sectionWidth, 0.0f, 1.0f)
+                    : 0.0f;
 
                 if (sectionIndex == 0) {
                     float rawFade = 1.0f - relativePositionInSection;
@@ -569,7 +580,7 @@ half4 spectrumShader(
                         : rawFade * (1.0f + rawFade * (1.0f - rawFade));
                     float2 fade = calculateMonochromeFade(
                         isWhiteSection, easedFade, baseSaturation, baseBrightness,
-                        colorSpaceFlag, maximumHue, isReversedSpectrum,
+                        colorSpaceFlag, minimumHue, maximumHue, isReversedSpectrum,
                         saturationBendsData, saturationBendsCount,
                         brightnessBendsData, brightnessBendsCount, false
                     );

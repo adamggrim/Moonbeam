@@ -44,8 +44,8 @@ internal func validateMonochromeSections(
     endSections: [ColorSpectrum.MonochromeSection],
     name: String
 ) -> (start: [ColorSpectrum.MonochromeSection], end: [ColorSpectrum.MonochromeSection]) {
-    var validStart = startSections.filter { $0.fraction > 0.0 }
-    var validEnd = endSections.filter { $0.fraction > 0.0 }
+    var validStart = startSections.filter { $0.fraction.isFinite && $0.fraction > 0.0 }
+    var validEnd = endSections.filter { $0.fraction.isFinite && $0.fraction > 0.0 }
 
     let startSum = validStart.reduce(0) { $0 + $1.fraction }
     let endSum = validEnd.reduce(0) { $0 + $1.fraction }

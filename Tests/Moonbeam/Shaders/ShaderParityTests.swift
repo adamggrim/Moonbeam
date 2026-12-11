@@ -169,6 +169,25 @@ import Testing
         try assertShaderParity(for: provider, axis: .horizontal)
     }
 
+    @Test("spectrumShader HSB matches Swift evaluation for full-span one-way bends with end sections")
+    func spectrumShaderFullSpanOneWayBendParity() throws {
+        let provider = ColorSpectrum.hsb(
+            startSections: [.black(fraction: 0.15)],
+            endSections: [.white(fraction: 0.15)],
+            startHue: 0.0,
+            endHue: 1.0,
+            gamut: .sRGB,
+            saturationBends: [
+                .oneWay(startHue: 0.0, endHue: 1.0, target: 0.2)
+            ],
+            brightnessBends: [
+                .oneWay(startHue: 0.0, endHue: 1.0, target: 0.3)
+            ]
+        )
+
+        try assertShaderParity(for: provider, axis: .horizontal)
+    }
+
     @Test("spectrumShader HSB matches Swift evaluation for reversed hue range with bends")
     func spectrumShaderReversedHSBBendsParity() throws {
         let provider = ColorSpectrum.hsb(

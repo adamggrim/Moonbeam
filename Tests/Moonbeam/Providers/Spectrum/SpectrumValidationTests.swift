@@ -63,7 +63,9 @@ import Foundation
         let startSections: [ColorSpectrum.MonochromeSection] = [
             .black(fraction: 0.0),
             .white(fraction: 0.15),
-            .black(fraction: -0.05)
+            .black(fraction: -0.05),
+            .black(fraction: .nan),
+            .white(fraction: .infinity)
         ]
 
         let validated = validateMonochromeSections(
