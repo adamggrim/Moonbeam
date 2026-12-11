@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 import SwiftUI
 import Testing
@@ -6,12 +5,6 @@ import Testing
 
 @MainActor
 @Suite struct ShaderParityTests {
-    private struct PixelRGBA {
-        let r: Double
-        let g: Double
-        let b: Double
-        let a: Double
-    }
 
     /// Tolerance absorbs FP16 (`half4`) shader precision, 8-bit `ImageRenderer`
     /// quantization (~0.004 per step) and minor GPU/CPU math differences.
@@ -241,20 +234,15 @@ import Testing
             .data(truncated)
         )
 
-        let renderer = ImageRenderer(
-            content: Rectangle()
+        let rendered = try renderSRGB(
+            of: Rectangle()
                 .fill(Color.white)
                 .colorEffect(shader)
-                .frame(width: size.width, height: size.height)
+                .frame(width: size.width, height: size.height),
+            isOpaque: false
         )
-        renderer.scale = 1.0
-        renderer.isOpaque = false
-        renderer.colorMode = .nonLinear
 
-        let cgImage = try #require(renderer.cgImage)
-        let pixels = try extractSRGBPixels(from: cgImage)
-
-        for pixel in pixels {
+        for pixel in rendered.pixels {
             #expect(abs(pixel.r) <= Self.channelTolerance)
             #expect(abs(pixel.g) <= Self.channelTolerance)
             #expect(abs(pixel.b) <= Self.channelTolerance)
@@ -290,21 +278,16 @@ import Testing
             .data(truncatedBuffer)
         )
 
-        let renderer = ImageRenderer(
-            content: Rectangle()
+        let rendered = try renderSRGB(
+            of: Rectangle()
                 .fill(Color.white)
                 .colorEffect(shader)
-                .frame(width: size.width, height: size.height)
+                .frame(width: size.width, height: size.height),
+            isOpaque: false
         )
-        renderer.scale = 1.0
-        renderer.isOpaque = false
-        renderer.colorMode = .nonLinear
+        let midY = height / 2
 
-        let cgImage = try #require(renderer.cgImage)
-        let pixels = try extractSRGBPixels(from: cgImage)
-        let rowOffset = (height / 2) * width
-
-        for edgePixel in [pixels[rowOffset], pixels[rowOffset + width - 1]] {
+        for edgePixel in [rendered.pixel(x: 0, y: midY), rendered.pixel(x: width - 1, y: midY)] {
             #expect(abs(edgePixel.a) <= Self.channelTolerance)
         }
 
@@ -320,7 +303,7 @@ import Testing
             ),
             in: EnvironmentValues()
         )
-        let gpu = pixels[rowOffset + midX]
+        let gpu = rendered.pixel(x: midX, y: midY)
 
         #expect(abs(gpu.r - cpu.r) <= Self.channelTolerance)
         #expect(abs(gpu.g - cpu.g) <= Self.channelTolerance)
@@ -350,23 +333,13 @@ import Testing
         )
         .environment(\.colorScheme, .light)
 
-        let renderer = ImageRenderer(content: view)
-        renderer.scale = 1.0
-        renderer.isOpaque = isOpaque
-        renderer.colorMode = .nonLinear
-
-        let cgImage = try #require(
-            renderer.cgImage,
-            "ImageRenderer failed to rasterize TrackView shader.",
-            sourceLocation: sourceLocation
-        )
+        let rendered = try renderSRGB(of: view, isOpaque: isOpaque, sourceLocation: sourceLocation)
 
         let expectedWidth = axis == .horizontal ? length : thickness
         let expectedHeight = axis == .horizontal ? thickness : length
-        #expect(cgImage.width == expectedWidth, sourceLocation: sourceLocation)
-        #expect(cgImage.height == expectedHeight, sourceLocation: sourceLocation)
+        #expect(rendered.width == expectedWidth, sourceLocation: sourceLocation)
+        #expect(rendered.height == expectedHeight, sourceLocation: sourceLocation)
 
-        let pixels = try extractSRGBPixels(from: cgImage)
         let sampleIndices = Set(stride(from: 0, to: length, by: 4)).union([0, length - 1]).sorted()
         let midCrossIndex = thickness / 2
 
@@ -379,7 +352,7 @@ import Testing
                 ? (Double(x) + 0.5) / Double(expectedWidth)
                 : 1.0 - ((Double(y) + 0.5) / Double(expectedHeight))
 
-            let gpu = pixels[(y * expectedWidth) + x]
+            let gpu = rendered.pixel(x: x, y: y)
             let cpu = expectedPremultipliedSRGB(
                 from: provider.color(at: normalizedPosition, in: environment),
                 in: environment
@@ -402,54 +375,6 @@ import Testing
                 sourceLocation: sourceLocation
             )
         }
-    }
-
-    private func extractSRGBPixels(from image: CGImage) throws -> [PixelRGBA] {
-        let width = image.width
-        let height = image.height
-        let bytesPerRow = width * 4
-        var rawBytes = [UInt8](repeating: 0, count: bytesPerRow * height)
-
-        let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue
-            | CGBitmapInfo.byteOrder32Big.rawValue
-
-        let drew = rawBytes.withUnsafeMutableBytes { buffer -> Bool in
-            guard let baseAddress = buffer.baseAddress,
-                  let context = CGContext(
-                      data: baseAddress,
-                      width: width,
-                      height: height,
-                      bitsPerComponent: 8,
-                      bytesPerRow: bytesPerRow,
-                      space: colorSpace,
-                      bitmapInfo: bitmapInfo
-                  )
-            else {
-                return false
-            }
-
-            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-            return true
-        }
-
-        try #require(drew, "Failed to draw CGImage into sRGB bitmap context.")
-
-        var result: [PixelRGBA] = []
-        result.reserveCapacity(width * height)
-
-        for i in stride(from: 0, to: rawBytes.count, by: 4) {
-            result.append(
-                PixelRGBA(
-                    r: Double(rawBytes[i]) / 255.0,
-                    g: Double(rawBytes[i + 1]) / 255.0,
-                    b: Double(rawBytes[i + 2]) / 255.0,
-                    a: Double(rawBytes[i + 3]) / 255.0
-                )
-            )
-        }
-
-        return result
     }
 
     private func expectedPremultipliedSRGB(

@@ -1,30 +1,9 @@
-import CoreGraphics
 import SwiftUI
 import Testing
 @testable import Moonbeam
 
 @MainActor
 @Suite struct ColorSliderVisualRegressionTests {
-    private struct PixelRGBA {
-        let r: Double
-        let g: Double
-        let b: Double
-        let a: Double
-
-        var chroma: Double {
-            max(r, max(g, b)) - min(r, min(g, b))
-        }
-    }
-
-    private struct RenderedImage {
-        let pixels: [PixelRGBA]
-        let width: Int
-        let height: Int
-
-        func pixel(x: Int, y: Int) -> PixelRGBA {
-            pixels[(y * width) + x]
-        }
-    }
 
     @Test("Composed horizontal and vertical sliders orient track progression and thumb position")
     func horizontalAndVerticalComposedSliders() throws {
@@ -93,7 +72,7 @@ import Testing
             .thumbFill(Color(.sRGB, red: 1.0, green: 0.0, blue: 0.0))
             .thumbShadow(nil)
 
-        func renderHorizontal(value: Double) throws -> RenderedImage {
+        func renderHorizontal(value: Double) throws -> RenderedSRGBImage {
             try renderSRGB(
                 of: ColorSlider(value: .constant(value), colorProvider: provider, axis: .horizontal)
                     .colorSliderStyle(style)
@@ -119,7 +98,7 @@ import Testing
         #expect(last.pixel(x: 164, y: 22).r > 0.8)
         #expect(last.pixel(x: 225, y: 22).r < 0.05)
 
-        func renderVertical(value: Double) throws -> RenderedImage {
+        func renderVertical(value: Double) throws -> RenderedSRGBImage {
             try renderSRGB(
                 of: ColorSlider(value: .constant(value), colorProvider: provider, axis: .vertical)
                     .colorSliderStyle(style)
@@ -187,7 +166,7 @@ import Testing
             .thumbShadow(nil)
             .liquidGlassThumb(.disabled)
 
-        func render(disabled: Bool) throws -> RenderedImage {
+        func render(disabled: Bool) throws -> RenderedSRGBImage {
             try renderSRGB(
                 of: ColorSlider(value: .constant(0.0), colorProvider: provider)
                     .colorSliderStyle(style)
@@ -236,60 +215,5 @@ import Testing
 
         #expect(lightPixel.r < 0.2 && lightPixel.g < 0.2 && lightPixel.b < 0.2)
         #expect(darkPixel.r > 0.8 && darkPixel.g > 0.8 && darkPixel.b > 0.8)
-    }
-
-    private func renderSRGB<V: View>(
-        of view: V,
-        isOpaque: Bool
-    ) throws -> RenderedImage {
-        let renderer = ImageRenderer(content: view)
-        renderer.scale = 1.0
-        renderer.isOpaque = isOpaque
-        renderer.colorMode = .nonLinear
-
-        let cgImage = try #require(renderer.cgImage)
-        let width = cgImage.width
-        let height = cgImage.height
-        let bytesPerRow = width * 4
-        var rawBytes = [UInt8](repeating: 0, count: bytesPerRow * height)
-
-        let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue
-            | CGBitmapInfo.byteOrder32Big.rawValue
-
-        let drew = rawBytes.withUnsafeMutableBytes { buffer -> Bool in
-            guard let baseAddress = buffer.baseAddress,
-                  let context = CGContext(
-                      data: baseAddress,
-                      width: width,
-                      height: height,
-                      bitsPerComponent: 8,
-                      bytesPerRow: bytesPerRow,
-                      space: colorSpace,
-                      bitmapInfo: bitmapInfo
-                  )
-            else {
-                return false
-            }
-            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
-            return true
-        }
-
-        try #require(drew)
-
-        var pixels: [PixelRGBA] = []
-        pixels.reserveCapacity(width * height)
-        for i in stride(from: 0, to: rawBytes.count, by: 4) {
-            pixels.append(
-                PixelRGBA(
-                    r: Double(rawBytes[i]) / 255.0,
-                    g: Double(rawBytes[i + 1]) / 255.0,
-                    b: Double(rawBytes[i + 2]) / 255.0,
-                    a: Double(rawBytes[i + 3]) / 255.0
-                )
-            )
-        }
-
-        return RenderedImage(pixels: pixels, width: width, height: height)
     }
 }

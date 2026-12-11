@@ -1,4 +1,3 @@
-import CoreGraphics
 import Testing
 @testable import Moonbeam
 import SwiftUI
@@ -155,7 +154,7 @@ import SwiftUI
             )
         }
 
-        let nilPreviewRendered = try renderSRGBBytes(
+        let nilPreviewRendered = try renderSRGB(
             of: style.makeBody(configuration: makeConfiguration(preview: nil)).frame(width: 120.0, height: 60.0),
             isOpaque: false
         )
@@ -164,7 +163,7 @@ import SwiftUI
         let conditionalEmpty = ColorSliderStyleConfiguration.Preview(
             conditionalEmptyPreview(.red, show: false)
         )
-        let conditionalEmptyRendered = try renderSRGBBytes(
+        let conditionalEmptyRendered = try renderSRGB(
             of: style.makeBody(configuration: makeConfiguration(preview: conditionalEmpty))
                 .frame(width: 120.0, height: 60.0),
             isOpaque: false
@@ -192,7 +191,7 @@ import SwiftUI
                 .colorSliderStyle(PreviewPresenceStyle())
                 .colorSliderTrackDimensions(length: 10.0, thickness: 10.0)
                 .frame(width: 10.0, height: 10.0)
-            let rendered = try renderSRGBBytes(of: view, isOpaque: true)
+            let rendered = try renderSRGB(of: view, isOpaque: true)
             let offset = ((rendered.height / 2) * rendered.width + (rendered.width / 2)) * 4
             return (rendered.bytes[offset], rendered.bytes[offset + 1])
         }
@@ -230,7 +229,7 @@ import SwiftUI
                 .colorSliderPreviewPosition(.topLeading, spacing: 10.0)
                 .colorSliderPreviewVisibility(visibility)
                 .padding(40.0)
-            let rendered = try renderSRGBBytes(of: view, isOpaque: false)
+            let rendered = try renderSRGB(of: view, isOpaque: false)
             let offset = (20 * rendered.width + 90) * 4
             return (rendered.bytes[offset], rendered.bytes[offset + 3])
         }
@@ -262,7 +261,7 @@ import SwiftUI
                 .colorSliderTrackDimensions(length: 10.0, thickness: 10.0)
                 .frame(width: 10.0, height: 10.0)
                 .environment(\.colorScheme, colorScheme)
-            let rendered = try renderSRGBBytes(of: view, isOpaque: true)
+            let rendered = try renderSRGB(of: view, isOpaque: true)
             let offset = ((rendered.height / 2) * rendered.width + (rendered.width / 2)) * 4
             return (rendered.bytes[offset], rendered.bytes[offset + 2])
         }
@@ -315,47 +314,9 @@ import SwiftUI
             .colorSliderAllowsRubberBanding(true)
             .frame(width: 10.0, height: 10.0)
 
-        let rendered = try renderSRGBBytes(of: view, isOpaque: true)
+        let rendered = try renderSRGB(of: view, isOpaque: true)
         let offset = ((rendered.height / 2) * rendered.width + (rendered.width / 2)) * 4
         #expect(rendered.bytes[offset] < 50)
         #expect(rendered.bytes[offset + 1] > 200)
-    }
-
-    @MainActor
-    private func renderSRGBBytes<V: View>(
-        of view: V,
-        isOpaque: Bool
-    ) throws -> (bytes: [UInt8], width: Int, height: Int) {
-        let renderer = ImageRenderer(content: view)
-        renderer.scale = 1.0
-        renderer.isOpaque = isOpaque
-
-        let cgImage = try #require(renderer.cgImage)
-        let bytesPerRow = cgImage.width * 4
-        var rawBytes = [UInt8](repeating: 0, count: bytesPerRow * cgImage.height)
-        let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue
-            | CGBitmapInfo.byteOrder32Big.rawValue
-
-        let drew = rawBytes.withUnsafeMutableBytes { buffer -> Bool in
-            guard let baseAddress = buffer.baseAddress,
-                  let context = CGContext(
-                      data: baseAddress,
-                      width: cgImage.width,
-                      height: cgImage.height,
-                      bitsPerComponent: 8,
-                      bytesPerRow: bytesPerRow,
-                      space: colorSpace,
-                      bitmapInfo: bitmapInfo
-                  )
-            else {
-                return false
-            }
-            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
-            return true
-        }
-
-        try #require(drew)
-        return (rawBytes, cgImage.width, cgImage.height)
     }
 }
