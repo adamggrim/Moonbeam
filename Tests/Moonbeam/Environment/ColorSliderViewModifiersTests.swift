@@ -55,4 +55,12 @@ import SwiftUI
         #expect(environment.colorSliderThumbDragScale == ColorSliderDefaults.thumbDragScale)
         #expect(environment.colorSliderPreviewHiddenScale == ColorSliderDefaults.previewHiddenScale)
     }
+
+    @Test("Interaction and accessibility environment values expose expected defaults")
+    func interactionAndAccessibilityEnvironmentDefaults() {
+        let environment = EnvironmentValues()
+        #expect(environment.colorSliderDragMinimumDistance == 0.0)
+        #expect(environment.colorSliderAccessibilityStep == ColorSliderDefaults.accessibilityStepPercentage)
+        #expect(environment.colorSliderAccessibilityFormatter == nil)
+    }
 }

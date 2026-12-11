@@ -46,7 +46,7 @@ extension EnvironmentValues {
     @Entry public internal(set) var colorSliderRubberBanding: Bool? = nil
     @Entry public internal(set) var colorSliderTapToSeek: Bool? = nil
 
-    var colorSliderAccessibilityFormatter: (@Sendable (Double, String?) -> String)? {
+    public internal(set) var colorSliderAccessibilityFormatter: (@Sendable (Double, String?) -> String)? {
         get { self[AccessibilityFormatterKey.self] }
         set { self[AccessibilityFormatterKey.self] = newValue }
     }
@@ -56,9 +56,9 @@ extension EnvironmentValues {
     @Entry public internal(set) var colorSliderPreviewHiddenScale: CGFloat = ColorSliderDefaults.previewHiddenScale
     @Entry public internal(set) var colorSliderThumbDragScale: CGFloat = ColorSliderDefaults.thumbDragScale
     @Entry public internal(set) var colorSliderDimensions: ColorSliderDimensions = ColorSliderDimensions()
-    @Entry var colorSliderDragMinimumDistance: CGFloat = 0
-    @Entry var colorSliderAccessibilityStep: Double = ColorSliderDefaults.accessibilityStepPercentage
-    @Entry var colorSliderAccessibilityPercentageVisibility: Visibility = .automatic
+    @Entry public internal(set) var colorSliderDragMinimumDistance: CGFloat = 0
+    @Entry public internal(set) var colorSliderAccessibilityStep: Double = ColorSliderDefaults.accessibilityStepPercentage
+    @Entry public internal(set) var colorSliderAccessibilityPercentageVisibility: Visibility = .automatic
 }
 
 // MARK: - View modifiers
