@@ -183,4 +183,17 @@ import SwiftUI
         #expect(implicit != differentSteps)
         #expect(implicit != explicitWithSameColors)
     }
+
+    @Test("HardEdgeColors maps NaN and negative infinity to first stop and positive infinity to last stop")
+    func nonFinitePositionClamping() {
+        let hardEdge = ColorSpectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
+
+        #expect(hardEdge.color(at: .nan) == hardEdge.colors.first)
+        #expect(hardEdge.color(at: -.infinity) == hardEdge.colors.first)
+        #expect(hardEdge.color(at: .infinity) == hardEdge.colors.last)
+
+        #expect(hardEdge.accessibilityColorName(for: .nan) == hardEdge.accessibilityColorName(for: 0.0))
+        #expect(hardEdge.accessibilityColorName(for: -.infinity) == hardEdge.accessibilityColorName(for: 0.0))
+        #expect(hardEdge.accessibilityColorName(for: .infinity) == hardEdge.accessibilityColorName(for: 1.0))
+    }
 }

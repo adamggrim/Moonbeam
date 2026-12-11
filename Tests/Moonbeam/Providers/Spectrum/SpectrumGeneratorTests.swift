@@ -234,4 +234,17 @@ import SwiftUI
             != ColorSpectrum.oklch(lightness: 0.75, chroma: 0.15)
         )
     }
+
+    @Test("Spectrum maps NaN and negative infinity to start and positive infinity to end")
+    func nonFinitePositionClamping() {
+        let spectrum = ColorSpectrum.hsb(
+            startSections: [.black(fraction: 0.2)],
+            endSections: [.white(fraction: 0.2)],
+            gamut: .sRGB
+        )
+
+        #expect(spectrum.color(at: .nan) == spectrum.color(at: 0.0))
+        #expect(spectrum.color(at: -.infinity) == spectrum.color(at: 0.0))
+        #expect(spectrum.color(at: .infinity) == spectrum.color(at: 1.0))
+    }
 }

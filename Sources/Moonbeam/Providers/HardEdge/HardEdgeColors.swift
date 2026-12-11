@@ -41,15 +41,15 @@ public struct HardEdgeColors: ColorSliderProvider, Equatable {
 
     public func accessibilityColorName(for value: Double) -> String? {
         guard !colors.isEmpty, accessibilityColorNames.count == colors.count else { return nil }
-        let clampedRatio = max(0.0, min(1.0, value))
+        let clampedRatio = ColorSliderLayout.clampedValue(value)
         let calculatedIndex = Int(Double(colors.count) * clampedRatio)
         let clampedIndex = max(0, min(colors.count - 1, calculatedIndex))
         return accessibilityColorNames[clampedIndex]
     }
 
     public func color(at position: Double, in environment: EnvironmentValues) -> Color {
-        let clampedRatio = max(0.0, min(1.0, position))
         guard !colors.isEmpty else { return .clear }
+        let clampedRatio = ColorSliderLayout.clampedValue(position)
         let calculatedIndex = Int(Double(colors.count) * clampedRatio)
         let clampedIndex = max(0, min(colors.count - 1, calculatedIndex))
         return colors[clampedIndex]

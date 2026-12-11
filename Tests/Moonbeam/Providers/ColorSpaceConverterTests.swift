@@ -215,4 +215,36 @@ import SwiftUI
         #expect(abs(translucentLab.a - opaqueLab.a) < 0.001)
         #expect(abs(translucentLab.b - opaqueLab.b) < 0.001)
     }
+
+    @Test("Oklab and Oklch interpolation map NaN and negative infinity to start and positive infinity to end")
+    func interpolateNonFinitePositions() {
+        let start = Color(.sRGB, red: 1.0, green: 0.0, blue: 0.0)
+        let end = Color(.sRGB, red: 0.0, green: 0.0, blue: 1.0)
+
+        #expect(
+            ColorSpaceConverter.interpolateOklab(from: start, to: end, at: .nan, gamut: .sRGB)
+                == ColorSpaceConverter.interpolateOklab(from: start, to: end, at: 0.0, gamut: .sRGB)
+        )
+        #expect(
+            ColorSpaceConverter.interpolateOklab(from: start, to: end, at: -.infinity, gamut: .sRGB)
+                == ColorSpaceConverter.interpolateOklab(from: start, to: end, at: 0.0, gamut: .sRGB)
+        )
+        #expect(
+            ColorSpaceConverter.interpolateOklab(from: start, to: end, at: .infinity, gamut: .sRGB)
+                == ColorSpaceConverter.interpolateOklab(from: start, to: end, at: 1.0, gamut: .sRGB)
+        )
+
+        #expect(
+            ColorSpaceConverter.interpolateOklch(from: start, to: end, at: .nan, gamut: .sRGB)
+                == ColorSpaceConverter.interpolateOklch(from: start, to: end, at: 0.0, gamut: .sRGB)
+        )
+        #expect(
+            ColorSpaceConverter.interpolateOklch(from: start, to: end, at: -.infinity, gamut: .sRGB)
+                == ColorSpaceConverter.interpolateOklch(from: start, to: end, at: 0.0, gamut: .sRGB)
+        )
+        #expect(
+            ColorSpaceConverter.interpolateOklch(from: start, to: end, at: .infinity, gamut: .sRGB)
+                == ColorSpaceConverter.interpolateOklch(from: start, to: end, at: 1.0, gamut: .sRGB)
+        )
+    }
 }

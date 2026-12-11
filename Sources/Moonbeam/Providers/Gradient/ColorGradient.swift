@@ -120,7 +120,7 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
                 : first
         }
 
-        var adjustedPosition = max(0.0, min(1.0, position))
+        var adjustedPosition = ColorSliderLayout.clampedValue(position)
         if distributesEvenly {
             let inset = 0.5 / Double(colors.count)
             adjustedPosition = min(max(adjustedPosition, inset), 1.0 - inset)

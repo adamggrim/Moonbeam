@@ -85,7 +85,7 @@ internal struct SpectrumGenerator {
 
         let startBoundary = startFraction
         let hueBoundary = 1.0 - endFraction
-        let clampedPosition = max(0.0, min(1.0, position))
+        let clampedPosition = ColorSliderLayout.clampedValue(position)
 
         if clampedPosition < startBoundary {
             var cumulativeStart: Double = 0.0

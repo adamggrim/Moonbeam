@@ -96,7 +96,7 @@ internal enum ColorSpaceConverter {
         gamut: ColorSliderGamut = .displayP3,
         in environment: EnvironmentValues = EnvironmentValues()
     ) -> Color {
-        let t = CGFloat(min(max(position, 0.0), 1.0))
+        let t = CGFloat(ColorSliderLayout.clampedValue(position))
         let labStart = colorToOklab(startColor, in: environment)
         let labEnd = colorToOklab(endColor, in: environment)
 
@@ -118,7 +118,7 @@ internal enum ColorSpaceConverter {
         gamut: ColorSliderGamut = .displayP3,
         in environment: EnvironmentValues = EnvironmentValues()
     ) -> Color {
-        let t = CGFloat(min(max(position, 0.0), 1.0))
+        let t = CGFloat(ColorSliderLayout.clampedValue(position))
         let labStart = colorToOklab(startColor, in: environment)
         let labEnd = colorToOklab(endColor, in: environment)
 

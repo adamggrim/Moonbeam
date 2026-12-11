@@ -222,4 +222,20 @@ import SwiftUI
             )
         )
     }
+
+    @Test(
+        "Gradient maps NaN and negative infinity to start color and positive infinity to end color",
+        arguments: [ColorGradient.ColorSpace.rgb, .oklab, .oklch]
+    )
+    func nonFinitePositionClamping(colorSpace: ColorGradient.ColorSpace) {
+        let gradient = ColorGradient(
+            colors: [.red, .blue],
+            colorSpace: colorSpace,
+            gamut: .sRGB
+        )
+
+        #expect(gradient.color(at: .nan) == gradient.color(at: 0.0))
+        #expect(gradient.color(at: -.infinity) == gradient.color(at: 0.0))
+        #expect(gradient.color(at: .infinity) == gradient.color(at: 1.0))
+    }
 }
