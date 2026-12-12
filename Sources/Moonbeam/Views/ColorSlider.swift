@@ -33,9 +33,11 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     @Environment(\.colorSliderAccessibilityFormatter) private var accessibilityFormatter
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.colorSliderThumbStyle) private var thumbStyle
+    @Environment(\.colorSliderThumbVisibility) private var thumbVisibility
     @Environment(\.colorSliderSnapsToColor) private var snapsToColor
     @Environment(\.colorSliderAllowsRubberBanding) private var allowsRubberBanding
     @Environment(\.colorSliderAllowsTapToSeek) private var allowsTapToSeek
+    @Environment(\.colorSliderAllowsTrackScrubbing) private var allowsTrackScrubbing
 
     /// A localized string key used for VoiceOver accessibility.
     public var label: LocalizedStringKey
@@ -148,10 +150,14 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         ColorSliderThumbStyle.resolved(thumbStyle, colorCount: colorCount)
     }
 
+    private var isThumbHidden: Bool { thumbVisibility == .hidden }
+
     /// Whether boundary rubber banding is active, defaulting to `true` for
-    /// `.colorOutline` thumbs on hard-edge sliders and `false` otherwise.
+    /// visible `.colorOutline` thumbs on hard-edge sliders and `false`
+    /// otherwise.
     private var resolvedAllowsRubberBanding: Bool {
         if let allowsRubberBanding { return allowsRubberBanding }
+        guard !isThumbHidden else { return false }
         if case .colorOutline = resolvedThumbStyle, colorCount > 0 { return true }
         return false
     }
@@ -159,7 +165,11 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     /// The cross-axis length of the slider's outer frame, clamped to at least
     /// the track thickness.
     private var resolvedCrossAxisLength: CGFloat {
-        dimensions.resolvedCrossAxisLength(for: controlSize, thumbStyle: resolvedThumbStyle)
+        dimensions.resolvedCrossAxisLength(
+            for: controlSize,
+            thumbStyle: resolvedThumbStyle,
+            thumbVisibility: thumbVisibility
+        )
     }
 
     /// Whether the slider snaps to discrete color blocks. Defaults to `true`
@@ -181,6 +191,20 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         colorCount: Int
     ) -> Bool {
         explicitValue ?? (colorCount > 0)
+    }
+
+    /// Whether touching down and dragging anywhere on the slider track scrubs
+    /// continuously. Defaults to `true` when the thumb is hidden and `false`
+    /// otherwise.
+    private var resolvedAllowsTrackScrubbing: Bool {
+        Self.resolvedAllowsTrackScrubbing(allowsTrackScrubbing, thumbVisibility: thumbVisibility)
+    }
+
+    nonisolated internal static func resolvedAllowsTrackScrubbing(
+        _ explicitValue: Bool?,
+        thumbVisibility: Visibility
+    ) -> Bool {
+        explicitValue ?? (thumbVisibility == .hidden)
     }
 
     /// Clamps `rawValue` to `0.0...1.0` and aligns it to the center of the
@@ -245,6 +269,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             previewSpacing: previewSpacing,
             layoutDirection: layoutDirection,
             thumbStyle: resolvedThumbStyle,
+            thumbVisibility: thumbVisibility,
             colorCount: colorCount,
             allowsRubberBanding: resolvedAllowsRubberBanding
         )
@@ -268,33 +293,32 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             previewScaleAnchor: layout.previewScaleAnchor,
             colorCount: colorCount,
             track: ColorSliderStyleConfiguration.Track(
-                TrackView(
-                    colorProvider: colorProvider,
-                    dimensions: resolvedDimensions,
-                    axis: axis
-                )
-                .contentShape(Rectangle())
-                .gesture(
-                    SpatialTapGesture(coordinateSpace: .local)
-                        .onEnded { onTrackTapped($0.location, layout: layout) },
-                    including: resolvedAllowsTapToSeek ? .all : .none
+                applyingTrackInteraction(
+                    to: TrackView(
+                        colorProvider: colorProvider,
+                        dimensions: resolvedDimensions,
+                        axis: axis
+                    ),
+                    layout: layout
                 )
             ),
-            thumb: ColorSliderStyleConfiguration.Thumb(
-                ThumbView(
-                    axis: axis,
-                    resolvedThumbThickness: layout.resolvedThumbThickness,
-                    resolvedThumbLength: layout.resolvedThumbLength
-                )
-                .gesture(
-                    DragGesture(minimumDistance: minimumDragDistance, coordinateSpace: Self.dragCoordinateSpace)
-                        .updating($isGestureActive) { _, state, _ in
-                            state = true
-                        }
-                        .onChanged { onDragChanged($0, layout: layout) }
-                        .onEnded { onDragEnded($0, layout: layout) }
-                )
-            ),
+            thumb: isThumbHidden
+                ? ColorSliderStyleConfiguration.Thumb(EmptyView())
+                : ColorSliderStyleConfiguration.Thumb(
+                    ThumbView(
+                        axis: axis,
+                        resolvedThumbThickness: layout.resolvedThumbThickness,
+                        resolvedThumbLength: layout.resolvedThumbLength
+                    )
+                    .gesture(
+                        DragGesture(minimumDistance: minimumDragDistance, coordinateSpace: Self.dragCoordinateSpace)
+                            .updating($isGestureActive) { _, state, _ in
+                                state = true
+                            }
+                            .onChanged { onDragChanged($0, layout: layout) }
+                            .onEnded { onDragEnded($0, layout: layout) }
+                    )
+                ),
             preview: resolvedPreview(
                 currentColor: currentColor,
                 dimensions: resolvedDimensions,
@@ -302,7 +326,22 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             )
         )
 
+        let trackHitWidth: CGFloat = axis == .horizontal
+            ? layout.resolvedLength
+            : max(resolvedCrossAxisLength, ColorSliderDefaults.minimumTouchTarget)
+        let trackHitHeight: CGFloat = axis == .horizontal
+            ? max(resolvedCrossAxisLength, ColorSliderDefaults.minimumTouchTarget)
+            : layout.resolvedLength
+
         style.makeBodyErased(configuration: configuration)
+            .background {
+                if resolvedAllowsTrackScrubbing || resolvedAllowsTapToSeek {
+                    applyingTrackInteraction(
+                        to: Color.clear.frame(width: trackHitWidth, height: trackHitHeight),
+                        layout: layout
+                    )
+                }
+            }
             .coordinateSpace(Self.dragCoordinateSpace)
             .transaction(value: value) { transaction in
                 if sliderState.isDragging || reduceMotion {
@@ -466,6 +505,48 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             value = targetValue
         }
         onEditingChanged(false)
+    }
+
+    /// Attaches track scrubbing and tap-to-seek gestures to a track surface or
+    /// hit target.
+    private func applyingTrackInteraction<Content: View>(
+        to content: Content,
+        layout: ColorSliderLayout
+    ) -> some View {
+        let enablesTrackTap = resolvedAllowsTapToSeek
+            && (!resolvedAllowsTrackScrubbing || minimumDragDistance > 0)
+
+        return content
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: minimumDragDistance, coordinateSpace: .local)
+                    .updating($isGestureActive) { _, state, _ in
+                        state = true
+                    }
+                    .onChanged { onTrackDragChanged($0, layout: layout) }
+                    .onEnded { onDragEnded($0, layout: layout) },
+                including: resolvedAllowsTrackScrubbing ? .all : .none
+            )
+            .gesture(
+                SpatialTapGesture(coordinateSpace: .local)
+                    .onEnded { onTrackTapped($0.location, layout: layout) },
+                including: enablesTrackTap ? .all : .none
+            )
+    }
+
+    /// Jumps to the initial touch-down track coordinate and tracks live
+    /// scrubbing movement when track scrubbing is enabled.
+    private func onTrackDragChanged(_ dragValue: DragGesture.Value, layout: ColorSliderLayout) {
+        let translation = mainAxisTranslation(for: dragValue.translation, layout: layout)
+
+        if !sliderState.isDragging {
+            onEditingChanged(true)
+        }
+
+        let startValue = sliderState.dragStartValue
+            ?? layout.normalizedValue(forTrackLocation: dragValue.startLocation)
+        sliderState.updateDrag(translation: translation, currentValue: startValue)
+        self.value = layout.normalizedValue(for: sliderState)
     }
 
     /// Moves the slider to the tapped track coordinate when tap-to-seek is

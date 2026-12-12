@@ -39,6 +39,35 @@ import SwiftUI
         #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedAllowsTapToSeek(false, colorCount: 6) == false)
     }
 
+    @Test("Thumb visibility environment defaults to automatic")
+    func thumbVisibilityDefault() {
+        #expect(EnvironmentValues().colorSliderThumbVisibility == .automatic)
+    }
+
+    @Test("Track scrubbing defaults to true when thumb is hidden and false otherwise")
+    func allowsTrackScrubbingDefaultResolution() {
+        #expect(
+            ColorSlider<ColorSpectrum, ColorSliderPreview>
+                .resolvedAllowsTrackScrubbing(nil, thumbVisibility: .automatic) == false
+        )
+        #expect(
+            ColorSlider<ColorSpectrum, ColorSliderPreview>
+                .resolvedAllowsTrackScrubbing(nil, thumbVisibility: .visible) == false
+        )
+        #expect(
+            ColorSlider<ColorSpectrum, ColorSliderPreview>
+                .resolvedAllowsTrackScrubbing(nil, thumbVisibility: .hidden) == true
+        )
+        #expect(
+            ColorSlider<ColorSpectrum, ColorSliderPreview>
+                .resolvedAllowsTrackScrubbing(true, thumbVisibility: .automatic) == true
+        )
+        #expect(
+            ColorSlider<ColorSpectrum, ColorSliderPreview>
+                .resolvedAllowsTrackScrubbing(false, thumbVisibility: .hidden) == false
+        )
+    }
+
     @Test("Preview visibility environment defaults to automatic")
     func previewVisibilityDefault() {
         #expect(EnvironmentValues().colorSliderPreviewVisibility == .automatic)

@@ -238,6 +238,7 @@ private struct DefaultColorSliderStyleView: View {
     let configuration: ColorSliderStyleConfiguration
 
     @Environment(\.colorSliderDimensions) private var dimensions
+    @Environment(\.colorSliderThumbVisibility) private var thumbVisibility
     @Environment(\.colorSliderThumbDragScale) private var thumbDragScale
     @Environment(\.colorSliderPreviewHiddenScale) private var previewHiddenScale
     @Environment(\.colorSliderPreviewVisibility) private var previewVisibility
@@ -265,13 +266,14 @@ private struct DefaultColorSliderStyleView: View {
                     y: style.trackShadow?.y ?? 0
                 )
 
-            configuration.thumb
-                .modifier(
-                    SquashThumbModifier(
-                        mainAxisOffset: configuration.thumbMainAxisOffset,
-                        configuration: configuration,
-                        hoverShape: resolvedThumbShape
-                    ) { squashedSize, clampedOffset in
+            if thumbVisibility != .hidden {
+                configuration.thumb
+                    .modifier(
+                        SquashThumbModifier(
+                            mainAxisOffset: configuration.thumbMainAxisOffset,
+                            configuration: configuration,
+                            hoverShape: resolvedThumbShape
+                        ) { squashedSize, clampedOffset in
                         let dynamicScale: CGFloat = configuration.isDragging ? thumbDragScale : 1.0
 
                         Group {
@@ -338,6 +340,7 @@ private struct DefaultColorSliderStyleView: View {
                         .allowsHitTesting(false)
                     }
                 )
+            }
 
             if let preview = configuration.preview {
                 let isPreviewVisible = previewVisibility == .visible || configuration.isDragging

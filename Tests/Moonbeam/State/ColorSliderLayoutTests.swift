@@ -691,4 +691,55 @@ import SwiftUI
         #expect(ColorSliderLayout.clampedValue(0.4) == 0.4)
         #expect(ColorSliderLayout.clampedValue(1.25) == 1.0)
     }
+
+    @Test("Thumbless layout collapses cross-axis extent and anchors preview to liveColorPosition")
+    func thumblessLayoutAndPreviewAnchors() {
+        let dimensions = ColorSliderDimensions(length: 100.0, thickness: 12.0, previewSize: 30.0)
+
+        let leading = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: .topLeading,
+            previewSpacing: 10.0,
+            thumbVisibility: .hidden
+        )
+        #expect(leading.resolvedCrossAxisLength == 12.0)
+        #expect(leading.resolvedPreviewOffset == -31.0)
+        #expect(leading.previewMainAxisOffset == 0.0)
+        #expect(leading.previewScaleAnchor == UnitPoint(x: 0.0, y: 1.0))
+
+        let trailing = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 1.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: .topLeading,
+            previewSpacing: 10.0,
+            thumbVisibility: .hidden
+        )
+        #expect(trailing.previewMainAxisOffset == 70.0)
+        #expect(trailing.previewScaleAnchor == UnitPoint(x: 1.0, y: 1.0))
+
+        let rtlLeading = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.0,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: .topLeading,
+            previewSpacing: 10.0,
+            layoutDirection: .rightToLeft,
+            thumbVisibility: .hidden
+        )
+        #expect(rtlLeading.previewScaleAnchor == UnitPoint(x: 1.0, y: 1.0))
+
+        var trackScrubState = ColorSliderState()
+        let startValue = leading.normalizedValue(forTrackLocation: CGPoint(x: 75.0, y: 6.0))
+        trackScrubState.updateDrag(translation: 10.0, currentValue: startValue)
+        #expect(abs(leading.normalizedValue(for: trackScrubState) - 0.85) < 0.0001)
+    }
 }

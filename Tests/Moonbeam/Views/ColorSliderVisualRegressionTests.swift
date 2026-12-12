@@ -216,4 +216,33 @@ import Testing
         #expect(lightPixel.r < 0.2 && lightPixel.g < 0.2 && lightPixel.b < 0.2)
         #expect(darkPixel.r > 0.8 && darkPixel.g > 0.8 && darkPixel.b > 0.8)
     }
+
+    @Test("Hidden thumb omits thumb rendering and collapses composed slider cross-axis height to track thickness")
+    func hiddenThumbOmitsThumbAndCollapsesCrossAxis() throws {
+        let provider = ColorGradient(
+            colors: [
+                Color(.sRGB, red: 1.0, green: 0.0, blue: 0.0),
+                Color(.sRGB, red: 0.0, green: 0.0, blue: 1.0),
+            ],
+            colorSpace: .rgb,
+            gamut: .sRGB
+        )
+        let style = DefaultColorSliderStyle.automatic
+            .thumbFill(Color(.sRGB, red: 0.0, green: 1.0, blue: 0.0))
+            .thumbShadow(nil)
+            .liquidGlassThumb(.disabled)
+
+        let rendered = try renderSRGB(
+            of: ColorSlider(value: .constant(0.0), colorProvider: provider, axis: .horizontal)
+                .colorSliderStyle(style)
+                .colorSliderTrackDimensions(length: 200.0, thickness: 12.0)
+                .colorSliderThumbVisibility(.hidden),
+            isOpaque: false
+        )
+
+        #expect(rendered.width == 200)
+        #expect(rendered.height == 12)
+        #expect(rendered.pixel(x: 10, y: 6).r > 0.8)
+        #expect(rendered.pixel(x: 10, y: 6).g < 0.1)
+    }
 }

@@ -43,6 +43,20 @@ import SwiftUI
                 thumbStyle: .colorOutline(lineWidth: 3.0, padding: 4.0)
             ) == 34.0
         )
+        #expect(
+            outline.resolvedCrossAxisLength(
+                for: .regular,
+                thumbStyle: .standard,
+                thumbVisibility: .hidden
+            ) == 20.0
+        )
+        #expect(
+            outline.resolvedCrossAxisLength(
+                for: .regular,
+                thumbStyle: .colorOutline(lineWidth: 3.0, padding: 4.0),
+                thumbVisibility: .hidden
+            ) == 20.0
+        )
     }
 
     @Test("Merging dimensions overrides non-nil values and preserves ancestor settings")

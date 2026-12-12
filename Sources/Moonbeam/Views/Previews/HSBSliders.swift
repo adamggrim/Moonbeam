@@ -135,6 +135,24 @@ import SwiftUI
     }
 }
 
+#Preview("Vertical thumbless scrub-anywhere slider") {
+    let spectrum = ColorSpectrum.hsb(
+        startSections: [.black],
+        endSections: [.white]
+    )
+
+    PreviewContainer { _, progress in
+        ColorSlider(
+            value: progress,
+            colorProvider: spectrum,
+            axis: .vertical
+        )
+        .colorSliderThumbVisibility(.hidden)
+        .colorSliderTrackDimensions(length: 260, thickness: 12)
+        .colorSliderStyle(.automatic.trackStroke(.white, lineWidth: 2))
+    }
+}
+
 #Preview("HSB spectrum: Display P3 and sRGB") {
     let p3Spectrum = ColorSpectrum.hsb(gamut: .displayP3)
     let sRGBSpectrum = ColorSpectrum.hsb(gamut: .sRGB)
