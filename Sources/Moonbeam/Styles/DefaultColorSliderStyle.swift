@@ -40,47 +40,20 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
 
     /// Initializes a default color slider style.
     ///
-    /// - Parameters:
-    ///   - trackShape: The shape of the slider track.
-    ///   - trackStroke: The stroke applied to the slider track.
-    ///   - trackShadow: The shadow applied to the slider track.
-    ///   - thumbShape: The shape of the draggable thumb.
-    ///   - thumbFill: The fill style of the draggable thumb. Defaults to
-    ///   `.white`.
-    ///   - thumbStroke: The stroke styling applied to the draggable thumb.
-    ///   - thumbShadow: The shadow applied to the draggable thumb. Pass `nil`
-    ///     for no shadow.
-    ///   - liquidGlassThumb: Determines when to render the thumb with Liquid
-    ///     Glass. Defaults to `.dragging`.
-    ///   - previewShape: The shape applied to the floating color preview.
-    ///   - previewStroke: The stroke styling applied to the floating color
-    ///     preview.
-    ///   - previewShadow: The shadow applied to the floating color preview.
-    ///     Pass `nil` for no shadow.
-    public init(
-        trackShape: AnyShape? = nil,
-        trackStroke: Stroke? = nil,
-        trackShadow: Shadow? = nil,
-        thumbShape: AnyShape? = nil,
-        thumbFill: AnyShapeStyle = AnyShapeStyle(.white),
-        thumbStroke: Stroke? = nil,
-        thumbShadow: Shadow? = Shadow(),
-        liquidGlassThumb: LiquidGlassThumb = .dragging,
-        previewShape: AnyShape? = nil,
-        previewStroke: Stroke? = nil,
-        previewShadow: Shadow? = Shadow()
-    ) {
-        self.trackShape = trackShape
-        self.trackStroke = trackStroke
-        self.trackShadow = trackShadow
-        self.thumbShape = thumbShape
-        self.thumbFill = thumbFill
-        self.thumbStroke = thumbStroke
-        self.thumbShadow = thumbShadow
-        self.liquidGlassThumb = liquidGlassThumb
-        self.previewShape = previewShape
-        self.previewStroke = previewStroke
-        self.previewShadow = previewShadow
+    /// Customize individual components by chaining fluent modifiers such as
+    /// `.thumbShape(_:)`, `.thumbFill(_:)` or `.previewShadow(_:)`.
+    public init() {
+        self.trackShape = nil
+        self.trackStroke = nil
+        self.trackShadow = nil
+        self.thumbShape = nil
+        self.thumbFill = AnyShapeStyle(.white)
+        self.thumbStroke = nil
+        self.thumbShadow = Shadow()
+        self.liquidGlassThumb = .dragging
+        self.previewShape = nil
+        self.previewStroke = nil
+        self.previewShadow = Shadow()
     }
 
     public func makeBody(configuration: Configuration) -> some View {

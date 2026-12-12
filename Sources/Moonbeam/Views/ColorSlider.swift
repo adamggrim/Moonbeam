@@ -5,12 +5,10 @@ import SwiftUI
 @MainActor
 public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     /// The position of the slider, normalized to a range from 0.0 to 1.0.
-    ///
-    /// This is the slider's single source of truth.
-    @Binding public var value: Double
+    @Binding internal var value: Double
 
     /// The data source driving the slider's colors.
-    public var colorProvider: Source
+    internal var colorProvider: Source
 
     private static var dragCoordinateSpace: NamedCoordinateSpace { .named("MoonbeamColorSliderDragSpace") }
 
@@ -40,11 +38,11 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     @Environment(\.colorSliderAllowsTrackScrubbing) private var allowsTrackScrubbing
 
     /// A localized string key used for VoiceOver accessibility.
-    public var label: LocalizedStringKey
+    private var label: LocalizedStringKey
     /// The layout orientation of the slider (`.horizontal` or `.vertical`).
-    public var axis: Axis
+    private var axis: Axis
     /// A callback invoked when editing begins (`true`) and ends (`false`).
-    public var onEditingChanged: (Bool) -> Void
+    private var onEditingChanged: (Bool) -> Void
     /// An optional binding synchronized with the slider's resolved color.
     private var selection: Binding<Color>?
     /// The closure for building a custom floating color preview from the

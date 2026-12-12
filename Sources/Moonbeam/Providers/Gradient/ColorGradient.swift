@@ -26,12 +26,6 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
     /// occupy equal visual widths.
     public let distributesEvenly: Bool
 
-    /// The starting color of the gradient (computed for backward compatibility).
-    public var startColor: Color { colors.first ?? .clear }
-
-    /// The ending color of the gradient (computed for backward compatibility).
-    public var endColor: Color { colors.last ?? .clear }
-
     /// Initializes a gradient color provider with multiple colors.
     ///
     /// - Parameters:
