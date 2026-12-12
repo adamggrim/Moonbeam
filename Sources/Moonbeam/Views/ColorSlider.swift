@@ -679,7 +679,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         if colorCount > 0 {
             let index = min(max(0, Int(clamped * Double(colorCount))), colorCount - 1)
             let format = ColorSpectrum.AccessibilityStrings.localized(
-                "hard_edge_slider_position_format",
+                "moonbeam.format.hard_edge_slider_position",
                 defaultValue: "%1$lld of %2$lld"
             )
             positionDescription = String(format: format, Int64(index + 1), Int64(colorCount))
@@ -689,7 +689,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
 
         if let colorName {
             let format = ColorSpectrum.AccessibilityStrings.localized(
-                "continuous_slider_value_format",
+                "moonbeam.format.continuous_slider_value",
                 defaultValue: "%1$@, %2$@"
             )
             return String(format: format, colorName, positionDescription)

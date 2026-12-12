@@ -286,7 +286,7 @@ Apply these SwiftUI environment modifiers to a single `ColorSlider` or its paren
 - `.colorSliderThumbStyle(_:)` *(defaults to `.colorOutline()` for hard-edge sliders, otherwise `.standard`)*
 - `.colorSliderThumbVisibility(_:)`
 - `.colorSliderSnapsToColor(_:)` *(defaults to `true` for `.colorOutline` hard-edge sliders)*
-- `.colorSliderAllowsRubberBanding(_:)` *(defaults to `true` for `.colorOutline` hard-edge sliders, otherwise `false`)*
+- `.colorSliderAllowsRubberBanding(_:)` *(defaults to `true` for visible `.colorOutline` hard-edge sliders, otherwise `false`)*
 - `.colorSliderAllowsTapToSeek(_:)` *(defaults to `true` for hard-edge sliders, otherwise `false`)*
 - `.colorSliderAllowsTrackScrubbing(_:)` *(defaults to `true` when thumb visibility is `.hidden`, otherwise `false`)*
 - `.colorSliderPreviewSize(_:)`
@@ -308,13 +308,12 @@ Adjust the VoiceOver increment with `.colorSliderAccessibilityStep(_:)`, hide pe
 
 By default, localization keys resolve from the host app's main bundle. Define any of the following custom localization keys:
 
-- **Colors:** `"black"`, `"white"`, `"gray"`, `"red"`, `"orange"`, `"yellow"`, `"green"`, `"cyan"`, `"blue"`, `"purple"`, `"pink"`
-- **Tone modifiers:** `"light"`, `"dark"`, `"bright"`, `"dull"`
+- **Colors:** `"moonbeam.color.black"`, `"moonbeam.color.white"`, `"moonbeam.color.gray"`, `"moonbeam.color.red"`, `"moonbeam.color.orange"`, `"moonbeam.color.yellow"`, `"moonbeam.color.green"`, `"moonbeam.color.cyan"`, `"moonbeam.color.blue"`, `"moonbeam.color.purple"`, `"moonbeam.color.pink"`
+- **Tone modifiers:** `"moonbeam.tone.light"`, `"moonbeam.tone.dark"`, `"moonbeam.tone.bright"`, `"moonbeam.tone.dull"`
 - **Format strings:**
-  - `"color_name_format"` (defaults to `"%1$@ %2$@"`, combining tone modifier and base color)
-  - `"continuous_slider_value_format"` (defaults to `"%1$@, %2$@"`, combining color name and percentage)
-  - `"hard_edge_slider_position_format"` (defaults to `"%1$lld of %2$lld"`)
-
+  - `"moonbeam.format.color_name"` (defaults to `"%1$@ %2$@"`, combining tone modifier and base color)
+  - `"moonbeam.format.continuous_slider_value"` (defaults to `"%1$@, %2$@"`, combining color name and percentage)
+  - `"moonbeam.format.hard_edge_slider_position"` (defaults to `"%1$lld of %2$lld"`)
 ## Structure
 
 <details>

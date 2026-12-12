@@ -114,4 +114,26 @@ import Foundation
         #expect(spectrum.accessibilityColorName(for: 0.5) == strings.cyan)
         #expect(spectrum.accessibilityColorName(for: 1.0) == strings.white)
     }
+
+    @Test("Default accessibility strings fall back to human-readable English labels")
+    func defaultAccessibilityStringFallbacks() {
+        let defaults = ColorSpectrum.AccessibilityStrings()
+
+        #expect(defaults.black == "black")
+        #expect(defaults.white == "white")
+        #expect(defaults.gray == "gray")
+        #expect(defaults.red == "red")
+        #expect(defaults.orange == "orange")
+        #expect(defaults.yellow == "yellow")
+        #expect(defaults.green == "green")
+        #expect(defaults.cyan == "cyan")
+        #expect(defaults.blue == "blue")
+        #expect(defaults.purple == "purple")
+        #expect(defaults.pink == "pink")
+        #expect(defaults.light == "light")
+        #expect(defaults.dark == "dark")
+        #expect(defaults.bright == "bright")
+        #expect(defaults.dull == "dull")
+        #expect(defaults.format == "%1$@ %2$@")
+    }
 }
