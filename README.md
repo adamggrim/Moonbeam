@@ -262,6 +262,20 @@ ColorSlider(
 .colorSliderPreviewVisibility(.hidden)
 ```
 
+### Thumbless sliders
+
+Apply `.colorSliderThumbVisibility(.hidden)` for a track where touching down at a color on the track opens the floating color preview:
+
+```swift
+ColorSlider(
+    value: $progress,
+    colorProvider: colorProvider,
+    axis: .vertical
+)
+.colorSliderThumbVisibility(.hidden)
+.colorSliderTrackDimensions(length: 260, thickness: 12)
+```
+
 ### Environment modifiers
 
 Apply these SwiftUI environment modifiers to a single `ColorSlider` or its parent view:
@@ -270,9 +284,11 @@ Apply these SwiftUI environment modifiers to a single `ColorSlider` or its paren
 - `.colorSliderThumbDimensions(thickness:length:)`
 - `.colorSliderThumbDragScale(_:)`
 - `.colorSliderThumbStyle(_:)` *(defaults to `.colorOutline()` for hard-edge sliders, otherwise `.standard`)*
+- `.colorSliderThumbVisibility(_:)`
 - `.colorSliderSnapsToColor(_:)` *(defaults to `true` for `.colorOutline` hard-edge sliders)*
 - `.colorSliderAllowsRubberBanding(_:)` *(defaults to `true` for `.colorOutline` hard-edge sliders, otherwise `false`)*
 - `.colorSliderAllowsTapToSeek(_:)` *(defaults to `true` for hard-edge sliders, otherwise `false`)*
+- `.colorSliderAllowsTrackScrubbing(_:)` *(defaults to `true` when thumb visibility is `.hidden`, otherwise `false`)*
 - `.colorSliderPreviewSize(_:)`
 - `.colorSliderPreviewHiddenScale(_:)`
 - `.colorSliderPreviewPosition(_:spacing:)`
