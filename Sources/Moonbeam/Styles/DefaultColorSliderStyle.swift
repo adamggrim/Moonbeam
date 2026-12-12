@@ -274,72 +274,75 @@ private struct DefaultColorSliderStyleView: View {
                             configuration: configuration,
                             hoverShape: resolvedThumbShape
                         ) { squashedSize, clampedOffset in
-                        let dynamicScale: CGFloat = configuration.isDragging ? thumbDragScale : 1.0
+                            let dynamicScale: CGFloat = configuration.isDragging ? thumbDragScale : 1.0
 
-                        Group {
-                            switch configuration.thumbStyle {
-                            case .colorOutline(let lineWidth, let padding):
-                                let strokeStyle = style.thumbStroke?.style ?? style.thumbFill
-                                let strokeWidth = style.thumbStroke?.lineWidth ?? lineWidth
-                                if let customShape = style.thumbShape {
-                                    customShape.stroke(strokeStyle, lineWidth: strokeWidth)
-                                } else {
-                                    resolvedColorOutlineShape(
-                                        lineWidth: lineWidth,
-                                        padding: padding,
-                                        normalizedValue: effectiveNormalizedValue(for: clampedOffset)
-                                    )
-                                    .stroke(strokeStyle, lineWidth: strokeWidth)
-                                }
-
-                            case .standard:
-                                let shape = resolvedThumbShape
-                                let isLiquidGlassActive: Bool = {
-                                    if #available(iOS 26.0, macOS 26.0, *) {
-                                        return style.liquidGlassThumb == .always
-                                            || (style.liquidGlassThumb == .dragging && configuration.isDragging)
-                                    }
-                                    return false
-                                }()
-
-                                Group {
-#if compiler(>=6.2)
-                                    if #available(iOS 26.0, macOS 26.0, *), style.liquidGlassThumb != .disabled {
-                                        Color.clear
-                                            .glassEffect(
-                                                isLiquidGlassActive ? .regular.interactive(true) : .identity, in: shape
-                                            )
-                                            .overlay(shape.fill(style.thumbFill).opacity(isLiquidGlassActive ? 0.0 : 1.0))
-                                            .transaction(value: isLiquidGlassActive) { transaction in
-                                                transaction.animation = resolvedAnimation
-                                            }
+                            Group {
+                                switch configuration.thumbStyle {
+                                case .colorOutline(let lineWidth, let padding):
+                                    let strokeStyle = style.thumbStroke?.style ?? style.thumbFill
+                                    let strokeWidth = style.thumbStroke?.lineWidth ?? lineWidth
+                                    if let customShape = style.thumbShape {
+                                        customShape.stroke(strokeStyle, lineWidth: strokeWidth)
                                     } else {
-                                        shape.fill(style.thumbFill)
+                                        resolvedColorOutlineShape(
+                                            lineWidth: lineWidth,
+                                            padding: padding,
+                                            normalizedValue: effectiveNormalizedValue(for: clampedOffset)
+                                        )
+                                        .stroke(strokeStyle, lineWidth: strokeWidth)
                                     }
+
+                                case .standard:
+                                    let shape = resolvedThumbShape
+                                    let isLiquidGlassActive: Bool = {
+                                        if #available(iOS 26.0, macOS 26.0, *) {
+                                            return style.liquidGlassThumb == .always
+                                                || (style.liquidGlassThumb == .dragging && configuration.isDragging)
+                                        }
+                                        return false
+                                    }()
+
+                                    Group {
+#if compiler(>=6.2)
+                                        if #available(iOS 26.0, macOS 26.0, *), style.liquidGlassThumb != .disabled {
+                                            Color.clear
+                                                .glassEffect(
+                                                    isLiquidGlassActive ? .regular.interactive(true) : .identity,
+                                                    in: shape
+                                                )
+                                                .overlay(
+                                                    shape.fill(style.thumbFill).opacity(isLiquidGlassActive ? 0.0 : 1.0)
+                                                )
+                                                .transaction(value: isLiquidGlassActive) { transaction in
+                                                    transaction.animation = resolvedAnimation
+                                                }
+                                        } else {
+                                            shape.fill(style.thumbFill)
+                                        }
 #else
-                                    shape.fill(style.thumbFill)
+                                        shape.fill(style.thumbFill)
 #endif
-                                }
-                                .overlay {
-                                    if let stroke = style.thumbStroke {
-                                        shape.stroke(stroke.style, lineWidth: stroke.lineWidth)
+                                    }
+                                    .overlay {
+                                        if let stroke = style.thumbStroke {
+                                            shape.stroke(stroke.style, lineWidth: stroke.lineWidth)
+                                        }
                                     }
                                 }
                             }
+                            .frame(width: squashedSize.width, height: squashedSize.height)
+                            .animation(resolvedAnimation) { content in
+                                content.scaleEffect(dynamicScale)
+                            }
+                            .shadow(
+                                color: style.thumbShadow?.color ?? .clear,
+                                radius: style.thumbShadow?.radius ?? 0,
+                                x: style.thumbShadow?.x ?? 0,
+                                y: style.thumbShadow?.y ?? 0
+                            )
+                            .allowsHitTesting(false)
                         }
-                        .frame(width: squashedSize.width, height: squashedSize.height)
-                        .animation(resolvedAnimation) { content in
-                            content.scaleEffect(dynamicScale)
-                        }
-                        .shadow(
-                            color: style.thumbShadow?.color ?? .clear,
-                            radius: style.thumbShadow?.radius ?? 0,
-                            x: style.thumbShadow?.x ?? 0,
-                            y: style.thumbShadow?.y ?? 0
-                        )
-                        .allowsHitTesting(false)
-                    }
-                )
+                    )
             }
 
             if let preview = configuration.preview {
