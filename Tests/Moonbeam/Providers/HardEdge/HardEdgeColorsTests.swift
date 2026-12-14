@@ -105,7 +105,7 @@ import SwiftUI
             value: secondStop,
             colorName: implicitSpectrum.accessibilityColorName(at: secondStop),
             colorCount: 6,
-            percentageVisibility: .automatic,
+            positionVisibility: .automatic,
             formatter: nil
         )
         #expect(implicitValue == "orange, 2 of 6")
@@ -114,7 +114,7 @@ import SwiftUI
             value: secondStop,
             colorName: explicit.accessibilityColorName(at: secondStop),
             colorCount: 6,
-            percentageVisibility: .visible,
+            positionVisibility: .visible,
             formatter: nil
         )
         #expect(explicitValue == "2 of 6")
@@ -123,7 +123,7 @@ import SwiftUI
             value: 1.0,
             colorName: nil,
             colorCount: 6,
-            percentageVisibility: .automatic,
+            positionVisibility: .automatic,
             formatter: nil
         )
         #expect(boundaryEndValue == "6 of 6")
@@ -132,7 +132,7 @@ import SwiftUI
             value: secondStop,
             colorName: implicitSpectrum.accessibilityColorName(at: secondStop),
             colorCount: 6,
-            percentageVisibility: .hidden,
+            positionVisibility: .hidden,
             formatter: nil
         )
         #expect(hiddenImplicit == "orange")
@@ -141,7 +141,7 @@ import SwiftUI
             value: secondStop,
             colorName: nil,
             colorCount: 6,
-            percentageVisibility: .hidden,
+            positionVisibility: .hidden,
             formatter: nil
         )
         #expect(hiddenExplicit == "")
@@ -150,7 +150,7 @@ import SwiftUI
             value: secondStop,
             colorName: implicitSpectrum.accessibilityColorName(at: secondStop),
             colorCount: 6,
-            percentageVisibility: .automatic,
+            positionVisibility: .automatic,
             formatter: { value, name in "\(name ?? "unknown") @ \(Int((value * 100).rounded()))" }
         )
         #expect(customFormatted == "orange @ 25")
@@ -159,7 +159,7 @@ import SwiftUI
             value: 0.5,
             colorName: nil,
             colorCount: 0,
-            percentageVisibility: .automatic,
+            positionVisibility: .automatic,
             formatter: nil
         )
         #expect(continuousValue == 0.5.formatted(.percent))

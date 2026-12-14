@@ -60,7 +60,7 @@ extension EnvironmentValues {
     @Entry public internal(set) var colorSliderDimensions: ColorSliderDimensions = ColorSliderDimensions()
     @Entry public internal(set) var colorSliderDragMinimumDistance: CGFloat = 0
     @Entry public internal(set) var colorSliderAccessibilityStep: Double = ColorSliderDefaults.accessibilityStep
-    @Entry public internal(set) var colorSliderAccessibilityPercentageVisibility: Visibility = .automatic
+    @Entry public internal(set) var colorSliderAccessibilityPositionVisibility: Visibility = .automatic
 }
 
 // MARK: - View modifiers
@@ -158,8 +158,8 @@ public extension View {
 
     /// Sets whether the slider announces its percentage or discrete position
     /// in VoiceOver.
-    func colorSliderAccessibilityPercentageVisibility(_ visibility: Visibility) -> some View {
-        environment(\.colorSliderAccessibilityPercentageVisibility, visibility)
+    func colorSliderAccessibilityPositionVisibility(_ visibility: Visibility) -> some View {
+        environment(\.colorSliderAccessibilityPositionVisibility, visibility)
     }
 
     /// Sets a custom VoiceOver formatter to override default descriptions.

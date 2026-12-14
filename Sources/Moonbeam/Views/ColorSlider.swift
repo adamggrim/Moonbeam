@@ -27,7 +27,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     @Environment(\.colorSliderPreviewPosition) private var previewPosition
     @Environment(\.colorSliderPreviewSpacing) private var previewSpacing
     @Environment(\.colorSliderPreviewVisibility) private var previewVisibility
-    @Environment(\.colorSliderAccessibilityPercentageVisibility) private var percentageVisibility
+    @Environment(\.colorSliderAccessibilityPositionVisibility) private var positionVisibility
     @Environment(\.colorSliderAccessibilityFormatter) private var accessibilityFormatter
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.colorSliderThumbStyle) private var thumbStyle
@@ -372,7 +372,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
                         value: value,
                         colorName: colorProvider.accessibilityColorName(at: value),
                         colorCount: colorCount,
-                        percentageVisibility: percentageVisibility,
+                        positionVisibility: positionVisibility,
                         formatter: accessibilityFormatter
                     )
                 )
@@ -661,14 +661,14 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         value: Double,
         colorName: String?,
         colorCount: Int,
-        percentageVisibility: Visibility,
+        positionVisibility: Visibility,
         formatter: (@Sendable (Double, String?) -> String)?
     ) -> String {
         if let formatter {
             return formatter(value, colorName)
         }
 
-        if percentageVisibility == .hidden {
+        if positionVisibility == .hidden {
             return colorName ?? ""
         }
 

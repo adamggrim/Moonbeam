@@ -78,7 +78,7 @@ import Testing
                 value: .nan,
                 colorName: nil,
                 colorCount: 4,
-                percentageVisibility: .automatic,
+                positionVisibility: .automatic,
                 formatter: nil
             ) == "1 of 4"
         )
@@ -87,7 +87,7 @@ import Testing
                 value: .nan,
                 colorName: nil,
                 colorCount: 0,
-                percentageVisibility: .automatic,
+                positionVisibility: .automatic,
                 formatter: nil
             ) == 0.0.formatted(.percent)
         )
@@ -96,7 +96,7 @@ import Testing
                 value: -0.5,
                 colorName: nil,
                 colorCount: 0,
-                percentageVisibility: .automatic,
+                positionVisibility: .automatic,
                 formatter: nil
             ) == 0.0.formatted(.percent)
         )
@@ -105,7 +105,7 @@ import Testing
                 value: 1.5,
                 colorName: nil,
                 colorCount: 0,
-                percentageVisibility: .automatic,
+                positionVisibility: .automatic,
                 formatter: nil
             ) == 1.0.formatted(.percent)
         )
@@ -114,7 +114,7 @@ import Testing
                 value: .infinity,
                 colorName: nil,
                 colorCount: 0,
-                percentageVisibility: .automatic,
+                positionVisibility: .automatic,
                 formatter: nil
             ) == 1.0.formatted(.percent)
         )

@@ -73,9 +73,9 @@ import SwiftUI
         #expect(EnvironmentValues().colorSliderPreviewVisibility == .automatic)
     }
 
-    @Test("Accessibility percentage visibility environment defaults to automatic")
-    func accessibilityPercentageVisibilityDefault() {
-        #expect(EnvironmentValues().colorSliderAccessibilityPercentageVisibility == .automatic)
+    @Test("Accessibility position visibility environment defaults to automatic")
+    func accessibilityPositionVisibilityDefault() {
+        #expect(EnvironmentValues().colorSliderAccessibilityPositionVisibility == .automatic)
     }
 
     @Test("Thumb drag scale and preview hidden scale environment values use ColorSliderDefaults")
