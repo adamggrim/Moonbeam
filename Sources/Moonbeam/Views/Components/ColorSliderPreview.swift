@@ -2,8 +2,8 @@ import SwiftUI
 
 /// An isolated view responsible for rendering the floating color preview.
 public struct ColorSliderPreview: View {
-    /// The current color displayed in the preview.
-    public let currentColor: Color
+    /// The color displayed in the preview.
+    public let color: Color
     /// The dimensions for the preview's size and position.
     public let dimensions: ColorSliderDimensions
     @Environment(\.controlSize) private var controlSize
@@ -11,20 +11,20 @@ public struct ColorSliderPreview: View {
     /// Creates a new floating color preview.
     ///
     /// - Parameters:
-    ///   - currentColor: The color displayed in the preview.
+    ///   - color: The color displayed in the preview.
     ///   - dimensions: The dimensions for the preview's size and position.
     public init(
-        currentColor: Color,
+        color: Color,
         dimensions: ColorSliderDimensions = ColorSliderDimensions()
     ) {
-        self.currentColor = currentColor
+        self.color = color
         self.dimensions = dimensions
     }
 
     public var body: some View {
         let size = dimensions.resolvedPreviewSize(for: controlSize)
         Rectangle()
-            .fill(currentColor)
+            .fill(color)
             .frame(width: size, height: size)
     }
 }

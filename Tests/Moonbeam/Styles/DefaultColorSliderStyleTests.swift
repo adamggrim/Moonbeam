@@ -92,7 +92,7 @@ import SwiftUI
         let providerBox = ColorBox()
         let providerSlider = ColorSlider(
             value: binding,
-            colorProvider: ColorGradient(colors: [.orange, .purple])
+            provider: ColorGradient(colors: [.orange, .purple])
         ) { color in
             let _ = providerBox.colors.append(color)
             Rectangle().fill(color)
@@ -217,7 +217,7 @@ import SwiftUI
             .previewShadow(nil)
 
         func previewCenterPixel(visibility: Visibility) throws -> (r: UInt8, a: UInt8) {
-            let view = ColorSlider(value: .constant(0.5), colorProvider: provider)
+            let view = ColorSlider(value: .constant(0.5), provider: provider)
                 .colorSliderStyle(style)
                 .colorSliderTrackDimensions(length: 100.0, thickness: 20.0)
                 .colorSliderThumbDimensions(thickness: 20.0, length: 20.0)

@@ -167,7 +167,7 @@ import Testing
             value: degreesBinding,
             in: 0.0...360.0,
             selection: selectionBinding,
-            colorProvider: .oklch
+            provider: .oklch
         )
         #expect(slider.value == 0.0)
     }

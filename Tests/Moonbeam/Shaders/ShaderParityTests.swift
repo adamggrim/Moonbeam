@@ -324,7 +324,7 @@ import Testing
     ) throws {
         let environment = EnvironmentValues()
         let view = TrackView(
-            colorProvider: provider,
+            provider: provider,
             dimensions: ColorSliderDimensions(
                 length: CGFloat(length),
                 thickness: CGFloat(thickness)

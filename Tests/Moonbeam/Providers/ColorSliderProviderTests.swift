@@ -51,24 +51,24 @@ private struct CustomFunctionProvider: ColorSliderProvider {
     func dotSyntaxProviderFactories() {
         let binding = Binding.constant(0.5)
 
-        let hsbSlider = ColorSlider(value: binding, colorProvider: .hsb)
-        let oklchSlider = ColorSlider(value: binding, colorProvider: .oklch)
-        let customOklchSlider = ColorSlider(value: binding, colorProvider: .oklch(lightness: 0.7))
+        let hsbSlider = ColorSlider(value: binding, provider: .hsb)
+        let oklchSlider = ColorSlider(value: binding, provider: .oklch)
+        let customOklchSlider = ColorSlider(value: binding, provider: .oklch(lightness: 0.7))
         let gradientSlider = ColorSlider(
             value: binding,
-            colorProvider: .gradient([.orange, .blue], colorSpace: .oklch)
+            provider: .gradient([.orange, .blue], colorSpace: .oklch)
         )
         let hardEdgeSlider = ColorSlider(
             value: binding,
-            colorProvider: .hardEdge([.red, .green, .blue])
+            provider: .hardEdge([.red, .green, .blue])
         )
 
-        #expect(hsbSlider.colorProvider == ColorSpectrum.hsb)
-        #expect(hsbSlider.colorProvider == ColorSpectrum.hsb())
-        #expect(oklchSlider.colorProvider == ColorSpectrum.oklch)
-        #expect(oklchSlider.colorProvider == ColorSpectrum.oklch())
-        #expect(customOklchSlider.colorProvider == ColorSpectrum.oklch(lightness: 0.7))
-        #expect(gradientSlider.colorProvider == ColorGradient(colors: [.orange, .blue], colorSpace: .oklch))
-        #expect(hardEdgeSlider.colorProvider == HardEdgeColors(colors: [.red, .green, .blue]))
+        #expect(hsbSlider.provider == ColorSpectrum.hsb)
+        #expect(hsbSlider.provider == ColorSpectrum.hsb())
+        #expect(oklchSlider.provider == ColorSpectrum.oklch)
+        #expect(oklchSlider.provider == ColorSpectrum.oklch())
+        #expect(customOklchSlider.provider == ColorSpectrum.oklch(lightness: 0.7))
+        #expect(gradientSlider.provider == ColorGradient(colors: [.orange, .blue], colorSpace: .oklch))
+        #expect(hardEdgeSlider.provider == HardEdgeColors(colors: [.red, .green, .blue]))
     }
 }

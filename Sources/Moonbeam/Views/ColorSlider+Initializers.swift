@@ -9,8 +9,7 @@ public extension ColorSlider where Preview == ColorSliderPreview {
     ///   - bounds: The range of valid values. Defaults to `0...1`.
     ///   - selection: An optional binding that receives the slider's resolved
     ///     color whenever the value or environment changes.
-    ///   - colorProvider: The source defining the color calculations and
-    ///     rendering.
+    ///   - provider: The source defining the color calculations and rendering.
     ///   - label: A localized string key used for VoiceOver accessibility.
     ///     Defaults to "Color Slider".
     ///   - axis: The layout orientation of the slider (`.horizontal` or
@@ -20,7 +19,7 @@ public extension ColorSlider where Preview == ColorSliderPreview {
         value: Binding<V>,
         in bounds: ClosedRange<V> = 0...1,
         selection: Binding<Color>? = nil,
-        colorProvider: Source,
+        provider: Source,
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
@@ -28,7 +27,7 @@ public extension ColorSlider where Preview == ColorSliderPreview {
         self.init(
             value: Self.normalizedBinding(for: value, in: bounds),
             selection: selection,
-            colorProvider: colorProvider,
+            provider: provider,
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
@@ -67,7 +66,7 @@ public extension ColorSlider where Source == ColorSpectrum {
         self.init(
             value: Self.normalizedBinding(for: value, in: bounds),
             selection: selection,
-            colorProvider: ColorSpectrum.hsb(gamut: gamut),
+            provider: ColorSpectrum.hsb(gamut: gamut),
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
@@ -102,7 +101,7 @@ public extension ColorSlider where Source == ColorSpectrum, Preview == ColorSlid
         self.init(
             value: Self.normalizedBinding(for: value, in: bounds),
             selection: selection,
-            colorProvider: ColorSpectrum.hsb(gamut: gamut),
+            provider: ColorSpectrum.hsb(gamut: gamut),
             label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,

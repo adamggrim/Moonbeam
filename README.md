@@ -56,7 +56,7 @@ var selectedColor: Color {
 var body: some View {
     ColorSlider(
         value: $progress,
-        colorProvider: spectrum,
+        provider: spectrum,
         axis: .horizontal
     )
     .colorSliderStyle(
@@ -85,7 +85,7 @@ private let spectrum = ColorSpectrum.oklch(
 var body: some View {
     ColorSlider(
         value: $progress,
-        colorProvider: spectrum,
+        provider: spectrum,
         axis: .horizontal
     )
 }
@@ -107,7 +107,7 @@ var selectedColor: Color {
 var body: some View {
     ColorSlider(
         value: $progress,
-        colorProvider: gradient,
+        provider: gradient,
         axis: .vertical
     )
     .colorSliderStyle(.automatic.thumbShape(Circle()))
@@ -136,7 +136,7 @@ var selectedColor: Color {
 var body: some View {
     ColorSlider(
         value: $progress,
-        colorProvider: customStops,
+        provider: customStops,
         axis: .horizontal
     )
 }
@@ -159,7 +159,7 @@ var selectedColor: Color {
 var body: some View {
     ColorSlider(
         value: $progress,
-        colorProvider: discreteGradient,
+        provider: discreteGradient,
         axis: .horizontal
     )
 }
@@ -183,7 +183,7 @@ private let spectrum = ColorSpectrum.oklch(
 var body: some View {
     ColorSlider(
         value: $progress,
-        colorProvider: spectrum
+        provider: spectrum
     )
 }
 ```
@@ -195,7 +195,7 @@ Pass `onEditingChanged` to any `ColorSlider` initializer to observe when a drag,
 ```swift
 ColorSlider(
     value: $progress,
-    colorProvider: colorProvider,
+    provider: provider,
     onEditingChanged: { isEditing in
         if !isEditing {
             commitSelectedColor()
@@ -211,7 +211,7 @@ Customize the appearance of any color slider by chaining modifiers onto `.automa
 ```swift
 ColorSlider(
     value: $progress,
-    colorProvider: colorProvider
+    provider: provider
 )
 .colorSliderStyle(
     .automatic
@@ -242,7 +242,7 @@ let originalColor: Color
 var body: some View {
     ColorSlider(
         value: $progress,
-        colorProvider: colorProvider
+        provider: provider
     ) { currentColor in
         HStack(spacing: 0) {
             originalColor
@@ -257,7 +257,7 @@ To hide the floating color preview, apply `.colorSliderPreviewVisibility(.hidden
 ```swift
 ColorSlider(
     value: $progress,
-    colorProvider: colorProvider
+    provider: provider
 )
 .colorSliderPreviewVisibility(.hidden)
 ```
@@ -269,7 +269,7 @@ Apply `.colorSliderThumbVisibility(.hidden)` for a track where touching down at 
 ```swift
 ColorSlider(
     value: $progress,
-    colorProvider: colorProvider,
+    provider: provider,
     axis: .vertical
 )
 .colorSliderThumbVisibility(.hidden)

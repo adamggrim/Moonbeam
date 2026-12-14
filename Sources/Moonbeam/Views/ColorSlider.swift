@@ -8,7 +8,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     @Binding internal var value: Double
 
     /// The data source driving the slider's colors.
-    internal var colorProvider: Source
+    internal var provider: Source
 
     private static var dragCoordinateSpace: NamedCoordinateSpace { .named("MoonbeamColorSliderDragSpace") }
 
@@ -59,8 +59,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     ///   - bounds: The range of valid values. Defaults to `0...1`.
     ///   - selection: An optional binding that receives the slider's resolved
     ///     color whenever the value or environment changes.
-    ///   - colorProvider: The source defining the color calculations and
-    ///     rendering.
+    ///   - provider: The source defining the color calculations and rendering.
     ///   - label: A localized string key used for VoiceOver accessibility.
     ///     Defaults to "Color Slider".
     ///   - axis: The layout orientation of the slider (`.horizontal` or
@@ -72,7 +71,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         value: Binding<V>,
         in bounds: ClosedRange<V> = 0...1,
         selection: Binding<Color>? = nil,
-        colorProvider: Source,
+        provider: Source,
         label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
         onEditingChanged: @escaping (Bool) -> Void = { _ in },
@@ -80,7 +79,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     ) {
         self._value = Self.normalizedBinding(for: value, in: bounds)
         self.selection = selection
-        self.colorProvider = colorProvider
+        self.provider = provider
         self.label = label
         self.axis = axis
         self.onEditingChanged = onEditingChanged
@@ -91,7 +90,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     internal init(
         value: Binding<Double>,
         selection: Binding<Color>?,
-        colorProvider: Source,
+        provider: Source,
         label: LocalizedStringKey,
         axis: Axis,
         onEditingChanged: @escaping (Bool) -> Void,
@@ -99,7 +98,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     ) {
         self._value = value
         self.selection = selection
-        self.colorProvider = colorProvider
+        self.provider = provider
         self.label = label
         self.axis = axis
         self.onEditingChanged = onEditingChanged
@@ -136,7 +135,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     }
 
     private var colorCount: Int {
-        if case .discrete(let colors) = colorProvider.colorTrack {
+        if case .discrete(let colors) = provider.colorTrack {
             return colors.count
         }
         return 0
@@ -214,7 +213,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     /// The color calculated from the current `liveColorPosition` on the
     /// slider.
     private func calculatedColor(layout: ColorSliderLayout) -> Color {
-        colorProvider.color(at: layout.liveNormalizedColorPosition, in: environment)
+        provider.color(at: layout.liveNormalizedColorPosition, in: environment)
     }
 
     /// Resolves the floating color preview view, returning `nil` when hidden or
@@ -231,18 +230,18 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         if Preview.self == ColorSliderPreview.self {
             return ColorSliderStyleConfiguration.Preview(
                 ColorSliderPreview(
-                    currentColor: currentColor,
+                    color: currentColor,
                     dimensions: dimensions
                 )
             )
-        }
+                }
         return nil
     }
 
     /// Calculates the discrete index of the slider (used to trigger haptics on
     /// hard-edge sliders).
     private func discreteIndex(layout: ColorSliderLayout) -> Int? {
-        guard case .discrete(let colors) = colorProvider.colorTrack, !colors.isEmpty else {
+        guard case .discrete(let colors) = provider.colorTrack, !colors.isEmpty else {
             return nil
         }
 
@@ -293,7 +292,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             track: ColorSliderStyleConfiguration.Track(
                 applyingTrackInteraction(
                     to: TrackView(
-                        colorProvider: colorProvider,
+                        provider: provider,
                         dimensions: resolvedDimensions,
                         axis: axis
                     ),
@@ -370,7 +369,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
                 Text(
                     Self.formattedAccessibilityValue(
                         value: value,
-                        colorName: colorProvider.accessibilityColorName(at: value),
+                        colorName: provider.accessibilityColorName(at: value),
                         colorCount: colorCount,
                         positionVisibility: positionVisibility,
                         formatter: accessibilityFormatter

@@ -7,7 +7,7 @@ import SwiftUI
     PreviewContainer { selection, progress in
         ColorSlider(
             value: progress,
-            colorProvider: spectrum,
+            provider: spectrum,
             axis: .horizontal
         )
     }
@@ -33,12 +33,12 @@ import SwiftUI
         VStack(spacing: 32) {
             ColorSlider(
                 value: progress,
-                colorProvider: p3Spectrum,
+                provider: p3Spectrum,
                 axis: .horizontal
             )
             ColorSlider(
                 value: progress,
-                colorProvider: sRGBSpectrum,
+                provider: sRGBSpectrum,
                 axis: .horizontal
             )
         }

@@ -7,7 +7,7 @@ import SwiftUI
     PreviewContainer { selection, progress in
         ColorSlider(
             value: progress,
-            colorProvider: gradient,
+            provider: gradient,
             axis: .horizontal
         )
     }
@@ -19,7 +19,7 @@ import SwiftUI
     PreviewContainer { selection, progress in
         ColorSlider(
             value: progress,
-            colorProvider: gradient,
+            provider: gradient,
             axis: .horizontal
         )
     }
@@ -31,7 +31,7 @@ import SwiftUI
     PreviewContainer { selection, progress in
         ColorSlider(
             value: progress,
-            colorProvider: gradient,
+            provider: gradient,
             axis: .horizontal
         )
     }
@@ -43,7 +43,7 @@ import SwiftUI
     PreviewContainer { selection, progress in
         ColorSlider(
             value: progress,
-            colorProvider: gradient,
+            provider: gradient,
             axis: .horizontal
         )
         .colorSliderTrackDimensions(length: 200, thickness: 40)
@@ -70,12 +70,12 @@ import SwiftUI
         VStack(spacing: 32) {
             ColorSlider(
                 value: progress,
-                colorProvider: p3Gradient,
+                provider: p3Gradient,
                 axis: .horizontal
             )
             ColorSlider(
                 value: progress,
-                colorProvider: sRGBGradient,
+                provider: sRGBGradient,
                 axis: .horizontal
             )
         }

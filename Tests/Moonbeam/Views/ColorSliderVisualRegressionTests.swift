@@ -21,7 +21,7 @@ import Testing
             .glassThumb(.never)
 
         let horizontalStart = try renderSRGB(
-            of: ColorSlider(value: .constant(0.0), colorProvider: provider, axis: .horizontal)
+            of: ColorSlider(value: .constant(0.0), provider: provider, axis: .horizontal)
                 .colorSliderStyle(style)
                 .colorSliderTrackDimensions(length: 200.0, thickness: 20.0)
                 .colorSliderThumbDimensions(thickness: 20.0, length: 20.0),
@@ -33,7 +33,7 @@ import Testing
         #expect(horizontalStart.pixel(x: 185, y: 10).b > 0.8)
 
         let horizontalEnd = try renderSRGB(
-            of: ColorSlider(value: .constant(1.0), colorProvider: provider, axis: .horizontal)
+            of: ColorSlider(value: .constant(1.0), provider: provider, axis: .horizontal)
                 .colorSliderStyle(style)
                 .colorSliderTrackDimensions(length: 200.0, thickness: 20.0)
                 .colorSliderThumbDimensions(thickness: 20.0, length: 20.0),
@@ -43,7 +43,7 @@ import Testing
         #expect(horizontalEnd.pixel(x: 190, y: 10).g > 0.85)
 
         let verticalStart = try renderSRGB(
-            of: ColorSlider(value: .constant(0.0), colorProvider: provider, axis: .vertical)
+            of: ColorSlider(value: .constant(0.0), provider: provider, axis: .vertical)
                 .colorSliderStyle(style)
                 .colorSliderTrackDimensions(length: 200.0, thickness: 20.0)
                 .colorSliderThumbDimensions(thickness: 20.0, length: 20.0),
@@ -55,7 +55,7 @@ import Testing
         #expect(verticalStart.pixel(x: 10, y: 15).b > 0.8)
 
         let verticalEnd = try renderSRGB(
-            of: ColorSlider(value: .constant(1.0), colorProvider: provider, axis: .vertical)
+            of: ColorSlider(value: .constant(1.0), provider: provider, axis: .vertical)
                 .colorSliderStyle(style)
                 .colorSliderTrackDimensions(length: 200.0, thickness: 20.0)
                 .colorSliderThumbDimensions(thickness: 20.0, length: 20.0),
@@ -74,7 +74,7 @@ import Testing
 
         func renderHorizontal(value: Double) throws -> RenderedSRGBImage {
             try renderSRGB(
-                of: ColorSlider(value: .constant(value), colorProvider: provider, axis: .horizontal)
+                of: ColorSlider(value: .constant(value), provider: provider, axis: .horizontal)
                     .colorSliderStyle(style)
                     .colorSliderThumbStyle(.colorOutline(lineWidth: 4.0, padding: 4.0))
                     .colorSliderTrackDimensions(length: 200.0, thickness: 20.0)
@@ -100,7 +100,7 @@ import Testing
 
         func renderVertical(value: Double) throws -> RenderedSRGBImage {
             try renderSRGB(
-                of: ColorSlider(value: .constant(value), colorProvider: provider, axis: .vertical)
+                of: ColorSlider(value: .constant(value), provider: provider, axis: .vertical)
                     .colorSliderStyle(style)
                     .colorSliderThumbStyle(.colorOutline(lineWidth: 4.0, padding: 4.0))
                     .colorSliderTrackDimensions(length: 200.0, thickness: 20.0)
@@ -132,7 +132,7 @@ import Testing
 
         for tier in tiers {
             let rendered = try renderSRGB(
-                of: ColorSlider(value: .constant(0.5), colorProvider: .hsb(gamut: .sRGB))
+                of: ColorSlider(value: .constant(0.5), provider: .hsb(gamut: .sRGB))
                     .colorSliderStyle(style)
                     .colorSliderTrackDimensions(length: 160.0)
                     .controlSize(tier),
@@ -168,7 +168,7 @@ import Testing
 
         func render(disabled: Bool) throws -> RenderedSRGBImage {
             try renderSRGB(
-                of: ColorSlider(value: .constant(0.0), colorProvider: provider)
+                of: ColorSlider(value: .constant(0.0), provider: provider)
                     .colorSliderStyle(style)
                     .colorSliderTrackDimensions(length: 200.0, thickness: 20.0)
                     .colorSliderThumbDimensions(thickness: 20.0, length: 20.0)
@@ -200,7 +200,7 @@ import Testing
 
         func trackPixel(for colorScheme: ColorScheme) throws -> PixelRGBA {
             let rendered = try renderSRGB(
-                of: ColorSlider(value: .constant(0.0), colorProvider: provider)
+                of: ColorSlider(value: .constant(0.0), provider: provider)
                     .colorSliderStyle(style)
                     .colorSliderTrackDimensions(length: 200.0, thickness: 20.0)
                     .colorSliderThumbDimensions(thickness: 20.0, length: 20.0)
@@ -233,7 +233,7 @@ import Testing
             .glassThumb(.never)
 
         let rendered = try renderSRGB(
-            of: ColorSlider(value: .constant(0.0), colorProvider: provider, axis: .horizontal)
+            of: ColorSlider(value: .constant(0.0), provider: provider, axis: .horizontal)
                 .colorSliderStyle(style)
                 .colorSliderTrackDimensions(length: 200.0, thickness: 12.0)
                 .colorSliderThumbVisibility(.hidden),
