@@ -370,7 +370,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
                 Text(
                     Self.formattedAccessibilityValue(
                         value: value,
-                        colorName: colorProvider.accessibilityColorName(for: value),
+                        colorName: colorProvider.accessibilityColorName(at: value),
                         colorCount: colorCount,
                         percentageVisibility: percentageVisibility,
                         formatter: accessibilityFormatter

@@ -39,9 +39,9 @@ public struct HardEdgeColors: ColorSliderProvider, Equatable {
         self.accessibilityColorNames = accessibilityColorNames
     }
 
-    public func accessibilityColorName(for value: Double) -> String? {
+    public func accessibilityColorName(at position: Double) -> String? {
         guard !colors.isEmpty, accessibilityColorNames.count == colors.count else { return nil }
-        let clampedRatio = ColorSliderLayout.clampedValue(value)
+        let clampedRatio = ColorSliderLayout.clampedValue(position)
         let calculatedIndex = Int(Double(colors.count) * clampedRatio)
         let clampedIndex = max(0, min(colors.count - 1, calculatedIndex))
         return accessibilityColorNames[clampedIndex]
@@ -90,7 +90,7 @@ public extension ColorSliderProvider {
             }
             let sampledNames = colors.indices.map { i in
                 let position = (Double(i) + 0.5) / Double(colors.count)
-                return self.accessibilityColorName(for: position)
+                return self.accessibilityColorName(at: position)
             }
             return HardEdgeColors(colors: colors, accessibilityColorNames: sampledNames)
 
@@ -105,7 +105,7 @@ public extension ColorSliderProvider {
                 // position.
                 let position = (Double(i) + 0.5) / Double(steps)
                 generatedColors.append(self.color(at: position, in: environment))
-                sampledNames.append(self.accessibilityColorName(for: position))
+                sampledNames.append(self.accessibilityColorName(at: position))
             }
             return HardEdgeColors(colors: generatedColors, accessibilityColorNames: sampledNames)
         }

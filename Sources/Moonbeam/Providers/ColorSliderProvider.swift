@@ -41,8 +41,9 @@ public protocol ColorSliderProvider: Sendable {
     /// The slider track.
     var colorTrack: ColorSliderTrack { get }
 
-    /// A descriptive color name for VoiceOver.
-    func accessibilityColorName(for value: Double) -> String?
+    /// A descriptive color name for VoiceOver at a normalized position (0.0 to
+    /// 1.0).
+    func accessibilityColorName(at position: Double) -> String?
 
     /// Resolves the calculated color at a normalized position (0.0 to 1.0)
     /// within a given environment.
@@ -52,7 +53,7 @@ public protocol ColorSliderProvider: Sendable {
 public extension ColorSliderProvider {
     /// A default that returns `nil` to indicate the data source does not
     /// provide color names.
-    func accessibilityColorName(for value: Double) -> String? { return nil }
+    func accessibilityColorName(at position: Double) -> String? { return nil }
 
     /// Resolves the calculated color at a normalized position (0.0 to 1.0).
     func color(at position: Double) -> Color {

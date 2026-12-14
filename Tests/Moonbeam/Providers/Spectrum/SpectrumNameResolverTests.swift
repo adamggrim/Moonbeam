@@ -80,7 +80,7 @@ import Foundation
         #expect(lightGreen == String(format: strings.format, strings.light!, strings.green))
     }
 
-    @Test("Resolve accessibility names using stored configuration and shared strings")
+    @Test("Resolve accessibility names using stored configuration and default strings")
     func spectrumAccessibilityColorNameResolution() {
         let spectrum = ColorSpectrum.hsb(
             startSections: [.black(fraction: 0.2)],
@@ -91,10 +91,10 @@ import Foundation
             brightness: 1.0
         )
 
-        #expect(spectrum.accessibilityColorName(for: 0.0) == ColorSpectrum.AccessibilityStrings.shared.black)
-        #expect(spectrum.accessibilityColorName(for: 0.2) == ColorSpectrum.AccessibilityStrings.shared.red)
-        #expect(spectrum.accessibilityColorName(for: 0.5) == ColorSpectrum.AccessibilityStrings.shared.cyan)
-        #expect(spectrum.accessibilityColorName(for: 1.0) == ColorSpectrum.AccessibilityStrings.shared.white)
+        #expect(spectrum.accessibilityColorName(at: 0.0) == ColorSpectrum.AccessibilityStrings.default.black)
+        #expect(spectrum.accessibilityColorName(at: 0.2) == ColorSpectrum.AccessibilityStrings.default.red)
+        #expect(spectrum.accessibilityColorName(at: 0.5) == ColorSpectrum.AccessibilityStrings.default.cyan)
+        #expect(spectrum.accessibilityColorName(at: 1.0) == ColorSpectrum.AccessibilityStrings.default.white)
     }
 
     @Test("ColorSpectrum uses custom accessibility strings when provided")
@@ -109,10 +109,10 @@ import Foundation
             accessibilityStrings: strings
         )
 
-        #expect(spectrum.accessibilityColorName(for: 0.0) == strings.black)
-        #expect(spectrum.accessibilityColorName(for: 0.2) == strings.red)
-        #expect(spectrum.accessibilityColorName(for: 0.5) == strings.cyan)
-        #expect(spectrum.accessibilityColorName(for: 1.0) == strings.white)
+        #expect(spectrum.accessibilityColorName(at: 0.0) == strings.black)
+        #expect(spectrum.accessibilityColorName(at: 0.2) == strings.red)
+        #expect(spectrum.accessibilityColorName(at: 0.5) == strings.cyan)
+        #expect(spectrum.accessibilityColorName(at: 1.0) == strings.white)
     }
 
     @Test("Default accessibility strings fall back to human-readable English labels")

@@ -6,9 +6,9 @@ public extension ColorSpectrum {
     struct AccessibilityStrings: Sendable, Hashable {
         private static let missingTranslationSentinel = "\u{FFFF}_MOONBEAM_MISSING_"
 
-        /// Shared default instance initialized once per process to avoid repeated
-        /// bundle lookups.
-        public static let shared = AccessibilityStrings()
+        /// Default accessibility strings initialized once per process to avoid
+        /// repeated bundle lookups.
+        public static let `default` = AccessibilityStrings()
 
         /// Resolves a localized accessibility string from the specified bundle,
         /// falling back to `defaultValue` or `key` when no translation exists.

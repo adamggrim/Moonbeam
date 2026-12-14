@@ -72,21 +72,21 @@ import SwiftUI
         )
         let hardEdge = spectrum.hardEdge(into: 6)
 
-        #expect(hardEdge.accessibilityColorName(for: 0.5 / 6.0) == ColorSpectrum.AccessibilityStrings.shared.red)
-        #expect(hardEdge.accessibilityColorName(for: 1.5 / 6.0) == ColorSpectrum.AccessibilityStrings.shared.orange)
-        #expect(hardEdge.accessibilityColorName(for: 2.5 / 6.0) == ColorSpectrum.AccessibilityStrings.shared.yellow)
+        #expect(hardEdge.accessibilityColorName(at: 0.5 / 6.0) == ColorSpectrum.AccessibilityStrings.default.red)
+        #expect(hardEdge.accessibilityColorName(at: 1.5 / 6.0) == ColorSpectrum.AccessibilityStrings.default.orange)
+        #expect(hardEdge.accessibilityColorName(at: 2.5 / 6.0) == ColorSpectrum.AccessibilityStrings.default.yellow)
 
         let bypassed = hardEdge.hardEdge(into: 12)
-        #expect(bypassed.accessibilityColorName(for: 1.5 / 6.0) == ColorSpectrum.AccessibilityStrings.shared.orange)
+        #expect(bypassed.accessibilityColorName(at: 1.5 / 6.0) == ColorSpectrum.AccessibilityStrings.default.orange)
 
-        #expect(hardEdge.accessibilityColorName(for: -0.5) == hardEdge.accessibilityColorName(for: 0.0))
-        #expect(hardEdge.accessibilityColorName(for: 1.5) == hardEdge.accessibilityColorName(for: 1.0))
+        #expect(hardEdge.accessibilityColorName(at: -0.5) == hardEdge.accessibilityColorName(at: 0.0))
+        #expect(hardEdge.accessibilityColorName(at: 1.5) == hardEdge.accessibilityColorName(at: 1.0))
     }
 
     @Test("Explicit HardEdgeColors reports nil accessibility color names")
     func explicitHardEdgeReturnsNilAccessibilityName() {
         let explicit = HardEdgeColors(colors: [.green, .yellow, .orange, .red, .purple, .blue])
-        #expect(explicit.accessibilityColorName(for: 1.5 / 6.0) == nil)
+        #expect(explicit.accessibilityColorName(at: 1.5 / 6.0) == nil)
     }
 
     @Test("Discrete VoiceOver formatting announces 1-based positions and respects overrides")
@@ -103,7 +103,7 @@ import SwiftUI
 
         let implicitValue = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
-            colorName: implicitSpectrum.accessibilityColorName(for: secondStop),
+            colorName: implicitSpectrum.accessibilityColorName(at: secondStop),
             colorCount: 6,
             percentageVisibility: .automatic,
             formatter: nil
@@ -112,7 +112,7 @@ import SwiftUI
 
         let explicitValue = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
-            colorName: explicit.accessibilityColorName(for: secondStop),
+            colorName: explicit.accessibilityColorName(at: secondStop),
             colorCount: 6,
             percentageVisibility: .visible,
             formatter: nil
@@ -130,7 +130,7 @@ import SwiftUI
 
         let hiddenImplicit = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
-            colorName: implicitSpectrum.accessibilityColorName(for: secondStop),
+            colorName: implicitSpectrum.accessibilityColorName(at: secondStop),
             colorCount: 6,
             percentageVisibility: .hidden,
             formatter: nil
@@ -148,7 +148,7 @@ import SwiftUI
 
         let customFormatted = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
-            colorName: implicitSpectrum.accessibilityColorName(for: secondStop),
+            colorName: implicitSpectrum.accessibilityColorName(at: secondStop),
             colorCount: 6,
             percentageVisibility: .automatic,
             formatter: { value, name in "\(name ?? "unknown") @ \(Int((value * 100).rounded()))" }
@@ -192,8 +192,8 @@ import SwiftUI
         #expect(hardEdge.color(at: -.infinity) == hardEdge.colors.first)
         #expect(hardEdge.color(at: .infinity) == hardEdge.colors.last)
 
-        #expect(hardEdge.accessibilityColorName(for: .nan) == hardEdge.accessibilityColorName(for: 0.0))
-        #expect(hardEdge.accessibilityColorName(for: -.infinity) == hardEdge.accessibilityColorName(for: 0.0))
-        #expect(hardEdge.accessibilityColorName(for: .infinity) == hardEdge.accessibilityColorName(for: 1.0))
+        #expect(hardEdge.accessibilityColorName(at: .nan) == hardEdge.accessibilityColorName(at: 0.0))
+        #expect(hardEdge.accessibilityColorName(at: -.infinity) == hardEdge.accessibilityColorName(at: 0.0))
+        #expect(hardEdge.accessibilityColorName(at: .infinity) == hardEdge.accessibilityColorName(at: 1.0))
     }
 }

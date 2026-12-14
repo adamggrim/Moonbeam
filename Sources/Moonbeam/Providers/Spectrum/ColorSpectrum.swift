@@ -34,9 +34,9 @@ public struct ColorSpectrum: ColorSliderProvider, Equatable {
             && lhs.accessibilityStrings == rhs.accessibilityStrings
     }
 
-    public func accessibilityColorName(for value: Double) -> String? {
+    public func accessibilityColorName(at position: Double) -> String? {
         guard let comps = SpectrumGenerator.components(
-            at: value,
+            at: position,
             configuration: configuration
         ) else { return nil }
 
@@ -62,7 +62,7 @@ public struct ColorSpectrum: ColorSliderProvider, Equatable {
         primaryName: String,
         secondaryName: String,
         gamut: ColorSliderGamut,
-        accessibilityStrings: AccessibilityStrings = .shared
+        accessibilityStrings: AccessibilityStrings = .default
     ) {
         let validMonochromeSections = validateMonochromeSections(
             startSections: startSections,
@@ -159,7 +159,7 @@ public extension ColorSliderProvider where Self == ColorSpectrum {
         saturation: Double = 1.0,
         brightness: Double = 1.0,
         gamut: ColorSliderGamut = .displayP3,
-        accessibilityStrings: ColorSpectrum.AccessibilityStrings = .shared,
+        accessibilityStrings: ColorSpectrum.AccessibilityStrings = .default,
         saturationBends: [ColorSpectrum.BendSection] = [],
         brightnessBends: [ColorSpectrum.BendSection] = []
     ) -> ColorSpectrum {
@@ -190,7 +190,7 @@ public extension ColorSliderProvider where Self == ColorSpectrum {
         startHue: Double = 0.0,
         endHue: Double = 1.0,
         gamut: ColorSliderGamut = .displayP3,
-        accessibilityStrings: ColorSpectrum.AccessibilityStrings = .shared,
+        accessibilityStrings: ColorSpectrum.AccessibilityStrings = .default,
         lightnessBends: [ColorSpectrum.BendSection] = [],
         chromaBends: [ColorSpectrum.BendSection] = []
     ) -> ColorSpectrum {

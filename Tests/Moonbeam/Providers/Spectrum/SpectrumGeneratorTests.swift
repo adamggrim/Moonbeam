@@ -188,7 +188,7 @@ import SwiftUI
             endSections: [ColorSpectrum.MonochromeSection] = [.white(fraction: 0.1)],
             startHue: Double = 0.0,
             gamut: ColorSliderGamut = .displayP3,
-            accessibilityStrings: ColorSpectrum.AccessibilityStrings = .shared,
+            accessibilityStrings: ColorSpectrum.AccessibilityStrings = .default,
             saturationBend: ColorSpectrum.BendSection = .oneWay(startHue: 0.0, endHue: 0.2, target: 0.5)
         ) -> ColorSpectrum {
             ColorSpectrum.hsb(
