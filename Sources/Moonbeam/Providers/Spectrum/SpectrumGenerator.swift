@@ -203,9 +203,9 @@ internal struct SpectrumGenerator {
             let leadingEdge = isReversedSpectrum ? max(bend.startHue, bend.endHue) : min(bend.startHue, bend.endHue)
             let trailingEdge = isReversedSpectrum ? min(bend.startHue, bend.endHue) : max(bend.startHue, bend.endHue)
             if abs(leadingEdge - startHue) < hueComparisonTolerance {
-                startTargetPrimary = bend.targetValue
+                startTargetPrimary = bend.target
             } else if abs(trailingEdge - endHue) < hueComparisonTolerance {
-                endTargetPrimary = bend.targetValue
+                endTargetPrimary = bend.target
             }
         }
 
@@ -213,9 +213,9 @@ internal struct SpectrumGenerator {
             let leadingEdge = isReversedSpectrum ? max(bend.startHue, bend.endHue) : min(bend.startHue, bend.endHue)
             let trailingEdge = isReversedSpectrum ? min(bend.startHue, bend.endHue) : max(bend.startHue, bend.endHue)
             if abs(leadingEdge - startHue) < hueComparisonTolerance {
-                startTargetSecondary = bend.targetValue
+                startTargetSecondary = bend.target
             } else if abs(trailingEdge - endHue) < hueComparisonTolerance {
-                endTargetSecondary = bend.targetValue
+                endTargetSecondary = bend.target
             }
         }
 
@@ -257,16 +257,16 @@ internal struct SpectrumGenerator {
     private static func hermiteTwoWayBend(
         _ u: Double,
         defaultValue: Double,
-        targetValue: Double,
-        hueCount: Double,
+        target: Double,
+        hueSpan: Double,
         colorSpace: ColorSpectrum.ColorSpace
     ) -> Double {
         let clampedU = min(max(u, 0.0), 1.0)
-        let valueDelta = defaultValue - targetValue
+        let valueDelta = defaultValue - target
 
         let peakSlope: Double
         if colorSpace == .hsb && valueDelta > hueComparisonTolerance {
-            let idealSlope = (1.5 * hueCount * targetValue) / valueDelta
+            let idealSlope = (1.5 * hueSpan * target) / valueDelta
             peakSlope = min(max(idealSlope, 0.0), 2.0)
         } else {
             peakSlope = 0.0
@@ -291,16 +291,16 @@ internal struct SpectrumGenerator {
 
         let isReversedSpectrum = spectrumStartHue > spectrumEndHue
         let entryHue = isReversedSpectrum ? max(bend.startHue, bend.endHue) : min(bend.startHue, bend.endHue)
-        let valueDelta = defaultValue - bend.targetValue
+        let valueDelta = defaultValue - bend.target
         let offset = abs(hue - entryHue)
-        let position = min(max(bend.hueCount != 0 ? (offset / bend.hueCount) : 0, 0.0), 1.0)
+        let position = min(max(bend.hueSpan != 0 ? (offset / bend.hueSpan) : 0, 0.0), 1.0)
 
         switch bend.kind {
         case .oneWay:
             let touchesLeadingEdge = abs(entryHue - spectrumStartHue) < hueComparisonTolerance
             if touchesLeadingEdge {
                 let easeOut = position * (1.0 + position * (1.0 - position))
-                return bend.targetValue + (valueDelta * easeOut)
+                return bend.target + (valueDelta * easeOut)
             } else {
                 let easeIn = position * position * (2.0 - position)
                 return defaultValue - (valueDelta * easeIn)
@@ -311,8 +311,8 @@ internal struct SpectrumGenerator {
             let hermiteProgress = hermiteTwoWayBend(
                 linearProgress,
                 defaultValue: defaultValue,
-                targetValue: bend.targetValue,
-                hueCount: bend.hueCount,
+                target: bend.target,
+                hueSpan: bend.hueSpan,
                 colorSpace: colorSpace
             )
             return defaultValue - (valueDelta * hermiteProgress)

@@ -29,7 +29,7 @@ import Foundation
         let validated = validateBends(bends, name: name)
 
         #expect(validated.count == 1)
-        #expect(validated.first?.targetValue == 0.5)
+        #expect(validated.first?.target == 0.5)
     }
 
     @Test("Preserve more than two valid monochrome sections")

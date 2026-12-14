@@ -20,7 +20,7 @@ internal func validateBends(
     var validBends: [ColorSpectrum.BendSection] = []
 
     for bend in bends {
-        guard bend.startHue.isFinite, bend.endHue.isFinite, bend.targetValue.isFinite else {
+        guard bend.startHue.isFinite, bend.endHue.isFinite, bend.target.isFinite else {
             MoonbeamTelemetry.reportNonFatalError(
                 "Moonbeam: \(name) contains a bend section with non-finite values. Ignoring invalid bend."
             )
@@ -92,9 +92,9 @@ extension ShaderBend {
             bendType,
             Float(bend.startHue),
             Float(bend.endHue),
-            Float(bend.targetValue)
+            Float(bend.target)
         )
-        self.data1 = simd_float4(Float(bend.hueCount), 0, 0, 0)
+        self.data1 = simd_float4(Float(bend.hueSpan), 0, 0, 0)
     }
 
     static let empty = ShaderBend(data0: .zero, data1: .zero)

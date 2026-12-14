@@ -20,10 +20,10 @@ public extension ColorSpectrum {
         public let endHue: Double
         /// The saturation, brightness, lightness or chroma value where the bend
         /// peaks.
-        public let targetValue: Double
+        public let target: Double
 
         /// The linear span between the start and end hues.
-        public var hueCount: Double {
+        public var hueSpan: Double {
             abs(endHue - startHue)
         }
 
@@ -32,7 +32,7 @@ public extension ColorSpectrum {
             self.kind = kind
             self.startHue = startHue
             self.endHue = endHue
-            self.targetValue = target
+            self.target = target
         }
 
         /// Creates a bend section that fades into the start or end of a spectrum.
