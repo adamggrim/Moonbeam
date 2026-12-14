@@ -2,6 +2,7 @@ import Testing
 @testable import Moonbeam
 import SwiftUI
 
+@MainActor
 @Suite struct DefaultColorSliderStyleTests {
     @Test("Automatic style provides expected shadow and Liquid Glass defaults")
     func automaticDefaults() {
@@ -57,7 +58,6 @@ import SwiftUI
         #expect(inlineShadowStyle.previewShadow == DefaultColorSliderStyle.Shadow(color: .blue, radius: 6))
     }
 
-    @MainActor
     @Test("ColorSlider omits preview when hidden and passes currentColor to custom preview builders")
     func colorSliderPreviewResolution() {
         @MainActor final class ColorBox { var colors: [Color] = [] }
@@ -110,7 +110,6 @@ import SwiftUI
         #expect(emptyBox.colors.isEmpty)
     }
 
-    @MainActor
     @Test("DefaultColorSliderStyle skips preview stroke and shadow when preview is nil or conditionally empty")
     func defaultStyleOmitsEmptyPreviewWrappers() throws {
         @ViewBuilder
@@ -171,10 +170,8 @@ import SwiftUI
         #expect(conditionalEmptyRendered.bytes.allSatisfy { $0 == 0 })
     }
 
-    @MainActor
     @Test("colorSliderPreviewVisibility controls whether configuration.preview is provided to styles")
     func previewVisibilityModifierControlsPreview() throws {
-        @MainActor
         struct PreviewPresenceStyle: ColorSliderStyle {
             func makeBody(configuration: Configuration) -> some View {
                 Rectangle().fill(
@@ -209,7 +206,6 @@ import SwiftUI
         #expect(visiblePixel.g < 100)
     }
 
-    @MainActor
     @Test("DefaultColorSliderStyle renders idle preview only when visibility is .visible")
     func defaultStyleRendersAlwaysVisiblePreview() throws {
         let red = Color(.sRGB, red: 1.0, green: 0.0, blue: 0.0)
@@ -242,10 +238,8 @@ import SwiftUI
         #expect(visibleIdle.r > 200)
     }
 
-    @MainActor
     @Test("Custom ColorSliderStyle reads DynamicProperty values from the environment")
     func customStyleInstallsDynamicProperties() throws {
-        @MainActor
         struct SchemeAwareStyle: ColorSliderStyle {
             @Environment(\.colorScheme) private var colorScheme
 
@@ -275,10 +269,8 @@ import SwiftUI
         #expect(lightPixel.r < 100)
     }
 
-    @MainActor
     @Test("ColorSliderStyleConfiguration exposes trackSize, thumb bounds and boundary squash state to custom styles")
     func configurationExposesGeometryAndBoundaryState() throws {
-        @MainActor
         struct MetricsCheckingStyle: ColorSliderStyle {
             func makeBody(configuration: Configuration) -> some View {
                 let metricsMatch = configuration.trackSize == CGSize(width: 120.0, height: 20.0)

@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// A type that applies a custom appearance to a color slider.
+@MainActor
 public protocol ColorSliderStyle: DynamicProperty, Sendable {
     /// A view that represents the body of a color slider.
     associatedtype Body: View
@@ -10,7 +11,7 @@ public protocol ColorSliderStyle: DynamicProperty, Sendable {
     /// - Parameter configuration: The properties and subviews of the color
     ///   slider.
     /// - Returns: A fully assembled layout view.
-    @MainActor @ViewBuilder func makeBody(configuration: Configuration) -> Body
+    @ViewBuilder func makeBody(configuration: Configuration) -> Body
 
     /// An alias for the configuration properties provided to the style.
     typealias Configuration = ColorSliderStyleConfiguration
@@ -33,7 +34,6 @@ private struct ColorSliderStyleBody<Style: ColorSliderStyle>: View {
 }
 
 extension ColorSliderStyle {
-    @MainActor
     internal func makeBodyErased(configuration: ColorSliderStyleConfiguration) -> AnyView {
         AnyView(ColorSliderStyleBody(style: self, configuration: configuration))
     }
