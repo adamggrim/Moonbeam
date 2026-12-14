@@ -221,7 +221,7 @@ ColorSlider(
         .thumbFill(.white)
         .thumbStroke(.white, lineWidth: 1.0)
         .thumbShadow(color: .black, radius: 5)
-        .liquidGlassThumb(.disabled)
+        .glassThumb(.never)
         .previewShape(RoundedRectangle(cornerRadius: 8))
         .previewStroke(.white, lineWidth: 1.0)
         .previewShadow(nil)

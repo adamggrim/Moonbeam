@@ -4,7 +4,7 @@ import SwiftUI
 
 @MainActor
 @Suite struct DefaultColorSliderStyleTests {
-    @Test("Automatic style provides expected shadow and Liquid Glass defaults")
+    @Test("Automatic style provides expected shadow and glass thumb defaults")
     func automaticDefaults() {
         let style = DefaultColorSliderStyle.automatic
 
@@ -14,13 +14,13 @@ import SwiftUI
         #expect(style.thumbShape == nil)
         #expect(style.thumbStroke == nil)
         #expect(style.thumbShadow == DefaultColorSliderStyle.Shadow())
-        #expect(style.liquidGlassThumb == .dragging)
+        #expect(style.glassThumb == .dragging)
         #expect(style.previewShape == nil)
         #expect(style.previewStroke == nil)
         #expect(style.previewShadow == DefaultColorSliderStyle.Shadow())
     }
 
-    @Test("Fluent builders configure shapes, strokes, shadows, fill and Liquid Glass")
+    @Test("Fluent builders configure shapes, strokes, shadows, fill and glass thumb")
     func fluentBuilders() {
         let customShadow = DefaultColorSliderStyle.Shadow(color: .black, radius: 8, x: 1, y: 2)
 
@@ -32,7 +32,7 @@ import SwiftUI
             .thumbFill(.ultraThinMaterial)
             .thumbStroke(.primary, lineWidth: 3.0)
             .thumbShadow(nil)
-            .liquidGlassThumb(.disabled)
+            .glassThumb(.never)
             .previewShape(Capsule())
             .previewStroke(.secondary)
             .previewShadow(nil)
@@ -43,7 +43,7 @@ import SwiftUI
         #expect(style.thumbShape != nil)
         #expect(style.thumbStroke?.lineWidth == 3.0)
         #expect(style.thumbShadow == nil)
-        #expect(style.liquidGlassThumb == .disabled)
+        #expect(style.glassThumb == .never)
         #expect(style.previewShape != nil)
         #expect(style.previewStroke?.lineWidth == ColorSliderDefaults.strokeLineWidth)
         #expect(style.previewShadow == nil)
@@ -122,7 +122,7 @@ import SwiftUI
         let style = DefaultColorSliderStyle.automatic
             .thumbFill(.clear)
             .thumbShadow(nil)
-            .liquidGlassThumb(.disabled)
+            .glassThumb(.never)
             .previewStroke(.red, lineWidth: 6.0)
             .previewShadow(color: .red, radius: 6.0)
 
@@ -213,7 +213,7 @@ import SwiftUI
         let style = DefaultColorSliderStyle.automatic
             .thumbFill(.clear)
             .thumbShadow(nil)
-            .liquidGlassThumb(.disabled)
+            .glassThumb(.never)
             .previewShadow(nil)
 
         func previewCenterPixel(visibility: Visibility) throws -> (r: UInt8, a: UInt8) {

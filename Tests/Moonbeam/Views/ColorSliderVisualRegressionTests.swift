@@ -18,7 +18,7 @@ import Testing
         let style = DefaultColorSliderStyle.automatic
             .thumbFill(Color(.sRGB, red: 0.0, green: 1.0, blue: 0.0))
             .thumbShadow(nil)
-            .liquidGlassThumb(.disabled)
+            .glassThumb(.never)
 
         let horizontalStart = try renderSRGB(
             of: ColorSlider(value: .constant(0.0), colorProvider: provider, axis: .horizontal)
@@ -125,7 +125,7 @@ import Testing
         let tiers: [ControlSize] = [.mini, .small, .regular, .large, .extraLarge]
         let style = DefaultColorSliderStyle.automatic
             .thumbShadow(nil)
-            .liquidGlassThumb(.disabled)
+            .glassThumb(.never)
 
         var previousHeight = 0
         var previousOpaquePixels = 0
@@ -164,7 +164,7 @@ import Testing
         )
         let style = DefaultColorSliderStyle.automatic
             .thumbShadow(nil)
-            .liquidGlassThumb(.disabled)
+            .glassThumb(.never)
 
         func render(disabled: Bool) throws -> RenderedSRGBImage {
             try renderSRGB(
@@ -196,7 +196,7 @@ import Testing
         )
         let style = DefaultColorSliderStyle.automatic
             .thumbShadow(nil)
-            .liquidGlassThumb(.disabled)
+            .glassThumb(.never)
 
         func trackPixel(for colorScheme: ColorScheme) throws -> PixelRGBA {
             let rendered = try renderSRGB(
@@ -230,7 +230,7 @@ import Testing
         let style = DefaultColorSliderStyle.automatic
             .thumbFill(Color(.sRGB, red: 0.0, green: 1.0, blue: 0.0))
             .thumbShadow(nil)
-            .liquidGlassThumb(.disabled)
+            .glassThumb(.never)
 
         let rendered = try renderSRGB(
             of: ColorSlider(value: .constant(0.0), colorProvider: provider, axis: .horizontal)

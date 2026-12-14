@@ -122,7 +122,7 @@ import SwiftUI
     }
 }
 
-#Preview("Horizontal HSB spectrum slider with Liquid Glass disabled") {
+#Preview("Horizontal HSB spectrum slider with glass thumb disabled") {
     let spectrum = ColorSpectrum.hsb
 
     PreviewContainer { selection, progress in
@@ -131,7 +131,7 @@ import SwiftUI
             colorProvider: spectrum,
             axis: .horizontal
         )
-        .colorSliderStyle(.automatic.liquidGlassThumb(.disabled))
+        .colorSliderStyle(.automatic.glassThumb(.never))
     }
 }
 

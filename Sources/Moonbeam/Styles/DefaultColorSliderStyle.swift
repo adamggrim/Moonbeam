@@ -2,17 +2,17 @@ import SwiftUI
 
 /// The default style applied to a color slider.
 ///
-/// This style includes a Liquid Glass slider thumb (on supported platforms),
-/// rounded geometry and a floating color preview.
+/// This style includes a glass slider thumb (on supported platforms), rounded
+/// geometry and a floating color preview.
 public struct DefaultColorSliderStyle: ColorSliderStyle {
-    /// Determines when the Liquid Glass effect is applied to the slider thumb.
-    public enum LiquidGlassThumb: Sendable, Hashable {
-        /// Always renders the draggable thumb with Liquid Glass.
+    /// Determines when the glass effect is applied to the slider thumb.
+    public enum GlassThumb: Sendable, Hashable {
+        /// Always renders the draggable thumb with a glass effect.
         case always
-        /// Only renders Liquid Glass during an active drag.
+        /// Only renders the glass effect during an active drag.
         case dragging
-        /// Never renders the draggable thumb with Liquid Glass.
-        case disabled
+        /// Never renders the draggable thumb with a glass effect.
+        case never
     }
 
     /// The shape of the slider track.
@@ -29,8 +29,8 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
     public var thumbStroke: Stroke?
     /// The shadow applied to the draggable thumb.
     public var thumbShadow: Shadow?
-    /// Determines when to render the draggable thumb with Liquid Glass.
-    public var liquidGlassThumb: LiquidGlassThumb
+    /// Determines when to render the draggable thumb with a glass effect.
+    public var glassThumb: GlassThumb
     /// The shape applied to the floating color preview.
     public var previewShape: AnyShape?
     /// The stroke styling applied to the floating color preview.
@@ -50,7 +50,7 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
         self.thumbFill = AnyShapeStyle(.white)
         self.thumbStroke = nil
         self.thumbShadow = Shadow()
-        self.liquidGlassThumb = .dragging
+        self.glassThumb = .dragging
         self.previewShape = nil
         self.previewStroke = nil
         self.previewShadow = Shadow()
@@ -155,10 +155,10 @@ public extension DefaultColorSliderStyle {
         return copy
     }
 
-    /// Sets when the draggable thumb renders with Liquid Glass.
-    func liquidGlassThumb(_ mode: LiquidGlassThumb) -> Self {
+    /// Sets when the draggable thumb renders with a glass effect.
+    func glassThumb(_ mode: GlassThumb) -> Self {
         var copy = self
-        copy.liquidGlassThumb = mode
+        copy.glassThumb = mode
         return copy
     }
 
@@ -267,26 +267,26 @@ private struct DefaultColorSliderStyleView: View {
 
                                 case .standard:
                                     let shape = resolvedThumbShape
-                                    let isLiquidGlassActive: Bool = {
+                                    let isGlassActive: Bool = {
                                         if #available(iOS 26.0, macOS 26.0, *) {
-                                            return style.liquidGlassThumb == .always
-                                                || (style.liquidGlassThumb == .dragging && configuration.isDragging)
+                                            return style.glassThumb == .always
+                                                || (style.glassThumb == .dragging && configuration.isDragging)
                                         }
                                         return false
                                     }()
 
                                     Group {
 #if compiler(>=6.2)
-                                        if #available(iOS 26.0, macOS 26.0, *), style.liquidGlassThumb != .disabled {
+                                        if #available(iOS 26.0, macOS 26.0, *), style.glassThumb != .never {
                                             Color.clear
                                                 .glassEffect(
-                                                    isLiquidGlassActive ? .regular.interactive(true) : .identity,
+                                                    isGlassActive ? .regular.interactive(true) : .identity,
                                                     in: shape
                                                 )
                                                 .overlay(
-                                                    shape.fill(style.thumbFill).opacity(isLiquidGlassActive ? 0.0 : 1.0)
+                                                    shape.fill(style.thumbFill).opacity(isGlassActive ? 0.0 : 1.0)
                                                 )
-                                                .transaction(value: isLiquidGlassActive) { transaction in
+                                                .transaction(value: isGlassActive) { transaction in
                                                     transaction.animation = resolvedAnimation
                                                 }
                                         } else {
