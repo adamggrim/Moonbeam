@@ -88,10 +88,10 @@ public extension DefaultColorSliderStyle {
 
     /// Sets the shadow applied to the slider track.
     func trackShadow(
-        color: Color = .black.opacity(ColorSliderDefaults.shadowOpacity),
-        radius: CGFloat = ColorSliderDefaults.shadowRadius,
-        x: CGFloat = ColorSliderDefaults.shadowX,
-        y: CGFloat = ColorSliderDefaults.shadowY
+        color: Color = .black.opacity(0.33),
+        radius: CGFloat = 5.0,
+        x: CGFloat = 0.0,
+        y: CGFloat = 0.0
     ) -> Self {
         var copy = self
         copy.trackShadow = Shadow(color: color, radius: radius, x: x, y: y)
@@ -138,10 +138,10 @@ public extension DefaultColorSliderStyle {
 
     /// Sets the shadow applied to the draggable thumb.
     func thumbShadow(
-        color: Color = .black.opacity(ColorSliderDefaults.shadowOpacity),
-        radius: CGFloat = ColorSliderDefaults.shadowRadius,
-        x: CGFloat = ColorSliderDefaults.shadowX,
-        y: CGFloat = ColorSliderDefaults.shadowY
+        color: Color = .black.opacity(0.33),
+        radius: CGFloat = 5.0,
+        x: CGFloat = 0.0,
+        y: CGFloat = 0.0
     ) -> Self {
         var copy = self
         copy.thumbShadow = Shadow(color: color, radius: radius, x: x, y: y)
@@ -188,10 +188,10 @@ public extension DefaultColorSliderStyle {
 
     /// Sets the shadow applied to the floating color preview.
     func previewShadow(
-        color: Color = .black.opacity(ColorSliderDefaults.shadowOpacity),
-        radius: CGFloat = ColorSliderDefaults.shadowRadius,
-        x: CGFloat = ColorSliderDefaults.shadowX,
-        y: CGFloat = ColorSliderDefaults.shadowY
+        color: Color = .black.opacity(0.33),
+        radius: CGFloat = 5.0,
+        x: CGFloat = 0.0,
+        y: CGFloat = 0.0
     ) -> Self {
         var copy = self
         copy.previewShadow = Shadow(color: color, radius: radius, x: x, y: y)
@@ -450,7 +450,7 @@ private struct DefaultColorSliderStyleView: View {
         if let shape = style.previewShape { return shape }
         return AnyShape(
             RoundedRectangle(
-                cornerRadius: resolvedPreviewSize * ColorSliderDefaults.cornerRadiusMultiplier,
+                cornerRadius: resolvedPreviewSize * ColorSliderDefaults.previewCornerRadiusMultiplier,
                 style: .continuous
             )
         )

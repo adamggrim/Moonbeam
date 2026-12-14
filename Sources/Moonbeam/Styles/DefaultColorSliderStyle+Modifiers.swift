@@ -52,10 +52,10 @@ public extension DefaultColorSliderStyle {
         ///   - x: The horizontal offset. Defaults to 0.
         ///   - y: The vertical offset. Defaults to 0.
         public init(
-            color: Color = .black.opacity(ColorSliderDefaults.shadowOpacity),
-            radius: CGFloat = ColorSliderDefaults.shadowRadius,
-            x: CGFloat = ColorSliderDefaults.shadowX,
-            y: CGFloat = ColorSliderDefaults.shadowY
+            color: Color = .black.opacity(0.33),
+            radius: CGFloat = 5.0,
+            x: CGFloat = 0.0,
+            y: CGFloat = 0.0
         ) {
             self.color = color
             self.radius = radius

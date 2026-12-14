@@ -89,7 +89,7 @@ import SwiftUI
     func interactionAndAccessibilityEnvironmentDefaults() {
         let environment = EnvironmentValues()
         #expect(environment.colorSliderDragMinimumDistance == 0.0)
-        #expect(environment.colorSliderAccessibilityStep == ColorSliderDefaults.accessibilityStepPercentage)
+        #expect(environment.colorSliderAccessibilityStep == ColorSliderDefaults.accessibilityStep)
         #expect(environment.colorSliderAccessibilityFormatter == nil)
     }
 }

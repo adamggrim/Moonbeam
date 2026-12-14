@@ -59,7 +59,7 @@ extension EnvironmentValues {
     @Entry public internal(set) var colorSliderThumbDragScale: CGFloat = ColorSliderDefaults.thumbDragScale
     @Entry public internal(set) var colorSliderDimensions: ColorSliderDimensions = ColorSliderDimensions()
     @Entry public internal(set) var colorSliderDragMinimumDistance: CGFloat = 0
-    @Entry public internal(set) var colorSliderAccessibilityStep: Double = ColorSliderDefaults.accessibilityStepPercentage
+    @Entry public internal(set) var colorSliderAccessibilityStep: Double = ColorSliderDefaults.accessibilityStep
     @Entry public internal(set) var colorSliderAccessibilityPercentageVisibility: Visibility = .automatic
 }
 

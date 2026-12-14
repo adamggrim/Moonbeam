@@ -69,7 +69,7 @@ import Testing
         #expect(
             abs(
                 Slider.stepValue(from: .nan, by: 1, stepSize: .nan, colorCount: 0, shouldSnapToColor: false)
-                    - ColorSliderDefaults.accessibilityStepPercentage
+                    - ColorSliderDefaults.accessibilityStep
             ) < 0.0001
         )
         #expect(Slider.jumpToBoundary(.nan, colorCount: 4, shouldSnapToColor: true) == 0.125)

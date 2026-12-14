@@ -3,24 +3,24 @@ import SwiftUI
 /// Encapsulates various layout dimensions for the color slider and its
 /// components.
 public struct ColorSliderDimensions: Sendable, Hashable {
-    /// The length of the slider track. If `nil`, the slider takes up the
-    /// available space.
+    /// The length of the slider track along the main axis. If `nil`, the slider
+    /// takes up the available space.
     public var length: CGFloat? = nil
 
-    /// The thickness of the slider track. If `nil`, the track falls back to the
-    /// native control size.
+    /// The thickness of the slider track along the cross axis. If `nil`, the
+    /// track falls back to the native control size.
     public var thickness: CGFloat? = nil
 
     /// The corner radius of the slider track. If `nil`, the track resolves to
     /// a `Capsule` shape.
     public var cornerRadius: CGFloat? = nil
 
-    /// The thickness of the slider thumb. If `nil`, falls back to the track's
-    /// `thickness`.
+    /// The thickness of the slider thumb along the main axis. If `nil`, falls
+    /// back to the track's `thickness`.
     public var thumbThickness: CGFloat? = nil
 
-    /// The length of the slider thumb. If `nil`, defaults to twice the track's
-    /// `thickness`.
+    /// The length of the slider thumb along the cross axis. If `nil`, defaults
+    /// to twice the track's `thickness`.
     public var thumbLength: CGFloat? = nil
 
     /// The width and height of the floating color preview. If `nil`, falls back

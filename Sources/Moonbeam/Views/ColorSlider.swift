@@ -588,7 +588,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             let nextIndex = min(max(0, currentIndex + steps), colorCount - 1)
             return (Double(nextIndex) + 0.5) / Double(colorCount)
         }
-        let validStep = stepSize.isFinite ? abs(stepSize) : ColorSliderDefaults.accessibilityStepPercentage
+        let validStep = stepSize.isFinite ? abs(stepSize) : ColorSliderDefaults.accessibilityStep
         return ColorSliderLayout.clampedValue(clamped + (Double(steps) * validStep))
     }
 

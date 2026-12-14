@@ -40,24 +40,15 @@ public enum ColorSliderDefaults {
         }
     }
 
-    /// The multiplier for calculating the corner radius of the preview based
-    /// on its size.
-    public static let cornerRadiusMultiplier: CGFloat = 0.225
+    /// The multiplier for calculating the corner radius of the floating color
+    /// preview based on its size.
+    internal static let previewCornerRadiusMultiplier: CGFloat = 0.225
     /// The default scale ratio of the floating color preview when hidden.
-    public static let previewHiddenScale: CGFloat = 0.25
+    internal static let previewHiddenScale: CGFloat = 0.25
     /// The scale applied to the thumb during an active drag interaction.
-    public static let thumbDragScale: CGFloat = 1.1
-    /// The default percentage step for VoiceOver adjustments.
-    public static let accessibilityStepPercentage: Double = 0.05
-
-    /// The default blur radius applied to component shadows.
-    public static let shadowRadius: CGFloat = 5.0
-    /// The default horizontal offset applied to component shadows.
-    public static let shadowX: CGFloat = 0.0
-    /// The default vertical offset applied to component shadows.
-    public static let shadowY: CGFloat = 0.0
-    /// The default opacity applied to component shadows.
-    public static let shadowOpacity: Double = 0.33
+    internal static let thumbDragScale: CGFloat = 1.1
+    /// The default normalized step for VoiceOver and keyboard adjustments.
+    internal static let accessibilityStep: Double = 0.05
 
     /// The default line width applied to component strokes.
     public static let strokeLineWidth: CGFloat = 1.0
