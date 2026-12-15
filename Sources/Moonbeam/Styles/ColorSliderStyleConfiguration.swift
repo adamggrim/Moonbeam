@@ -48,10 +48,9 @@ public struct ColorSliderStyleConfiguration {
     /// The anchor point for animating the floating color preview out of the thumb.
     public let previewScaleAnchor: UnitPoint
 
-    /// The number of discrete colors in the data source.
-    ///
-    /// Numbered at zero for non-hard edge sliders.
-    public let colorCount: Int
+    /// The number of discrete colors in the data source, or `0` for continuous
+    /// sliders.
+    public let discreteColorCount: Int
 
     /// The slider track.
     public let track: Track

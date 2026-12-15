@@ -30,54 +30,54 @@ import Testing
     @Test("Continuous stepping advances by step size and clamps to [0, 1]")
     func continuousSteppingAndClamping() {
         #expect(
-            abs(Slider.stepValue(from: 0.5, by: 1, stepSize: 0.05, colorCount: 0, shouldSnapToColor: false) - 0.55)
+            abs(Slider.stepValue(from: 0.5, by: 1, stepSize: 0.05, discreteColorCount: 0, shouldSnapToColor: false) - 0.55)
                 < 0.0001
         )
         #expect(
-            abs(Slider.stepValue(from: 0.5, by: -1, stepSize: 0.05, colorCount: 0, shouldSnapToColor: false) - 0.45)
+            abs(Slider.stepValue(from: 0.5, by: -1, stepSize: 0.05, discreteColorCount: 0, shouldSnapToColor: false) - 0.45)
                 < 0.0001
         )
-        #expect(Slider.stepValue(from: 0.02, by: -1, stepSize: 0.05, colorCount: 0, shouldSnapToColor: false) == 0.0)
-        #expect(Slider.stepValue(from: 0.98, by: 1, stepSize: 0.05, colorCount: 0, shouldSnapToColor: false) == 1.0)
+        #expect(Slider.stepValue(from: 0.02, by: -1, stepSize: 0.05, discreteColorCount: 0, shouldSnapToColor: false) == 0.0)
+        #expect(Slider.stepValue(from: 0.98, by: 1, stepSize: 0.05, discreteColorCount: 0, shouldSnapToColor: false) == 1.0)
         #expect(
-            abs(Slider.stepValue(from: 0.2, by: 1, stepSize: 0.05, colorCount: 4, shouldSnapToColor: false) - 0.25)
+            abs(Slider.stepValue(from: 0.2, by: 1, stepSize: 0.05, discreteColorCount: 4, shouldSnapToColor: false) - 0.25)
                 < 0.0001
         )
     }
 
     @Test("Discrete snapped stepping moves between block centers and clamps at ends")
     func discreteSnappedStepping() {
-        #expect(Slider.stepValue(from: 0.125, by: 1, stepSize: 0.05, colorCount: 4, shouldSnapToColor: true) == 0.375)
-        #expect(Slider.stepValue(from: 0.375, by: -1, stepSize: 0.05, colorCount: 4, shouldSnapToColor: true) == 0.125)
-        #expect(Slider.stepValue(from: 0.0, by: -1, stepSize: 0.05, colorCount: 4, shouldSnapToColor: true) == 0.125)
-        #expect(Slider.stepValue(from: 1.0, by: 1, stepSize: 0.05, colorCount: 4, shouldSnapToColor: true) == 0.875)
+        #expect(Slider.stepValue(from: 0.125, by: 1, stepSize: 0.05, discreteColorCount: 4, shouldSnapToColor: true) == 0.375)
+        #expect(Slider.stepValue(from: 0.375, by: -1, stepSize: 0.05, discreteColorCount: 4, shouldSnapToColor: true) == 0.125)
+        #expect(Slider.stepValue(from: 0.0, by: -1, stepSize: 0.05, discreteColorCount: 4, shouldSnapToColor: true) == 0.125)
+        #expect(Slider.stepValue(from: 1.0, by: 1, stepSize: 0.05, discreteColorCount: 4, shouldSnapToColor: true) == 0.875)
     }
 
     @Test("Boundary jumps resolve endpoints for continuous and discrete snapped sliders")
     func boundaryJumps() {
-        #expect(Slider.jumpToBoundary(0.0, colorCount: 0, shouldSnapToColor: false) == 0.0)
-        #expect(Slider.jumpToBoundary(1.0, colorCount: 0, shouldSnapToColor: false) == 1.0)
-        #expect(Slider.jumpToBoundary(0.0, colorCount: 4, shouldSnapToColor: false) == 0.0)
-        #expect(Slider.jumpToBoundary(1.0, colorCount: 4, shouldSnapToColor: false) == 1.0)
-        #expect(Slider.jumpToBoundary(0.0, colorCount: 4, shouldSnapToColor: true) == 0.125)
-        #expect(Slider.jumpToBoundary(1.0, colorCount: 4, shouldSnapToColor: true) == 0.875)
+        #expect(Slider.jumpToBoundary(0.0, discreteColorCount: 0, shouldSnapToColor: false) == 0.0)
+        #expect(Slider.jumpToBoundary(1.0, discreteColorCount: 0, shouldSnapToColor: false) == 1.0)
+        #expect(Slider.jumpToBoundary(0.0, discreteColorCount: 4, shouldSnapToColor: false) == 0.0)
+        #expect(Slider.jumpToBoundary(1.0, discreteColorCount: 4, shouldSnapToColor: false) == 1.0)
+        #expect(Slider.jumpToBoundary(0.0, discreteColorCount: 4, shouldSnapToColor: true) == 0.125)
+        #expect(Slider.jumpToBoundary(1.0, discreteColorCount: 4, shouldSnapToColor: true) == 0.875)
     }
 
     @Test("Non-finite values clamp safely in stepping, boundary jumps and accessibility formatting")
     func nonFiniteValueSafety() {
-        #expect(Slider.stepValue(from: .nan, by: 1, stepSize: 0.05, colorCount: 4, shouldSnapToColor: true) == 0.375)
+        #expect(Slider.stepValue(from: .nan, by: 1, stepSize: 0.05, discreteColorCount: 4, shouldSnapToColor: true) == 0.375)
         #expect(
             abs(
-                Slider.stepValue(from: .nan, by: 1, stepSize: .nan, colorCount: 0, shouldSnapToColor: false)
+                Slider.stepValue(from: .nan, by: 1, stepSize: .nan, discreteColorCount: 0, shouldSnapToColor: false)
                     - ColorSliderDefaults.accessibilityStep
             ) < 0.0001
         )
-        #expect(Slider.jumpToBoundary(.nan, colorCount: 4, shouldSnapToColor: true) == 0.125)
+        #expect(Slider.jumpToBoundary(.nan, discreteColorCount: 4, shouldSnapToColor: true) == 0.125)
         #expect(
             Slider.formattedAccessibilityValue(
                 value: .nan,
                 colorName: nil,
-                colorCount: 4,
+                discreteColorCount: 4,
                 positionVisibility: .automatic,
                 formatter: nil
             ) == "1 of 4"
@@ -86,7 +86,7 @@ import Testing
             Slider.formattedAccessibilityValue(
                 value: .nan,
                 colorName: nil,
-                colorCount: 0,
+                discreteColorCount: 0,
                 positionVisibility: .automatic,
                 formatter: nil
             ) == 0.0.formatted(.percent)
@@ -95,7 +95,7 @@ import Testing
             Slider.formattedAccessibilityValue(
                 value: -0.5,
                 colorName: nil,
-                colorCount: 0,
+                discreteColorCount: 0,
                 positionVisibility: .automatic,
                 formatter: nil
             ) == 0.0.formatted(.percent)
@@ -104,7 +104,7 @@ import Testing
             Slider.formattedAccessibilityValue(
                 value: 1.5,
                 colorName: nil,
-                colorCount: 0,
+                discreteColorCount: 0,
                 positionVisibility: .automatic,
                 formatter: nil
             ) == 1.0.formatted(.percent)
@@ -113,7 +113,7 @@ import Testing
             Slider.formattedAccessibilityValue(
                 value: .infinity,
                 colorName: nil,
-                colorCount: 0,
+                discreteColorCount: 0,
                 positionVisibility: .automatic,
                 formatter: nil
             ) == 1.0.formatted(.percent)
@@ -170,5 +170,10 @@ import Testing
             provider: .oklch
         )
         #expect(slider.value == 0.0)
+    }
+
+    @Test("Default accessibility label falls back to Color Slider")
+    func defaultAccessibilityLabelFallback() {
+        #expect(Slider.defaultAccessibilityLabel == "Color Slider")
     }
 }

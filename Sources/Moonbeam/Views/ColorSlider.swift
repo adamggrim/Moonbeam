@@ -37,8 +37,6 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     @Environment(\.colorSliderAllowsTapToSeek) private var allowsTapToSeek
     @Environment(\.colorSliderAllowsTrackScrubbing) private var allowsTrackScrubbing
 
-    /// A localized string key used for VoiceOver accessibility.
-    private var label: LocalizedStringKey
     /// The layout orientation of the slider (`.horizontal` or `.vertical`).
     private var axis: Axis
     /// A callback invoked when editing begins (`true`) and ends (`false`).
@@ -60,8 +58,6 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     ///   - selection: An optional binding that receives the slider's resolved
     ///     color whenever the value or environment changes.
     ///   - provider: The source defining the color calculations and rendering.
-    ///   - label: A localized string key used for VoiceOver accessibility.
-    ///     Defaults to "Color Slider".
     ///   - axis: The layout orientation of the slider (`.horizontal` or
     ///     `.vertical`). Defaults to `.horizontal`.
     ///   - onEditingChanged: A callback for when editing begins and ends.
@@ -72,7 +68,6 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         in bounds: ClosedRange<V> = 0...1,
         selection: Binding<Color>? = nil,
         provider: Source,
-        label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
         onEditingChanged: @escaping (Bool) -> Void = { _ in },
         @ViewBuilder preview: @escaping @MainActor (Color) -> Preview
@@ -80,7 +75,6 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         self._value = Self.normalizedBinding(for: value, in: bounds)
         self.selection = selection
         self.provider = provider
-        self.label = label
         self.axis = axis
         self.onEditingChanged = onEditingChanged
         self.previewBuilder = preview
@@ -91,7 +85,6 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         value: Binding<Double>,
         selection: Binding<Color>?,
         provider: Source,
-        label: LocalizedStringKey,
         axis: Axis,
         onEditingChanged: @escaping (Bool) -> Void,
         previewBuilder: (@MainActor (Color) -> Preview)?
@@ -99,7 +92,6 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         self._value = value
         self.selection = selection
         self.provider = provider
-        self.label = label
         self.axis = axis
         self.onEditingChanged = onEditingChanged
         self.previewBuilder = previewBuilder
@@ -134,7 +126,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         )
     }
 
-    private var colorCount: Int {
+    private var discreteColorCount: Int {
         if case .discrete(let colors) = provider.colorTrack {
             return colors.count
         }
@@ -144,7 +136,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     /// The resolved thumb style, defaulting to `.colorOutline()` for
     /// hard-edge sliders and `.standard` for continuous sliders.
     private var resolvedThumbStyle: ColorSliderThumbStyle {
-        ColorSliderThumbStyle.resolved(thumbStyle, colorCount: colorCount)
+        ColorSliderThumbStyle.resolved(thumbStyle, discreteColorCount: discreteColorCount)
     }
 
     private var isThumbHidden: Bool { thumbVisibility == .hidden }
@@ -155,7 +147,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     private var resolvedAllowsRubberBanding: Bool {
         if let allowsRubberBanding { return allowsRubberBanding }
         guard !isThumbHidden else { return false }
-        if case .colorOutline = resolvedThumbStyle, colorCount > 0 { return true }
+        if case .colorOutline = resolvedThumbStyle, discreteColorCount > 0 { return true }
         return false
     }
 
@@ -173,21 +165,21 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     /// for `.colorOutline` hard-edge sliders, otherwise `false`.
     private var shouldSnapToColor: Bool {
         if let explicitlySet = snapsToColor { return explicitlySet }
-        if case .colorOutline = resolvedThumbStyle, colorCount > 0 { return true }
+        if case .colorOutline = resolvedThumbStyle, discreteColorCount > 0 { return true }
         return false
     }
 
     /// Whether tapping directly on the slider track jumps to that position.
     /// Defaults to `true` for hard-edge sliders and `false` otherwise.
     private var resolvedAllowsTapToSeek: Bool {
-        Self.resolvedAllowsTapToSeek(allowsTapToSeek, colorCount: colorCount)
+        Self.resolvedAllowsTapToSeek(allowsTapToSeek, discreteColorCount: discreteColorCount)
     }
 
     nonisolated internal static func resolvedAllowsTapToSeek(
         _ explicitValue: Bool?,
-        colorCount: Int
+        discreteColorCount: Int
     ) -> Bool {
-        explicitValue ?? (colorCount > 0)
+        explicitValue ?? (discreteColorCount > 0)
     }
 
     /// Whether touching down and dragging anywhere on the slider track scrubs
@@ -267,7 +259,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             layoutDirection: layoutDirection,
             thumbStyle: resolvedThumbStyle,
             thumbVisibility: thumbVisibility,
-            colorCount: colorCount,
+            discreteColorCount: discreteColorCount,
             allowsRubberBanding: resolvedAllowsRubberBanding
         )
 
@@ -288,7 +280,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             allowsRubberBanding: resolvedAllowsRubberBanding,
             previewOffset: layout.previewOffsetSize,
             previewScaleAnchor: layout.previewScaleAnchor,
-            colorCount: colorCount,
+            discreteColorCount: discreteColorCount,
             track: ColorSliderStyleConfiguration.Track(
                 applyingTrackInteraction(
                     to: TrackView(
@@ -370,14 +362,14 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
                     Self.formattedAccessibilityValue(
                         value: value,
                         colorName: provider.accessibilityColorName(at: value),
-                        colorCount: colorCount,
+                        discreteColorCount: discreteColorCount,
                         positionVisibility: positionVisibility,
                         formatter: accessibilityFormatter
                     )
                 )
             )
             .accessibilityAdjustableAction(accessibilityAdjust)
-            .accessibilityLabel(label)
+            .accessibilityLabel(Text(Self.defaultAccessibilityLabel))
             .frame(
                 width: axis == .vertical ? resolvedCrossAxisLength : dimensions.sanitizedLength,
                 height: axis == .horizontal ? resolvedCrossAxisLength : dimensions.sanitizedLength
@@ -578,14 +570,14 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         from value: Double,
         by steps: Int,
         stepSize: Double,
-        colorCount: Int,
+        discreteColorCount: Int,
         shouldSnapToColor: Bool
     ) -> Double {
         let clamped = ColorSliderLayout.clampedValue(value)
-        if shouldSnapToColor, colorCount > 0 {
-            let currentIndex = min(max(0, Int(clamped * Double(colorCount))), colorCount - 1)
-            let nextIndex = min(max(0, currentIndex + steps), colorCount - 1)
-            return (Double(nextIndex) + 0.5) / Double(colorCount)
+        if shouldSnapToColor, discreteColorCount > 0 {
+            let currentIndex = min(max(0, Int(clamped * Double(discreteColorCount))), discreteColorCount - 1)
+            let nextIndex = min(max(0, currentIndex + steps), discreteColorCount - 1)
+            return (Double(nextIndex) + 0.5) / Double(discreteColorCount)
         }
         let validStep = stepSize.isFinite ? abs(stepSize) : ColorSliderDefaults.accessibilityStep
         return ColorSliderLayout.clampedValue(clamped + (Double(steps) * validStep))
@@ -593,13 +585,13 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
 
     nonisolated internal static func jumpToBoundary(
         _ boundary: Double,
-        colorCount: Int,
+        discreteColorCount: Int,
         shouldSnapToColor: Bool
     ) -> Double {
         let clamped = ColorSliderLayout.clampedValue(boundary)
-        if shouldSnapToColor, colorCount > 0 {
-            let index = clamped <= 0.0 ? 0 : (colorCount - 1)
-            return (Double(index) + 0.5) / Double(colorCount)
+        if shouldSnapToColor, discreteColorCount > 0 {
+            let index = clamped <= 0.0 ? 0 : (discreteColorCount - 1)
+            return (Double(index) + 0.5) / Double(discreteColorCount)
         }
         return clamped
     }
@@ -618,7 +610,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
                 from: value,
                 by: steps,
                 stepSize: accessibilityStep,
-                colorCount: colorCount,
+                discreteColorCount: discreteColorCount,
                 shouldSnapToColor: shouldSnapToColor
             )
         )
@@ -628,7 +620,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         commitValue(
             Self.jumpToBoundary(
                 boundary,
-                colorCount: colorCount,
+                discreteColorCount: discreteColorCount,
                 shouldSnapToColor: shouldSnapToColor
             )
         )
@@ -656,10 +648,17 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         stepValue(by: direction == .increment ? 1 : -1)
     }
 
+    nonisolated internal static var defaultAccessibilityLabel: String {
+        ColorSpectrum.AccessibilityStrings.localized(
+            "moonbeam.accessibility.label",
+            defaultValue: "Color Slider"
+        )
+    }
+
     nonisolated internal static func formattedAccessibilityValue(
         value: Double,
         colorName: String?,
-        colorCount: Int,
+        discreteColorCount: Int,
         positionVisibility: Visibility,
         formatter: (@Sendable (Double, String?) -> String)?
     ) -> String {
@@ -673,20 +672,20 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
 
         let clamped = ColorSliderLayout.clampedValue(value)
         let positionDescription: String
-        if colorCount > 0 {
-            let index = min(max(0, Int(clamped * Double(colorCount))), colorCount - 1)
+        if discreteColorCount > 0 {
+            let index = min(max(0, Int(clamped * Double(discreteColorCount))), discreteColorCount - 1)
             let format = ColorSpectrum.AccessibilityStrings.localized(
-                "moonbeam.format.hard_edge_slider_position",
+                "moonbeam.format.slider_position",
                 defaultValue: "%1$lld of %2$lld"
             )
-            positionDescription = String(format: format, Int64(index + 1), Int64(colorCount))
+            positionDescription = String(format: format, Int64(index + 1), Int64(discreteColorCount))
         } else {
             positionDescription = clamped.formatted(.percent)
         }
 
         if let colorName {
             let format = ColorSpectrum.AccessibilityStrings.localized(
-                "moonbeam.format.continuous_slider_value",
+                "moonbeam.format.slider_value",
                 defaultValue: "%1$@, %2$@"
             )
             return String(format: format, colorName, positionDescription)

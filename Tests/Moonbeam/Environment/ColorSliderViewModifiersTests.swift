@@ -5,15 +5,15 @@ import SwiftUI
 @Suite struct ColorSliderViewModifiersTests {
     @Test("Thumb style resolves to colorOutline for hard-edge sliders and standard for continuous sliders")
     func thumbStyleDefaultResolution() {
-        #expect(ColorSliderThumbStyle.resolved(nil, colorCount: 0) == .standard)
-        #expect(ColorSliderThumbStyle.resolved(nil, colorCount: 6) == .colorOutline())
+        #expect(ColorSliderThumbStyle.resolved(nil, discreteColorCount: 0) == .standard)
+        #expect(ColorSliderThumbStyle.resolved(nil, discreteColorCount: 6) == .colorOutline())
     }
 
     @Test("Explicit thumb style overrides default resolution")
     func explicitThumbStyleOverridesDefault() {
-        #expect(ColorSliderThumbStyle.resolved(.standard, colorCount: 6) == .standard)
+        #expect(ColorSliderThumbStyle.resolved(.standard, discreteColorCount: 6) == .standard)
         #expect(
-            ColorSliderThumbStyle.resolved(.colorOutline(lineWidth: 3.0, padding: 6.0), colorCount: 0)
+            ColorSliderThumbStyle.resolved(.colorOutline(lineWidth: 3.0, padding: 6.0), discreteColorCount: 0)
                 == .colorOutline(lineWidth: 3.0, padding: 6.0)
         )
     }
@@ -29,14 +29,14 @@ import SwiftUI
 
     @Test("Tap-to-seek defaults to true for hard-edge sliders and false for continuous sliders")
     func allowsTapToSeekDefaultResolution() {
-        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedAllowsTapToSeek(nil, colorCount: 0) == false)
-        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedAllowsTapToSeek(nil, colorCount: 6) == true)
+        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedAllowsTapToSeek(nil, discreteColorCount: 0) == false)
+        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedAllowsTapToSeek(nil, discreteColorCount: 6) == true)
     }
 
     @Test("Explicit tap-to-seek overrides default resolution")
     func explicitAllowsTapToSeekOverridesDefault() {
-        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedAllowsTapToSeek(true, colorCount: 0) == true)
-        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedAllowsTapToSeek(false, colorCount: 6) == false)
+        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedAllowsTapToSeek(true, discreteColorCount: 0) == true)
+        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedAllowsTapToSeek(false, discreteColorCount: 6) == false)
     }
 
     @Test("Thumb visibility environment defaults to automatic")

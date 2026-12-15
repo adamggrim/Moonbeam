@@ -295,25 +295,27 @@ Apply these SwiftUI environment modifiers to a single `ColorSlider` or its paren
 - `.colorSliderPreviewVisibility(_:)`
 - `.colorSliderDragMinimumDistance(_:)`
 - `.colorSliderAccessibilityStep(_:)`
-- `.colorSliderAccessibilitypositionVisibility(_:)`
+- `.colorSliderAccessibilityPositionVisibility(_:)`
 - `.colorSliderAccessibilityFormatter(_:)`
 
 ## Accessibility
 
 Moonbeam features built-in VoiceOver and keyboard support. Sliders announce their current percentage and (for `ColorSpectrum` providers) a descriptive color name (e.g., `"dark blue, 45%"`).
 
-Adjust the VoiceOver increment with `.colorSliderAccessibilityStep(_:)`, hide percentages with `.colorSliderAccessibilitypositionVisibility(.hidden)` or supply custom descriptions with `.colorSliderAccessibilityFormatter(_:)`.
+Replace the default `"Color Slider"` label with SwiftUI's `.accessibilityLabel(_:)`, adjust the VoiceOver increment with `.colorSliderAccessibilityStep(_:)`, hide positions with `.colorSliderAccessibilityPositionVisibility(.hidden)` or supply custom descriptions with `.colorSliderAccessibilityFormatter(_:)`.
 
 ### Localization
 
 By default, localization keys resolve from the host app's main bundle. Define any of the following custom localization keys:
 
+- **Default label:** `"moonbeam.accessibility.label"` (defaults to `"Color Slider"`)
 - **Colors:** `"moonbeam.color.black"`, `"moonbeam.color.white"`, `"moonbeam.color.gray"`, `"moonbeam.color.red"`, `"moonbeam.color.orange"`, `"moonbeam.color.yellow"`, `"moonbeam.color.green"`, `"moonbeam.color.cyan"`, `"moonbeam.color.blue"`, `"moonbeam.color.purple"`, `"moonbeam.color.pink"`
 - **Tone modifiers:** `"moonbeam.tone.light"`, `"moonbeam.tone.dark"`, `"moonbeam.tone.bright"`, `"moonbeam.tone.dull"`
 - **Format strings:**
   - `"moonbeam.format.color_name"` (defaults to `"%1$@ %2$@"`, combining tone modifier and base color)
-  - `"moonbeam.format.continuous_slider_value"` (defaults to `"%1$@, %2$@"`, combining color name and percentage)
-  - `"moonbeam.format.hard_edge_slider_position"` (defaults to `"%1$lld of %2$lld"`)
+  - `"moonbeam.format.slider_value"` (defaults to `"%1$@, %2$@"`, combining color name and position)
+  - `"moonbeam.format.slider_position"` (defaults to `"%1$lld of %2$lld"`, for discrete hard-edge slider positions)
+
 ## Structure
 
 <details>

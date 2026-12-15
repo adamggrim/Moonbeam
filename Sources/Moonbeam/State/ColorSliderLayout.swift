@@ -14,7 +14,7 @@ internal struct ColorSliderLayout {
     var layoutDirection: LayoutDirection = .leftToRight
     var thumbStyle: ColorSliderThumbStyle = .standard
     var thumbVisibility: Visibility = .automatic
-    var colorCount: Int = 0
+    var discreteColorCount: Int = 0
     var allowsRubberBanding: Bool = false
 
     private var isThumbHidden: Bool { thumbVisibility == .hidden }
@@ -32,8 +32,8 @@ internal struct ColorSliderLayout {
         case .colorOutline(let lineWidth, let padding):
             let safeLineWidth = ColorSliderDimensions.sanitized(lineWidth)
             let safePadding = ColorSliderDimensions.sanitized(padding)
-            let blockWidth = colorCount > 0
-                ? (resolvedLength / CGFloat(colorCount))
+            let blockWidth = discreteColorCount > 0
+                ? (resolvedLength / CGFloat(discreteColorCount))
                 : (dimensions.sanitizedThumbThickness ?? resolvedTrackThickness)
             return blockWidth + (safePadding * 2) + safeLineWidth
         case .standard:
@@ -401,8 +401,8 @@ internal struct ColorSliderLayout {
     /// of the corresponding discrete color block.
     func snappedValue(for rawValue: Double, snapsToColor: Bool) -> Double {
         let clamped = Self.clampedValue(rawValue)
-        guard snapsToColor, colorCount > 0 else { return clamped }
-        let index = min(max(0, Int(clamped * Double(colorCount))), colorCount - 1)
-        return (Double(index) + 0.5) / Double(colorCount)
+        guard snapsToColor, discreteColorCount > 0 else { return clamped }
+        let index = min(max(0, Int(clamped * Double(discreteColorCount))), discreteColorCount - 1)
+        return (Double(index) + 0.5) / Double(discreteColorCount)
     }
 }

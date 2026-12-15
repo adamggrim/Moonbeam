@@ -18,7 +18,7 @@ internal struct TrackView: View {
         Group {
             switch provider.colorTrack {
             case .discrete(let colors):
-                hardEdgeTrackView(colors: colors)
+                discreteTrackView(colors: colors)
             case .shader(let shaderGenerator):
                 Rectangle()
                     .fill(Color.white) // Pixels for Metal to paint on.
@@ -30,7 +30,7 @@ internal struct TrackView: View {
     }
 
     @ViewBuilder
-    private func hardEdgeTrackView(colors: [Color]) -> some View {
+    private func discreteTrackView(colors: [Color]) -> some View {
         if colors.isEmpty {
             Color.clear
         } else {

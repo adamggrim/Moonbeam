@@ -28,9 +28,9 @@ public enum ColorSliderThumbStyle: Sendable, Hashable {
     /// hard-edge sliders and `.standard` for continuous sliders.
     internal static func resolved(
         _ explicitStyle: ColorSliderThumbStyle?,
-        colorCount: Int
+        discreteColorCount: Int
     ) -> ColorSliderThumbStyle {
-        explicitStyle ?? (colorCount > 0 ? .colorOutline() : .standard)
+        explicitStyle ?? (discreteColorCount > 0 ? .colorOutline() : .standard)
     }
 }
 

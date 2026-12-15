@@ -92,7 +92,7 @@ import SwiftUI
             previewPosition: nil,
             previewSpacing: nil,
             thumbStyle: thumbStyle,
-            colorCount: 6
+            discreteColorCount: 6
         )
 
         #expect(firstBlockLayout.resolvedThumbThickness == 50.0)
@@ -109,7 +109,7 @@ import SwiftUI
             previewPosition: nil,
             previewSpacing: nil,
             thumbStyle: thumbStyle,
-            colorCount: 6
+            discreteColorCount: 6
         )
 
         #expect(lastBlockLayout.thumbOffsetSize == CGSize(width: 195.0, height: 0.0))
@@ -169,7 +169,7 @@ import SwiftUI
             dimensions: ColorSliderDimensions(length: 200.0),
             previewPosition: nil,
             previewSpacing: nil,
-            colorCount: 4
+            discreteColorCount: 4
         )
 
         #expect(layout.snappedValue(for: 0.0, snapsToColor: true) == 0.125)
@@ -419,7 +419,7 @@ import SwiftUI
             previewPosition: .topLeading,
             previewSpacing: 12.0,
             thumbStyle: .colorOutline(lineWidth: 2.0, padding: 4.0),
-            colorCount: 4
+            discreteColorCount: 4
         )
         #expect(colorOutlineTop.resolvedPreviewOffset == -58.0)
     }
@@ -574,7 +574,7 @@ import SwiftUI
             previewPosition: nil,
             previewSpacing: nil,
             thumbStyle: .colorOutline(lineWidth: 2.0, padding: 4.0),
-            colorCount: 6,
+            discreteColorCount: 6,
             allowsRubberBanding: true
         )
 

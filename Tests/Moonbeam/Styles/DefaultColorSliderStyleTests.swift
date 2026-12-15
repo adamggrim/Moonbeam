@@ -142,7 +142,7 @@ import SwiftUI
                 allowsRubberBanding: false,
                 previewOffset: .zero,
                 previewScaleAnchor: .center,
-                colorCount: 0,
+                discreteColorCount: 0,
                 track: ColorSliderStyleConfiguration.Track(
                     Color.clear.frame(width: 100.0, height: 20.0)
                 ),

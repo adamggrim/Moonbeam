@@ -367,7 +367,7 @@ private struct DefaultColorSliderStyleView: View {
     /// Maps the live main-axis thumb offset back to a normalized slider value
     /// so outline corner radii morph in lockstep with thumb motion.
     private func effectiveNormalizedValue(for offset: CGFloat) -> Double {
-        guard configuration.colorCount > 1,
+        guard configuration.discreteColorCount > 1,
               let bounds = configuration.thumbMainAxisBounds,
               bounds.upperBound > bounds.lowerBound
         else {
@@ -376,8 +376,8 @@ private struct DefaultColorSliderStyleView: View {
 
         let progress = Double((offset - bounds.lowerBound) / (bounds.upperBound - bounds.lowerBound))
         let clampedProgress = min(max(progress, 0.0), 1.0)
-        let blockIndex = clampedProgress * Double(configuration.colorCount - 1)
-        return (blockIndex + 0.5) / Double(configuration.colorCount)
+        let blockIndex = clampedProgress * Double(configuration.discreteColorCount - 1)
+        return (blockIndex + 0.5) / Double(configuration.discreteColorCount)
     }
 
     /// Resolves the rounded-rectangle geometry for a `.colorOutline` thumb so
@@ -387,14 +387,14 @@ private struct DefaultColorSliderStyleView: View {
         padding: CGFloat,
         normalizedValue: Double? = nil
     ) -> UnevenRoundedRectangle {
-        let colorCount = configuration.colorCount
+        let discreteColorCount = configuration.discreteColorCount
         let value = normalizedValue ?? configuration.value
         let baseRadius = dimensions.sanitizedCornerRadius ?? (dimensions.resolvedTrackThickness(for: controlSize) / 2)
         let strokeWidth = ColorSliderDimensions.sanitized(style.thumbStroke?.lineWidth ?? lineWidth)
         let safePadding = ColorSliderDimensions.sanitized(padding)
         let radius = baseRadius + safePadding + (strokeWidth / 2)
 
-        if colorCount <= 1 {
+        if discreteColorCount <= 1 {
             return UnevenRoundedRectangle(
                 topLeadingRadius: radius,
                 bottomLeadingRadius: radius,
@@ -405,9 +405,9 @@ private struct DefaultColorSliderStyleView: View {
         }
 
         // Morph the outer corners from rounded to sharp.
-        let firstBlockMultiplier = max(0.0, min(1.0, 2.0 * (1.0 - (value * Double(colorCount)))))
+        let firstBlockMultiplier = max(0.0, min(1.0, 2.0 * (1.0 - (value * Double(discreteColorCount)))))
         let lastBlockMultiplier = max(
-            0.0, min(1.0, 2.0 * ((value * Double(colorCount)) - Double(colorCount - 1)))
+            0.0, min(1.0, 2.0 * ((value * Double(discreteColorCount)) - Double(discreteColorCount - 1)))
         )
 
         let firstRadius = radius * firstBlockMultiplier

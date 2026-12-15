@@ -10,8 +10,6 @@ public extension ColorSlider where Preview == ColorSliderPreview {
     ///   - selection: An optional binding that receives the slider's resolved
     ///     color whenever the value or environment changes.
     ///   - provider: The source defining the color calculations and rendering.
-    ///   - label: A localized string key used for VoiceOver accessibility.
-    ///     Defaults to "Color Slider".
     ///   - axis: The layout orientation of the slider (`.horizontal` or
     ///     `.vertical`). Defaults to `.horizontal`.
     ///   - onEditingChanged: A callback for when editing begins and ends.
@@ -20,7 +18,6 @@ public extension ColorSlider where Preview == ColorSliderPreview {
         in bounds: ClosedRange<V> = 0...1,
         selection: Binding<Color>? = nil,
         provider: Source,
-        label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
@@ -28,7 +25,6 @@ public extension ColorSlider where Preview == ColorSliderPreview {
             value: Self.normalizedBinding(for: value, in: bounds),
             selection: selection,
             provider: provider,
-            label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
             previewBuilder: nil
@@ -45,8 +41,6 @@ public extension ColorSlider where Source == ColorSpectrum {
     ///   - bounds: The range of valid values. Defaults to `0...1`.
     ///   - selection: An optional binding that receives the slider's resolved
     ///     color whenever the value or environment changes.
-    ///   - label: A localized string key used for VoiceOver accessibility.
-    ///     Defaults to "Color Slider".
     ///   - axis: The layout orientation of the slider (`.horizontal` or
     ///     `.vertical`). Defaults to `.horizontal`.
     ///   - gamut: The target RGB color gamut. Defaults to `.displayP3`.
@@ -57,7 +51,6 @@ public extension ColorSlider where Source == ColorSpectrum {
         value: Binding<V>,
         in bounds: ClosedRange<V> = 0...1,
         selection: Binding<Color>? = nil,
-        label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
         gamut: ColorSliderGamut = .displayP3,
         onEditingChanged: @escaping (Bool) -> Void = { _ in },
@@ -67,7 +60,6 @@ public extension ColorSlider where Source == ColorSpectrum {
             value: Self.normalizedBinding(for: value, in: bounds),
             selection: selection,
             provider: ColorSpectrum.hsb(gamut: gamut),
-            label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
             previewBuilder: preview
@@ -83,8 +75,6 @@ public extension ColorSlider where Source == ColorSpectrum, Preview == ColorSlid
     ///   - bounds: The range of valid values. Defaults to `0...1`.
     ///   - selection: An optional binding that receives the slider's resolved
     ///     color whenever the value or environment changes.
-    ///   - label: A localized string key used for VoiceOver accessibility.
-    ///     Defaults to "Color Slider".
     ///   - axis: The layout orientation of the slider (`.horizontal` or
     ///     `.vertical`). Defaults to `.horizontal`.
     ///   - gamut: The target RGB color gamut. Defaults to `.displayP3`.
@@ -93,7 +83,6 @@ public extension ColorSlider where Source == ColorSpectrum, Preview == ColorSlid
         value: Binding<V>,
         in bounds: ClosedRange<V> = 0...1,
         selection: Binding<Color>? = nil,
-        label: LocalizedStringKey = "Color Slider",
         axis: Axis = .horizontal,
         gamut: ColorSliderGamut = .displayP3,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
@@ -102,7 +91,6 @@ public extension ColorSlider where Source == ColorSpectrum, Preview == ColorSlid
             value: Self.normalizedBinding(for: value, in: bounds),
             selection: selection,
             provider: ColorSpectrum.hsb(gamut: gamut),
-            label: label,
             axis: axis,
             onEditingChanged: onEditingChanged,
             previewBuilder: nil

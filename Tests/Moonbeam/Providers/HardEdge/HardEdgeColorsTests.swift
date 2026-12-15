@@ -104,7 +104,7 @@ import SwiftUI
         let implicitValue = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
             colorName: implicitSpectrum.accessibilityColorName(at: secondStop),
-            colorCount: 6,
+            discreteColorCount: 6,
             positionVisibility: .automatic,
             formatter: nil
         )
@@ -113,7 +113,7 @@ import SwiftUI
         let explicitValue = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
             colorName: explicit.accessibilityColorName(at: secondStop),
-            colorCount: 6,
+            discreteColorCount: 6,
             positionVisibility: .visible,
             formatter: nil
         )
@@ -122,7 +122,7 @@ import SwiftUI
         let boundaryEndValue = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: 1.0,
             colorName: nil,
-            colorCount: 6,
+            discreteColorCount: 6,
             positionVisibility: .automatic,
             formatter: nil
         )
@@ -131,7 +131,7 @@ import SwiftUI
         let hiddenImplicit = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
             colorName: implicitSpectrum.accessibilityColorName(at: secondStop),
-            colorCount: 6,
+            discreteColorCount: 6,
             positionVisibility: .hidden,
             formatter: nil
         )
@@ -140,7 +140,7 @@ import SwiftUI
         let hiddenExplicit = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
             colorName: nil,
-            colorCount: 6,
+            discreteColorCount: 6,
             positionVisibility: .hidden,
             formatter: nil
         )
@@ -149,7 +149,7 @@ import SwiftUI
         let customFormatted = ColorSlider<HardEdgeColors, ColorSliderPreview>.formattedAccessibilityValue(
             value: secondStop,
             colorName: implicitSpectrum.accessibilityColorName(at: secondStop),
-            colorCount: 6,
+            discreteColorCount: 6,
             positionVisibility: .automatic,
             formatter: { value, name in "\(name ?? "unknown") @ \(Int((value * 100).rounded()))" }
         )
@@ -158,7 +158,7 @@ import SwiftUI
         let continuousValue = ColorSlider<ColorSpectrum, ColorSliderPreview>.formattedAccessibilityValue(
             value: 0.5,
             colorName: nil,
-            colorCount: 0,
+            discreteColorCount: 0,
             positionVisibility: .automatic,
             formatter: nil
         )
