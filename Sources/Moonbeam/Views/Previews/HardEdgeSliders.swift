@@ -2,7 +2,7 @@
 import SwiftUI
 
 #Preview("Horizontal explicit hard-edge slider") {
-   let provider = HardEdgeColors(colors: [.green, .yellow, .orange, .red, .purple, .blue])
+    let provider = HardEdgeColors(colors: [.green, .yellow, .orange, .red, .purple, .blue])
 
     PreviewContainer { selection, progress in
         ColorSlider(
@@ -14,7 +14,7 @@ import SwiftUI
 }
 
 #Preview("Horizontal explicit hard-edge slider with custom outline and tap-to-seek") {
-   let provider = HardEdgeColors(colors: [.green, .yellow, .orange, .red, .purple, .blue])
+    let provider = HardEdgeColors(colors: [.green, .yellow, .orange, .red, .purple, .blue])
 
     PreviewContainer { selection, progress in
         ColorSlider(
@@ -28,7 +28,7 @@ import SwiftUI
 }
 
 #Preview("Vertical explicit hard-edge slider") {
-   let provider = HardEdgeColors(colors: [.green, .yellow, .orange, .red, .purple, .blue])
+    let provider = HardEdgeColors(colors: [.green, .yellow, .orange, .red, .purple, .blue])
 
     PreviewContainer { selection, progress in
         ColorSlider(
@@ -40,7 +40,7 @@ import SwiftUI
 }
 
 #Preview("Horizontal hard-edge HSB spectrum slider with bend sections") {
-   let provider = ColorSpectrum.hsb(
+    let provider = ColorSpectrum.hsb(
         saturationBends: [
             .twoWay(startHue: 120.0 / 360, endHue: 240.0 / 360, target: 0.3)
         ],

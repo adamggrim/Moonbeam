@@ -226,7 +226,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
                     dimensions: dimensions
                 )
             )
-                }
+        }
         return nil
     }
 

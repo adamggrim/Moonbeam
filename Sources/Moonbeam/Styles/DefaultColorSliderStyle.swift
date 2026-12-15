@@ -42,7 +42,7 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
     ///
     /// Customize individual components by chaining fluent modifiers such as
     /// `.thumbShape(_:)`, `.thumbFill(_:)` or `.previewShadow(_:)`.
-        nonisolated public init() {
+    nonisolated public init() {
         self.trackShape = nil
         self.trackStroke = nil
         self.trackShadow = nil
