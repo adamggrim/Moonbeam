@@ -43,12 +43,12 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
         let shaderColors: [Color]
         if colors.isEmpty {
             MoonbeamTelemetry.reportNonFatalError(
-                "ColorGradient requires at least two colors. Falling back to a clear track."
+                "ColorGradient requires at least 2 colors. Falling back to a clear track."
             )
             shaderColors = [.clear, .clear]
         } else if colors.count == 1 {
             MoonbeamTelemetry.reportNonFatalError(
-                "ColorGradient requires at least two colors. Duplicating the single color to render a solid track."
+                "ColorGradient requires at least 2 colors. Duplicating the single color to render a solid track."
             )
             shaderColors = [colors[0], colors[0]]
         } else {
