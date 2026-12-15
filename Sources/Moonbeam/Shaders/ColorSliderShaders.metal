@@ -209,22 +209,22 @@ float calculateBend(
         float bendType = bendsData[bendIndex].data0.x;
         float startHue = bendsData[bendIndex].data0.y;
         float endHue = bendsData[bendIndex].data0.z;
-        float targetValue = bendsData[bendIndex].data0.w;
-        float hueCount = bendsData[bendIndex].data1.x;
+        float target = bendsData[bendIndex].data0.w;
+        float hueSpan = bendsData[bendIndex].data1.x;
 
         float minBendHue = min(startHue, endHue);
         float maxBendHue = max(startHue, endHue);
 
         if (currentHue >= minBendHue && currentHue <= maxBendHue) {
-            float valueDifference = defaultValue - targetValue;
+            float valueDifference = defaultValue - target;
             float entryHue = isReversedSpectrum ? maxBendHue : minBendHue;
             float hueOffset = abs(currentHue - entryHue);
-            float normalizedPosition = clamp((hueCount != 0.0f) ? (hueOffset / hueCount) : 0.0f, 0.0f, 1.0f);
+            float normalizedPosition = clamp((hueSpan != 0.0f) ? (hueOffset / hueSpan) : 0.0f, 0.0f, 1.0f);
 
-            if (bendType == float(BendTypeOneWay)) { // One-way bend
+            if (bendType == float(MoonbeamBendTypeOneWay)) { // One-way bend
                 if (abs(entryHue - minimumHue) < hueComparisonTolerance) {
                     float easeOut = normalizedPosition * (1.0f + normalizedPosition * (1.0f - normalizedPosition));
-                    return targetValue + (valueDifference * easeOut);
+                    return target + (valueDifference * easeOut);
                 } else {
                     float easeIn = normalizedPosition * normalizedPosition * (2.0f - normalizedPosition);
                     return defaultValue - (valueDifference * easeIn);
@@ -233,7 +233,7 @@ float calculateBend(
                 float u = clamp(1.0f - abs(normalizedPosition * 2.0f - 1.0f), 0.0f, 1.0f);
                 float peakSlope = 0.0f;
                 if (colorSpaceFlag == ColorSpaceHSB && valueDifference > hueComparisonTolerance) {
-                    float idealSlope = (1.5f * hueCount * targetValue) / valueDifference;
+                    float idealSlope = (1.5f * hueSpan * target) / valueDifference;
                     peakSlope = clamp(idealSlope, 0.0f, 2.0f);
                 }
                 float hermiteProgress = u * u * ((3.0f - peakSlope) - (2.0f - peakSlope) * u);
@@ -265,7 +265,7 @@ inline float2 calculateMonochromeFade(
     float finalBrightness = isWhiteSection == 1.0 ? baseBrightness : fadeFactor * baseBrightness;
 
     for (uint bendIndex = 0; bendIndex < saturationBendsCount; bendIndex++) {
-        if (saturationBendsData[bendIndex].data0.x != float(BendTypeOneWay)) { continue; }
+        if (saturationBendsData[bendIndex].data0.x != float(MoonbeamBendTypeOneWay)) { continue; }
         float startHue = saturationBendsData[bendIndex].data0.y;
         float endHue = saturationBendsData[bendIndex].data0.z;
         float leadingEdge = isReversedSpectrum ? max(startHue, endHue) : min(startHue, endHue);
@@ -280,7 +280,7 @@ inline float2 calculateMonochromeFade(
     }
 
     for (uint bendIndex = 0; bendIndex < brightnessBendsCount; bendIndex++) {
-        if (brightnessBendsData[bendIndex].data0.x != float(BendTypeOneWay)) { continue; }
+        if (brightnessBendsData[bendIndex].data0.x != float(MoonbeamBendTypeOneWay)) { continue; }
         float startHue = brightnessBendsData[bendIndex].data0.y;
         float endHue = brightnessBendsData[bendIndex].data0.z;
         float leadingEdge = isReversedSpectrum ? max(startHue, endHue) : min(startHue, endHue);

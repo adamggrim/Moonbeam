@@ -84,7 +84,7 @@ extension ShaderBend {
     init(bend: ColorSpectrum.BendSection) {
         self.init()
         let bendType: Float = switch bend.kind {
-        case .oneWay: Float(BendTypeOneWay.rawValue)
+        case .oneWay: Float(MoonbeamBendTypeOneWay.rawValue)
         case .twoWay: Float(MoonbeamBendTypeTwoWay.rawValue)
         }
         self.data0 = simd_float4(

@@ -21,7 +21,7 @@ typedef simd_float4 mb_float4;
 /// - w: Target value (saturation, brightness, chroma or lightness)
 ///
 /// Mapping for `data1`:
-/// - x: Hue count (difference between start and end hues)
+/// - x: Hue span (difference between start and end hues)
 /// - y: Unused padding to force 16-byte GPU memory alignment
 /// - z: Unused padding to force 16-byte GPU memory alignment
 /// - w: Unused padding to force 16-byte GPU memory alignment
@@ -47,11 +47,11 @@ typedef enum {
 } ColorGamutFlag;
 
 /// Defines the bend type of a bend section.
-/// - `BendTypeOneWay`: Transitions from a default value to a target.
+/// - `MoonbeamBendTypeOneWay`: Transitions from a default value to a target.
 /// - `MoonbeamBendTypeTwoWay`: Transitions from a default value to a target
 ///   and smoothly returns to the default.
 typedef enum {
-    BendTypeOneWay = 1,
+    MoonbeamBendTypeOneWay = 1,
     MoonbeamBendTypeTwoWay = 2
 } MoonbeamBendType;
 
