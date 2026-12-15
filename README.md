@@ -300,7 +300,7 @@ Apply these SwiftUI environment modifiers to a single `ColorSlider` or its paren
 
 ## Accessibility
 
-Moonbeam features built-in VoiceOver and keyboard support. Sliders announce their current percentage and (for `ColorSpectrum` providers) a descriptive color name (e.g., `"dark blue, 45%"`).
+Moonbeam features built-in VoiceOver support. Sliders announce their current position (percentage for continuous sliders; one-based index for hard-edge sliders) and, for spectrum providers, a descriptive color name (e.g., `"dark blue, 45%"`; `"orange, 2 of 6"`).
 
 Replace the default `"Color Slider"` label with SwiftUI's `.accessibilityLabel(_:)`, adjust the VoiceOver increment with `.colorSliderAccessibilityStep(_:)`, hide positions with `.colorSliderAccessibilityPositionVisibility(.hidden)` or supply custom descriptions with `.colorSliderAccessibilityFormatter(_:)`.
 
