@@ -22,7 +22,7 @@ internal func validateBends(
     for bend in bends {
         guard bend.startHue.isFinite, bend.endHue.isFinite, bend.target.isFinite else {
             MoonbeamTelemetry.reportNonFatalError(
-                "Moonbeam: \(name) contains a bend section with non-finite values. Ignoring invalid bend."
+                "\(name) contains a bend section with non-finite values. Ignoring invalid bend."
             )
             continue
         }
@@ -38,7 +38,7 @@ internal func validateBends(
             validBends.append(bend)
         } else {
             MoonbeamTelemetry.reportNonFatalError(
-                "Moonbeam: \(name) contains overlapping bend sections. Bend sections after the first will not appear."
+                "\(name) contains overlapping bend sections. Bend sections after the first will not appear."
             )
         }
     }
@@ -60,8 +60,7 @@ internal func validateMonochromeSections(
 
     if totalFraction > 1.0 {
         MoonbeamTelemetry.reportNonFatalError(
-            "Moonbeam: \(name) monochrome sections total fraction (\(totalFraction)) exceeds 1.0. Sections scaled to "
-            + "fit."
+            "\(name) monochrome sections total fraction (\(totalFraction)) exceeds 1.0. Sections scaled to fit."
         )
         let scale = 1.0 / totalFraction
 

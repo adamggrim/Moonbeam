@@ -135,6 +135,10 @@ import Testing
             )
         }
         #expect(overflowingMonochrome.contains("HSB Monochrome"))
+
+        for message in [emptyGradient, singleGradient, invalidHardEdge, overlappingBends, overflowingMonochrome] {
+            #expect(!message.hasPrefix("Moonbeam:"))
+        }
     }
 
     private func captureTelemetry(

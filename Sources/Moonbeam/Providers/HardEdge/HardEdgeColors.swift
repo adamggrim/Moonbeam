@@ -78,7 +78,7 @@ public extension ColorSliderProvider {
     ) -> HardEdgeColors {
         guard steps > 1 else {
             MoonbeamTelemetry.reportNonFatalError(
-                "Moonbeam: hardEdge(into:) requires at least 2 steps (received \(steps)). Returning an empty color array."
+                "hardEdge(into:) requires at least 2 steps (received \(steps)). Returning an empty color array."
             )
             return HardEdgeColors(colors: [])
         }
