@@ -78,7 +78,7 @@ public extension DefaultColorSliderStyle {
     /// Sets the stroke applied to the slider track.
     func trackStroke(
         _ style: some ShapeStyle,
-        lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
+        lineWidth: CGFloat? = nil
     ) -> Self {
         setting(\.trackStroke, to: Stroke(style, lineWidth: lineWidth))
     }
@@ -116,7 +116,7 @@ public extension DefaultColorSliderStyle {
     /// Sets the stroke applied to the draggable thumb.
     func thumbStroke(
         _ style: some ShapeStyle,
-        lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
+        lineWidth: CGFloat? = nil
     ) -> Self {
         setting(\.thumbStroke, to: Stroke(style, lineWidth: lineWidth))
     }
@@ -154,7 +154,7 @@ public extension DefaultColorSliderStyle {
     /// Sets the stroke applied to the floating color preview.
     func previewStroke(
         _ style: some ShapeStyle,
-        lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
+        lineWidth: CGFloat? = nil
     ) -> Self {
         setting(\.previewStroke, to: Stroke(style, lineWidth: lineWidth))
     }

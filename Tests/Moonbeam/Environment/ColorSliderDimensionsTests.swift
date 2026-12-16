@@ -6,10 +6,11 @@ import SwiftUI
     @Test("Dimension resolution falls back to default control size metrics")
     func fallbackToControlSize() {
         let dimensions = ColorSliderDimensions()
+        let expectedThickness = ColorSliderDefaults.trackThickness(for: .regular)
         let resolvedThickness = dimensions.resolvedTrackThickness(for: .regular)
-        #expect(resolvedThickness == 24.0)
+        #expect(resolvedThickness == expectedThickness)
         let resolvedThumbLength = dimensions.resolvedThumbLength(for: .regular)
-        #expect(resolvedThumbLength == 48.0)
+        #expect(resolvedThumbLength == expectedThickness * 2.0)
     }
 
     @Test("Explicit dimensions successfully override control size fallbacks")

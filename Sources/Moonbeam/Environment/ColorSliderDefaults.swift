@@ -1,9 +1,19 @@
 import SwiftUI
 
-/// Global default metrics for color sliders.
-public enum ColorSliderDefaults {
+/// Internal default metrics for color sliders.
+internal enum ColorSliderDefaults {
     /// Returns the default track thickness for a given control size.
-    public static func trackThickness(for controlSize: ControlSize) -> CGFloat {
+    internal static func trackThickness(for controlSize: ControlSize) -> CGFloat {
+#if os(macOS)
+        switch controlSize {
+        case .mini: return 8.0
+        case .small: return 12.0
+        case .regular: return 16.0
+        case .large: return 22.0
+        case .extraLarge: return 28.0
+        @unknown default: return 16.0
+        }
+#else
         switch controlSize {
         case .mini: return 12.0
         case .small: return 16.0
@@ -12,11 +22,22 @@ public enum ColorSliderDefaults {
         case .extraLarge: return 40.0
         @unknown default: return 24.0
         }
+#endif
     }
 
     /// Returns the default floating color preview size for a given control
     /// size.
-    public static func previewSize(for controlSize: ControlSize) -> CGFloat {
+    internal static func previewSize(for controlSize: ControlSize) -> CGFloat {
+#if os(macOS)
+        switch controlSize {
+        case .mini: return 24.0
+        case .small: return 32.0
+        case .regular: return 44.0
+        case .large: return 56.0
+        case .extraLarge: return 72.0
+        @unknown default: return 44.0
+        }
+#else
         switch controlSize {
         case .mini: return 32.0
         case .small: return 44.0
@@ -25,11 +46,22 @@ public enum ColorSliderDefaults {
         case .extraLarge: return 100.0
         @unknown default: return 60.0
         }
+#endif
     }
 
     /// Returns the default edge-to-edge spacing between the slider's outer
     /// cross-axis edge and the floating color preview for a given control size.
-    public static func previewSpacing(for controlSize: ControlSize) -> CGFloat {
+    internal static func previewSpacing(for controlSize: ControlSize) -> CGFloat {
+#if os(macOS)
+        switch controlSize {
+        case .mini: return 8.0
+        case .small: return 10.0
+        case .regular: return 12.0
+        case .large: return 16.0
+        case .extraLarge: return 20.0
+        @unknown default: return 12.0
+        }
+#else
         switch controlSize {
         case .mini: return 12.0
         case .small: return 14.0
@@ -38,6 +70,17 @@ public enum ColorSliderDefaults {
         case .extraLarge: return 28.0
         @unknown default: return 16.0
         }
+#endif
+    }
+
+    /// Computes a normalized initial velocity relative to a critically damped
+    /// spring's angular frequency (`2π / duration`). Multipliers above `1.0`
+    /// produce a single overshoot with zero oscillation.
+    private static func singleReboundVelocity(
+        for spring: Spring,
+        multiplier: Double
+    ) -> Double {
+        multiplier * (2.0 * .pi / spring.duration)
     }
 
     /// The multiplier for calculating the corner radius of the floating color
@@ -51,18 +94,24 @@ public enum ColorSliderDefaults {
     internal static let accessibilityStep: Double = 0.05
 
     /// The default line width applied to component strokes.
-    public static let strokeLineWidth: CGFloat = 1.0
+    internal static let strokeLineWidth: CGFloat = 1.0
     /// The default animation used for internal slider transitions.
     internal static let animation: Animation = .snappy(duration: 0.25)
     /// Critically damped spring for settling the thumb.
     internal static let settleSpring = Spring(duration: 0.35, bounce: 0.0)
     /// Baseline normalized initial velocity passed to `settleSpring`.
-    internal static let settleInitialVelocity: Double = 28.0
+    internal static let settleInitialVelocity: Double = singleReboundVelocity(
+        for: settleSpring,
+        multiplier: 1.56
+    )
     /// Critically damped spring for releasing a thumb already compressed
     /// against an outer boundary.
     internal static let boundaryReleaseSpring = Spring(duration: 0.30, bounce: 0.0)
     /// Normalized initial velocity passed to `boundaryReleaseSpring`.
-    internal static let boundaryReleaseInitialVelocity: Double = 42.0
+    internal static let boundaryReleaseInitialVelocity: Double = singleReboundVelocity(
+        for: boundaryReleaseSpring,
+        multiplier: 2.0
+    )
     /// The multiplier applied to the thumb's main-axis thickness to compute
     /// asymptotic maximum displacement past an outer boundary.
     internal static let rubberBandLimitMultiplier: CGFloat = 1.0
@@ -72,7 +121,13 @@ public enum ColorSliderDefaults {
     internal static let rubberBandResistance: CGFloat = 0.55
     /// The asymptotic maximum fraction of the thumb's main-axis length that
     /// compresses against an outer boundary.
-    public static let maximumSquashFraction: CGFloat = 0.16
-    /// The minimum interactive touch target size in points.
-    public static let minimumTouchTarget: CGFloat = 44.0
+    internal static let maximumSquashFraction: CGFloat = 0.16
+    /// The minimum interactive hit target size in points.
+#if os(macOS)
+    internal static let minimumTouchTarget: CGFloat = 20.0
+#elseif os(visionOS)
+    internal static let minimumTouchTarget: CGFloat = 60.0
+#else
+    internal static let minimumTouchTarget: CGFloat = 44.0
+#endif
 }

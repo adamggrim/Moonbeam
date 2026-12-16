@@ -17,14 +17,14 @@ public extension DefaultColorSliderStyle {
         ///
         /// - Parameters:
         ///   - style: The shape style for drawing the stroke.
-        ///   - lineWidth: The width of the stroke, in points. Defaults to
-        ///     `ColorSliderDefaults.strokeLineWidth`.
+        ///   - lineWidth: The width of the stroke, in points. Pass `nil` to use
+        ///     the default stroke width.
         public init<S: ShapeStyle>(
             _ style: S,
-            lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
+            lineWidth: CGFloat? = nil
         ) {
             self.style = AnyShapeStyle(style)
-            self.lineWidth = lineWidth
+            self.lineWidth = lineWidth ?? ColorSliderDefaults.strokeLineWidth
         }
     }
 

@@ -399,7 +399,12 @@ import SwiftUI
             previewPosition: nil,
             previewSpacing: nil
         )
-        #expect(miniDefault.resolvedPreviewOffset == -40.0)
+        let expectedMiniOffset = -(
+            ColorSliderDefaults.trackThickness(for: .mini)
+                + (ColorSliderDefaults.previewSize(for: .mini) / 2.0)
+                + ColorSliderDefaults.previewSpacing(for: .mini)
+        )
+        #expect(miniDefault.resolvedPreviewOffset == expectedMiniOffset)
 
         let customBottom = ColorSliderLayout(
             state: ColorSliderState(),

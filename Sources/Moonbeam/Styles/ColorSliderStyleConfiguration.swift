@@ -114,7 +114,7 @@ public struct ColorSliderStyleConfiguration {
     ///   - mainAxisOffset: The main-axis offset to evaluate. Defaults to
     ///     `thumbMainAxisOffset`.
     ///   - maximumSquash: The asymptotic maximum squash fraction. Defaults to
-    ///     `ColorSliderDefaults.maximumSquashFraction` when `allowsRubberBanding` is
+    ///     the slider's built-in squash fraction when `allowsRubberBanding` is
     ///     enabled, otherwise `0`.
     /// - Returns: The resolved outer boundary clamping and squash geometry.
     public func thumbBoundaryState(

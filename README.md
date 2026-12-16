@@ -315,9 +315,9 @@ Moonbeam/
 └── Sources/
   ├── Moonbeam/
   │ ├── Environment/
-  │ │ ├── ColorSliderDefaults.swift: Global default metrics and constants
+  │ │ ├── ColorSliderDefaults.swift: Internal default metrics and constants
   │ │ ├── ColorSliderDimensions.swift: Layout and geometry dimensions for sliders
-  │ │ ├── ColorSliderViewModifiers.swift: View modifiers for layout, animation and accessibility
+  │ │ ├── ColorSliderViewModifiers.swift: View modifiers for layout, interaction and accessibility
   │ │ └── MoonbeamTelemetry.swift: Lightweight wrapper for telemetry and non-fatal production logging
   │ ├── Providers/
   │ │ ├── Gradient/
