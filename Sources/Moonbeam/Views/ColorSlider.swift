@@ -399,26 +399,21 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
             || layout.liveThumbPosition > bounds.upperBound
     }
 
-    private func settleAnimation(
-        initialVelocity: Double? = nil,
-        allowsOvershoot: Bool = true
-    ) -> Animation? {
+    private func settleAnimation(allowsOvershoot: Bool = true) -> Animation? {
         guard !reduceMotion else { return nil }
-        guard initialVelocity != nil || resolvedAllowsRubberBanding else {
+        guard resolvedAllowsRubberBanding else {
             return ColorSliderDefaults.animation
         }
 
-        guard allowsOvershoot else {
-            return .spring(ColorSliderDefaults.boundaryReleaseSpring)
-        }
-
-        if let initialVelocity {
-            return .interpolatingSpring(
+        return allowsOvershoot
+            ? .interpolatingSpring(
                 ColorSliderDefaults.settleSpring,
-                initialVelocity: initialVelocity
+                initialVelocity: ColorSliderDefaults.settleInitialVelocity
             )
-        }
-        return .spring(ColorSliderDefaults.settleSpring)
+            : .interpolatingSpring(
+                ColorSliderDefaults.boundaryReleaseSpring,
+                initialVelocity: ColorSliderDefaults.boundaryReleaseInitialVelocity
+            )
     }
 
     private func mainAxisTranslation(
@@ -451,30 +446,10 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
 
     /// Finalizes the active drag gesture and animates the thumb to its resting
     /// position.
-    private func onDragEnded(_ dragValue: DragGesture.Value, layout: ColorSliderLayout) {
+    private func onDragEnded(_: DragGesture.Value, layout: ColorSliderLayout) {
         let targetValue = resolvedTargetValue(for: value, layout: layout)
         let allowsOvershoot = !isOutOfBounds(in: layout)
-
-        let normalizedVelocity: Double? = {
-            guard !reduceMotion, allowsOvershoot else { return nil }
-
-            let horizontalVelocity = layout.layoutDirection == .rightToLeft
-                ? -dragValue.velocity.width
-                : dragValue.velocity.width
-            let axisVelocity = axis == .horizontal ? horizontalVelocity : -dragValue.velocity.height
-
-            let targetThumbPosition = layout.thumbPosition(for: targetValue)
-            let distancePoints = targetThumbPosition - layout.liveThumbPosition
-            guard abs(distancePoints) >= 1.0 else { return nil }
-
-            let maxVelocity = ColorSliderDefaults.maxReleaseInitialVelocity
-            return max(-maxVelocity, min(maxVelocity, Double(axisVelocity / distancePoints)))
-        }()
-
-        let releaseAnimation = settleAnimation(
-            initialVelocity: normalizedVelocity,
-            allowsOvershoot: allowsOvershoot
-        )
+        let releaseAnimation = settleAnimation(allowsOvershoot: allowsOvershoot)
 
         withAnimation(releaseAnimation) {
             sliderState.finalizeDrag()
