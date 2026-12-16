@@ -22,8 +22,8 @@ import SwiftUI
             provider: provider,
             axis: .horizontal
         )
-        .colorSliderThumbStyle(.colorOutline(lineWidth: 3, padding: 4))
-        .colorSliderAllowsTapToSeek()
+        .colorSliderThumb(style: .colorOutline(lineWidth: 3, padding: 4))
+        .colorSliderInteraction(allowsTapToSeek: true)
     }
 }
 

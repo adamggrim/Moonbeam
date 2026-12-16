@@ -74,7 +74,7 @@ public extension View {
     ///   - length: The length of the slider track along the main axis.
     ///   - thickness: The thickness of the slider track along the cross axis.
     ///   - cornerRadius: The corner radius of the slider track.
-    func colorSliderTrackDimensions(
+    func colorSliderTrack(
         length: CGFloat? = nil,
         thickness: CGFloat? = nil,
         cornerRadius: CGFloat? = nil
@@ -88,35 +88,56 @@ public extension View {
         }
     }
 
-    /// Customizes the dimensions of the draggable slider thumb.
+    /// Customizes the visibility, style, dimensions and drag scale of the
+    /// draggable slider thumb.
     ///
     /// Only non-`nil` parameters override values inherited from ancestor views.
     ///
     /// - Parameters:
+    ///   - visibility: The visibility of the draggable thumb. Passing `.hidden`
+    ///     omits the thumb and enables track scrubbing by default.
+    ///   - style: The visual style of the draggable thumb. Defaults to
+    ///     `.colorOutline()` for hard-edge sliders and `.standard` for
+    ///     continuous sliders.
     ///   - thickness: The thickness of the thumb along the main axis.
     ///   - length: The length of the thumb along the cross axis.
-    func colorSliderThumbDimensions(
+    ///   - dragScale: The scale applied to the thumb during an active drag.
+    func colorSliderThumb(
+        _ visibility: Visibility? = nil,
+        style: ColorSliderThumbStyle? = nil,
         thickness: CGFloat? = nil,
-        length: CGFloat? = nil
+        length: CGFloat? = nil,
+        dragScale: CGFloat? = nil
     ) -> some View {
-        transformEnvironment(\.colorSliderDimensions) { dimensions in
-            dimensions.merge(
-                thumbThickness: thickness,
-                thumbLength: length
-            )
-        }
+        self
+            .transformEnvironment(\.colorSliderThumbVisibility) {
+                if let visibility { $0 = visibility }
+            }
+            .transformEnvironment(\.colorSliderThumbStyle) {
+                if let style { $0 = style }
+            }
+            .transformEnvironment(\.colorSliderDimensions) { dimensions in
+                dimensions.merge(
+                    thumbThickness: thickness,
+                    thumbLength: length
+                )
+            }
+            .transformEnvironment(\.colorSliderThumbDragScale) {
+                if let dragScale { $0 = dragScale }
+            }
     }
 
     /// Customizes the spacing and corner radius of individual segments on
     /// hard-edge sliders.
     ///
     /// Spacing is subtracted from the discrete color blocks so the slider's
-    /// total track length remains unchanged.
+    /// total track length remains unchanged. Only non-`nil` parameters override
+    /// values inherited from ancestor views.
     ///
     /// - Parameters:
     ///   - spacing: The gap between adjacent discrete color segments.
     ///   - cornerRadius: The continuous corner radius of each discrete segment.
-    func colorSliderSegmentDimensions(
+    func colorSliderSegments(
         spacing: CGFloat? = nil,
         cornerRadius: CGFloat? = nil
     ) -> some View {
@@ -128,118 +149,113 @@ public extension View {
         }
     }
 
-    /// Sets the scale applied to the thumb during an active drag interaction.
-    func colorSliderThumbDragScale(_ scale: CGFloat) -> some View {
-        environment(\.colorSliderThumbDragScale, scale)
-    }
-
-    /// Sets the width and height of the floating color preview.
-    func colorSliderPreviewSize(_ size: CGFloat) -> some View {
-        transformEnvironment(\.colorSliderDimensions) { dimensions in
-            dimensions.merge(previewSize: size)
-        }
-    }
-
-    /// Sets the scale of the floating color preview when it is hidden.
-    func colorSliderPreviewHiddenScale(_ scale: CGFloat) -> some View {
-        environment(\.colorSliderPreviewHiddenScale, scale)
-    }
-
-    /// Customizes the minimum distance to drag the thumb before the slider
-    /// recognizes the drag. Defaults to 0.
-    func colorSliderDragMinimumDistance(_ distance: CGFloat) -> some View {
-        environment(\.colorSliderDragMinimumDistance, distance)
-    }
-
-    /// Customizes the step percentage used when adjusting the slider via
-    /// VoiceOver or keyboard arrow keys.
-    func colorSliderAccessibilityStep(_ step: Double) -> some View {
-        environment(\.colorSliderAccessibilityStep, step)
-    }
-
-    /// Customizes the position and optional spacing of the floating color
-    /// preview.
+    /// Customizes the visibility, placement, spacing, size and hidden scale of
+    /// the floating color preview.
     ///
-    /// When `spacing` is `nil`, preserves any spacing inherited from an
-    /// ancestor view.
-    func colorSliderPreviewPosition(_ position: ColorSliderPreviewPosition, spacing: CGFloat? = nil) -> some View {
+    /// Only non-`nil` parameters override values inherited from ancestor views.
+    ///
+    /// - Parameters:
+    ///   - visibility: The visibility of the floating color preview.
+    ///   - position: The placement of the floating color preview relative to
+    ///     the slider.
+    ///   - spacing: The gap between the slider's outer edge and the preview.
+    ///   - size: The width and height of the floating color preview.
+    ///   - hiddenScale: The scale of the floating color preview when hidden.
+    func colorSliderPreview(
+        _ visibility: Visibility? = nil,
+        at position: ColorSliderPreviewPosition? = nil,
+        spacing: CGFloat? = nil,
+        size: CGFloat? = nil,
+        hiddenScale: CGFloat? = nil
+    ) -> some View {
         self
-            .environment(\.colorSliderPreviewPosition, position)
-            .transformEnvironment(\.colorSliderPreviewSpacing) { currentSpacing in
-                if let spacing {
-                    currentSpacing = spacing
-                }
+            .transformEnvironment(\.colorSliderPreviewVisibility) {
+                if let visibility { $0 = visibility }
+            }
+            .transformEnvironment(\.colorSliderPreviewPosition) {
+                if let position { $0 = position }
+            }
+            .transformEnvironment(\.colorSliderPreviewSpacing) {
+                if let spacing { $0 = spacing }
+            }
+            .transformEnvironment(\.colorSliderDimensions) { dimensions in
+                dimensions.merge(previewSize: size)
+            }
+            .transformEnvironment(\.colorSliderPreviewHiddenScale) {
+                if let hiddenScale { $0 = hiddenScale }
             }
     }
 
-    /// Sets the visibility of the floating color preview.
-    func colorSliderPreviewVisibility(_ visibility: Visibility) -> some View {
-        environment(\.colorSliderPreviewVisibility, visibility)
-    }
-
-    /// Sets whether the slider announces its percentage or discrete position
-    /// in VoiceOver.
-    func colorSliderAccessibilityPositionVisibility(_ visibility: Visibility) -> some View {
-        environment(\.colorSliderAccessibilityPositionVisibility, visibility)
-    }
-
-    /// Sets a custom VoiceOver formatter to override default descriptions.
-    func colorSliderAccessibilityValueFormatter(_ formatter: @escaping @Sendable (Double, String?) -> String) -> some View {
-        environment(\.colorSliderAccessibilityValueFormatter, formatter)
-    }
-
-    /// Sets the visual style of the draggable thumb.
+    /// Customizes gesture and snapping behavior for the color slider.
     ///
-    /// Defaults to `.colorOutline()` for hard-edge sliders and `.standard` for
-    /// continuous sliders. Selecting `.colorOutline` on a hard-edge track
-    /// enables discrete color snapping and boundary rubber banding by default.
-    func colorSliderThumbStyle(_ style: ColorSliderThumbStyle) -> some View {
-        environment(\.colorSliderThumbStyle, style)
+    /// Only non-`nil` parameters override values inherited from ancestor views.
+    ///
+    /// - Parameters:
+    ///   - snapsToColor: Whether discrete sliders snap to the center of the
+    ///     nearest color block when a drag or tap ends. Defaults to `true` for
+    ///     `.colorOutline` hard-edge sliders and `false` otherwise.
+    ///   - allowsRubberBanding: Whether dragging past the track bounds applies
+    ///     asymptotic rubber banding. Defaults to `true` for visible
+    ///     `.colorOutline` hard-edge sliders and `false` otherwise.
+    ///   - allowsTapToSeek: Whether tapping directly on the track jumps to that
+    ///     position. Defaults to `true` for hard-edge sliders and `false`
+    ///     otherwise.
+    ///   - allowsTrackScrubbing: Whether touching down and dragging anywhere on
+    ///     the track scrubs continuously. Defaults to `true` when
+    ///     `.colorSliderThumb(.hidden)` is applied and `false` otherwise.
+    ///   - minimumDragDistance: The minimum distance to drag before the slider
+    ///     recognizes the gesture. Defaults to `0`.
+    func colorSliderInteraction(
+        snapsToColor: Bool? = nil,
+        allowsRubberBanding: Bool? = nil,
+        allowsTapToSeek: Bool? = nil,
+        allowsTrackScrubbing: Bool? = nil,
+        minimumDragDistance: CGFloat? = nil
+    ) -> some View {
+        self
+            .transformEnvironment(\.colorSliderSnapsToColor) {
+                if let snapsToColor { $0 = snapsToColor }
+            }
+            .transformEnvironment(\.colorSliderAllowsRubberBanding) {
+                if let allowsRubberBanding { $0 = allowsRubberBanding }
+            }
+            .transformEnvironment(\.colorSliderAllowsTapToSeek) {
+                if let allowsTapToSeek { $0 = allowsTapToSeek }
+            }
+            .transformEnvironment(\.colorSliderAllowsTrackScrubbing) {
+                if let allowsTrackScrubbing { $0 = allowsTrackScrubbing }
+            }
+            .transformEnvironment(\.colorSliderDragMinimumDistance) {
+                if let minimumDragDistance { $0 = minimumDragDistance }
+            }
     }
 
-    /// Sets the visibility of the draggable thumb.
+    /// Customizes VoiceOver and keyboard accessibility behavior for the color
+    /// slider.
     ///
-    /// Passing `.hidden` omits the thumb and enables track scrubbing by
-    /// default.
-    func colorSliderThumbVisibility(_ visibility: Visibility) -> some View {
-        environment(\.colorSliderThumbVisibility, visibility)
-    }
-
-    /// Determines whether the slider automatically snaps to the center of the
-    /// nearest discrete color block when a drag or tap ends.
+    /// Only non-`nil` parameters override values inherited from ancestor views.
     ///
-    /// Applies only to discrete color providers such as `HardEdgeColors`.
-    /// Defaults to `true` for `.colorOutline` thumbs and `false` for
-    /// `.standard` thumbs.
-    func colorSliderSnapsToColor(_ snaps: Bool = true) -> some View {
-        environment(\.colorSliderSnapsToColor, snaps)
-    }
-
-    /// Determines whether dragging past the start or end of the slider track
-    /// applies asymptotic rubber banding.
-    ///
-    /// Defaults to `true` for `.colorOutline` hard-edge sliders where the thumb
-    /// is visible, and `false` otherwise.
-    func colorSliderAllowsRubberBanding(_ allowed: Bool = true) -> some View {
-        environment(\.colorSliderAllowsRubberBanding, allowed)
-    }
-
-    /// Determines whether tapping directly on the slider track jumps to that
-    /// position.
-    ///
-    /// Respects discrete color snapping and animation settings when enabled.
-    /// Defaults to `true` for hard-edge sliders and `false` otherwise.
-    func colorSliderAllowsTapToSeek(_ allowed: Bool = true) -> some View {
-        environment(\.colorSliderAllowsTapToSeek, allowed)
-    }
-
-    /// Determines whether touching down and dragging anywhere on the slider
-    /// track immediately jumps to that position, opens the floating color
-    /// preview and scrubs continuously until release.
-    ///
-    /// Defaults to `true` when `.colorSliderThumbVisibility(.hidden)` is
-    /// applied and `false` otherwise.
-    func colorSliderAllowsTrackScrubbing(_ allowed: Bool = true) -> some View {
-        environment(\.colorSliderAllowsTrackScrubbing, allowed)
+    /// - Parameters:
+    ///   - step: The normalized step used for VoiceOver and keyboard arrow key
+    ///     adjustments.
+    ///   - positionVisibility: Whether VoiceOver announces the slider's
+    ///     percentage or discrete position.
+    ///   - valueFormatter: A custom VoiceOver formatter overriding default
+    ///     value descriptions.
+    func colorSliderAccessibility(
+        step: Double? = nil,
+        positionVisibility: Visibility? = nil,
+        valueFormatter: (@Sendable (Double, String?) -> String)? = nil
+    ) -> some View {
+        self
+            .transformEnvironment(\.colorSliderAccessibilityStep) {
+                if let step { $0 = step }
+            }
+            .transformEnvironment(\.colorSliderAccessibilityPositionVisibility) {
+                if let positionVisibility { $0 = positionVisibility }
+            }
+            .transformEnvironment(\.colorSliderAccessibilityValueFormatter) {
+                if let valueFormatter { $0 = valueFormatter }
+            }
     }
 }

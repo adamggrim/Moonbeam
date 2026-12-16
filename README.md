@@ -252,19 +252,19 @@ var body: some View {
 }
 ```
 
-To hide the floating color preview, apply `.colorSliderPreviewVisibility(.hidden)`:
+To hide the floating color preview, apply `.colorSliderPreview(.hidden)`:
 
 ```swift
 ColorSlider(
     value: $progress,
     provider: provider
 )
-.colorSliderPreviewVisibility(.hidden)
+.colorSliderPreview(.hidden)
 ```
 
 ### Thumbless sliders
 
-Apply `.colorSliderThumbVisibility(.hidden)` for a track where touching down at a color on the track opens the floating color preview:
+Apply `.colorSliderThumb(.hidden)` for a track where touching down at a color on the track opens the floating color preview:
 
 ```swift
 ColorSlider(
@@ -272,37 +272,26 @@ ColorSlider(
     provider: provider,
     axis: .vertical
 )
-.colorSliderThumbVisibility(.hidden)
-.colorSliderTrackDimensions(length: 260, thickness: 12)
+.colorSliderThumb(.hidden)
+.colorSliderTrack(length: 260, thickness: 12)
 ```
 
 ### Environment modifiers
 
-Apply these SwiftUI environment modifiers to a single `ColorSlider` or its parent view:
+Apply these SwiftUI environment modifiers to a single `ColorSlider` or its parent view. All parameters are optional and default to `nil`, preserving values inherited from ancestor views:
 
-- `.colorSliderTrackDimensions(length:thickness:cornerRadius:)`
-- `.colorSliderThumbDimensions(thickness:length:)`
-- `.colorSliderThumbDragScale(_:)`
-- `.colorSliderThumbStyle(_:)` *(defaults to `.colorOutline()` for hard-edge sliders, otherwise `.standard`)*
-- `.colorSliderThumbVisibility(_:)`
-- `.colorSliderSnapsToColor(_:)` *(defaults to `true` for `.colorOutline` hard-edge sliders)*
-- `.colorSliderAllowsRubberBanding(_:)` *(defaults to `true` for visible `.colorOutline` hard-edge sliders, otherwise `false`)*
-- `.colorSliderAllowsTapToSeek(_:)` *(defaults to `true` for hard-edge sliders, otherwise `false`)*
-- `.colorSliderAllowsTrackScrubbing(_:)` *(defaults to `true` when thumb visibility is `.hidden`, otherwise `false`)*
-- `.colorSliderPreviewSize(_:)`
-- `.colorSliderPreviewHiddenScale(_:)`
-- `.colorSliderPreviewPosition(_:spacing:)`
-- `.colorSliderPreviewVisibility(_:)`
-- `.colorSliderDragMinimumDistance(_:)`
-- `.colorSliderAccessibilityStep(_:)`
-- `.colorSliderAccessibilityPositionVisibility(_:)`
-- `.colorSliderAccessibilityValueFormatter(_:)`
+- `.colorSliderTrack(length:thickness:cornerRadius:)`
+- `.colorSliderThumb(_:style:thickness:length:dragScale:)` *(style defaults to `.colorOutline()` for hard-edge sliders, otherwise `.standard`)*
+- `.colorSliderSegments(spacing:cornerRadius:)`
+- `.colorSliderPreview(_:at:spacing:size:hiddenScale:)`
+- `.colorSliderInteraction(snapsToColor:allowsRubberBanding:allowsTapToSeek:allowsTrackScrubbing:minimumDragDistance:)`
+- `.colorSliderAccessibility(step:positionVisibility:valueFormatter:)`
 
 ## Accessibility
 
 Moonbeam features built-in VoiceOver support. Sliders announce their current position (percentage for continuous sliders; one-based index for hard-edge sliders) and, for spectrum providers, a descriptive color name (e.g., `"dark blue, 45%"`; `"orange, 2 of 6"`).
 
-Replace the default `"Color Slider"` label with SwiftUI's `.accessibilityLabel(_:)`, adjust the VoiceOver increment with `.colorSliderAccessibilityStep(_:)`, hide positions with `.colorSliderAccessibilityPositionVisibility(.hidden)` or supply custom descriptions with `.colorSliderAccessibilityValueFormatter(_:)`.
+Replace the default `"Color Slider"` label with SwiftUI's `.accessibilityLabel(_:)`, or customize increments, position visibility and custom descriptions with `.colorSliderAccessibility(step:positionVisibility:valueFormatter:)`.
 
 ### Localization
 

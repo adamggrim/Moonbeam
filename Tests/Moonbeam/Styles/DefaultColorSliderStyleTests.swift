@@ -170,7 +170,7 @@ import SwiftUI
         #expect(conditionalEmptyRendered.bytes.allSatisfy { $0 == 0 })
     }
 
-    @Test("colorSliderPreviewVisibility controls whether configuration.preview is provided to styles")
+    @Test("colorSliderPreview visibility controls whether configuration.preview is provided to styles")
     func previewVisibilityModifierControlsPreview() throws {
         struct PreviewPresenceStyle: ColorSliderStyle {
             func makeBody(configuration: Configuration) -> some View {
@@ -184,9 +184,9 @@ import SwiftUI
 
         func centerPixel(visibility: Visibility) throws -> (r: UInt8, g: UInt8) {
             let view = ColorSlider(value: .constant(0.5))
-                .colorSliderPreviewVisibility(visibility)
+                .colorSliderPreview(visibility)
                 .colorSliderStyle(PreviewPresenceStyle())
-                .colorSliderTrackDimensions(length: 10.0, thickness: 10.0)
+                .colorSliderTrack(length: 10.0, thickness: 10.0)
                 .frame(width: 10.0, height: 10.0)
             let rendered = try renderSRGB(of: view, isOpaque: true)
             let offset = ((rendered.height / 2) * rendered.width + (rendered.width / 2)) * 4
@@ -219,11 +219,9 @@ import SwiftUI
         func previewCenterPixel(visibility: Visibility) throws -> (r: UInt8, a: UInt8) {
             let view = ColorSlider(value: .constant(0.5), provider: provider)
                 .colorSliderStyle(style)
-                .colorSliderTrackDimensions(length: 100.0, thickness: 20.0)
-                .colorSliderThumbDimensions(thickness: 20.0, length: 20.0)
-                .colorSliderPreviewSize(20.0)
-                .colorSliderPreviewPosition(.topLeading, spacing: 10.0)
-                .colorSliderPreviewVisibility(visibility)
+                .colorSliderTrack(length: 100.0, thickness: 20.0)
+                .colorSliderThumb(thickness: 20.0, length: 20.0)
+                .colorSliderPreview(visibility, at: .topLeading, spacing: 10.0, size: 20.0)
                 .padding(40.0)
             let rendered = try renderSRGB(of: view, isOpaque: false)
             let offset = (20 * rendered.width + 90) * 4
@@ -250,9 +248,9 @@ import SwiftUI
 
         func centerPixel(for colorScheme: ColorScheme) throws -> (r: UInt8, b: UInt8) {
             let view = ColorSlider(value: .constant(0.5))
-                .colorSliderPreviewVisibility(.hidden)
+                .colorSliderPreview(.hidden)
                 .colorSliderStyle(SchemeAwareStyle())
-                .colorSliderTrackDimensions(length: 10.0, thickness: 10.0)
+                .colorSliderTrack(length: 10.0, thickness: 10.0)
                 .frame(width: 10.0, height: 10.0)
                 .environment(\.colorScheme, colorScheme)
             let rendered = try renderSRGB(of: view, isOpaque: true)
@@ -301,9 +299,9 @@ import SwiftUI
 
         let view = ColorSlider(value: .constant(0.5))
             .colorSliderStyle(MetricsCheckingStyle())
-            .colorSliderTrackDimensions(length: 120.0, thickness: 20.0)
-            .colorSliderThumbDimensions(thickness: 20.0, length: 40.0)
-            .colorSliderAllowsRubberBanding(true)
+            .colorSliderTrack(length: 120.0, thickness: 20.0)
+            .colorSliderThumb(thickness: 20.0, length: 40.0)
+            .colorSliderInteraction(allowsRubberBanding: true)
             .frame(width: 10.0, height: 10.0)
 
         let rendered = try renderSRGB(of: view, isOpaque: true)

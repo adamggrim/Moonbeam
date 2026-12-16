@@ -101,7 +101,7 @@ import SwiftUI
             axis: .horizontal
         )
         .colorSliderStyle(.automatic.thumbShape(Circle()))
-        .colorSliderThumbDimensions(length: 25)
+        .colorSliderThumb(length: 25)
     }
 }
 
@@ -118,7 +118,7 @@ import SwiftUI
             axis: .vertical
         )
         .colorSliderStyle(.automatic.thumbShape(Circle()))
-        .colorSliderThumbDimensions(length: 25)
+        .colorSliderThumb(length: 25)
     }
 }
 
@@ -147,8 +147,8 @@ import SwiftUI
             provider: spectrum,
             axis: .vertical
         )
-        .colorSliderThumbVisibility(.hidden)
-        .colorSliderTrackDimensions(length: 260, thickness: 12)
+        .colorSliderThumb(.hidden)
+        .colorSliderTrack(length: 260, thickness: 12)
         .colorSliderStyle(.automatic.trackStroke(.white, lineWidth: 2))
     }
 }
