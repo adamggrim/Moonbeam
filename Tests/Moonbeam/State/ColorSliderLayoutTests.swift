@@ -214,7 +214,7 @@ import SwiftUI
         #expect(abs(horizontalMin.previewScaleAnchor.x - (5.0 / 6.0)) < 0.001)
         #expect(horizontalMin.previewScaleAnchor.y == 1.0)
 
-        let vertical = ColorSliderLayout(
+        let verticalLeading = ColorSliderLayout(
             state: ColorSliderState(),
             value: 0.2,
             axis: .vertical,
@@ -224,9 +224,22 @@ import SwiftUI
             previewSpacing: 30.0,
             layoutDirection: .rightToLeft
         )
-        #expect(vertical.thumbOffsetSize == CGSize(width: 0.0, height: -15.0))
-        #expect(vertical.previewOffsetSize == CGSize(width: 55.0, height: -5.0))
-        #expect(vertical.previewScaleAnchor == UnitPoint(x: 0.0, y: 0.5))
+        #expect(verticalLeading.thumbOffsetSize == CGSize(width: 0.0, height: -15.0))
+        #expect(verticalLeading.previewOffsetSize == CGSize(width: 55.0, height: -5.0))
+        #expect(verticalLeading.previewScaleAnchor == UnitPoint(x: 0.0, y: 0.5))
+
+        let verticalTrailing = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.2,
+            axis: .vertical,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: .trailing,
+            previewSpacing: 30.0,
+            layoutDirection: .rightToLeft
+        )
+        #expect(verticalTrailing.previewOffsetSize == CGSize(width: -55.0, height: -5.0))
+        #expect(verticalTrailing.previewScaleAnchor == UnitPoint(x: 1.0, y: 0.5))
     }
 
     @Test("Rubber banding offset returns zero for non-positive inputs and approaches limits asymptotically")
@@ -433,6 +446,55 @@ import SwiftUI
             discreteColorCount: 4
         )
         #expect(colorOutlineTop.resolvedPreviewOffset == -58.0)
+    }
+
+    @Test("Cross-axis Edge values map top/leading to default side and bottom/trailing to opposite side")
+    func crossAxisEdgeFallbacks() {
+        let dimensions = ColorSliderDimensions(length: 100.0, thickness: 20.0, previewSize: 60.0)
+
+        let horizontalLeading = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.5,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: .leading,
+            previewSpacing: 12.0
+        )
+        #expect(horizontalLeading.resolvedPreviewOffset == -62.0)
+
+        let horizontalTrailing = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.5,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: .trailing,
+            previewSpacing: 12.0
+        )
+        #expect(horizontalTrailing.resolvedPreviewOffset == 62.0)
+
+        let verticalTop = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.5,
+            axis: .vertical,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: .top,
+            previewSpacing: 12.0
+        )
+        #expect(verticalTop.resolvedPreviewOffset == -62.0)
+
+        let verticalBottom = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.5,
+            axis: .vertical,
+            controlSize: .regular,
+            dimensions: dimensions,
+            previewPosition: .bottom,
+            previewSpacing: 12.0
+        )
+        #expect(verticalBottom.resolvedPreviewOffset == 62.0)
     }
 
     @Test("Thumb outer boundary state passes through unmodified when in bounds or squash is disabled")

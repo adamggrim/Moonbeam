@@ -92,4 +92,88 @@ import SwiftUI
         #expect(environment.colorSliderAccessibilityStep == ColorSliderDefaults.accessibilityStep)
         #expect(environment.colorSliderAccessibilityValueFormatter == nil)
     }
+
+    @MainActor
+    @Test("Consolidated modifiers override non-nil parameters while preserving inherited ancestor values")
+    func consolidatedModifiersPreserveInheritedValues() throws {
+        @MainActor final class EnvironmentBox {
+            var values: EnvironmentValues?
+        }
+
+        struct EnvironmentCaptureView: View {
+            @Environment(\.self) private var environment
+            let onCapture: @MainActor (EnvironmentValues) -> Void
+
+            var body: some View {
+                let _ = onCapture(environment)
+                Rectangle().frame(width: 2.0, height: 2.0)
+            }
+        }
+
+        let box = EnvironmentBox()
+        let view = EnvironmentCaptureView { box.values = $0 }
+            // Child overrides (nil parameters must preserve ancestor values).
+            .colorSliderTrack(thickness: 28.0)
+            .colorSliderThumb(length: 44.0)
+            .colorSliderSegments(cornerRadius: 8.0)
+            .colorSliderPreview(size: 80.0)
+            .colorSliderInteraction(allowsTapToSeek: false)
+            .colorSliderAccessibility(step: 0.2)
+            // Ancestor configuration.
+            .colorSliderTrack(length: 240.0, thickness: 20.0, cornerRadius: 6.0)
+            .colorSliderThumb(
+                .visible,
+                style: .colorOutline(lineWidth: 3.0, padding: 5.0),
+                thickness: 18.0,
+                length: 36.0,
+                dragScale: 1.25
+            )
+            .colorSliderSegments(spacing: 4.0, cornerRadius: 3.0)
+            .colorSliderPreview(.visible, at: .bottom, spacing: 20.0, size: 64.0, hiddenScale: 0.4)
+            .colorSliderInteraction(
+                snapsToColor: true,
+                allowsRubberBanding: true,
+                allowsTapToSeek: true,
+                allowsTrackScrubbing: false,
+                minimumDragDistance: 8.0
+            )
+            .colorSliderAccessibility(
+                step: 0.1,
+                positionVisibility: .hidden,
+                valueFormatter: { value, name in
+                    "\(name ?? "none"):\(Int((value * 100).rounded()))"
+                }
+            )
+
+        _ = try renderSRGB(of: view, isOpaque: true)
+        let resolved = try #require(box.values)
+
+        #expect(resolved.colorSliderDimensions.length == 240.0)
+        #expect(resolved.colorSliderDimensions.thickness == 28.0)
+        #expect(resolved.colorSliderDimensions.cornerRadius == 6.0)
+        #expect(resolved.colorSliderDimensions.thumbThickness == 18.0)
+        #expect(resolved.colorSliderDimensions.thumbLength == 44.0)
+        #expect(resolved.colorSliderDimensions.segmentSpacing == 4.0)
+        #expect(resolved.colorSliderDimensions.segmentCornerRadius == 8.0)
+        #expect(resolved.colorSliderDimensions.previewSize == 80.0)
+
+        #expect(resolved.colorSliderThumbVisibility == .visible)
+        #expect(resolved.colorSliderThumbStyle == .colorOutline(lineWidth: 3.0, padding: 5.0))
+        #expect(resolved.colorSliderThumbDragScale == 1.25)
+
+        #expect(resolved.colorSliderPreviewVisibility == .visible)
+        #expect(resolved.colorSliderPreviewPosition == .bottom)
+        #expect(resolved.colorSliderPreviewSpacing == 20.0)
+        #expect(resolved.colorSliderPreviewHiddenScale == 0.4)
+
+        #expect(resolved.colorSliderSnapsToColor == true)
+        #expect(resolved.colorSliderAllowsRubberBanding == true)
+        #expect(resolved.colorSliderAllowsTapToSeek == false)
+        #expect(resolved.colorSliderAllowsTrackScrubbing == false)
+        #expect(resolved.colorSliderDragMinimumDistance == 8.0)
+
+        #expect(resolved.colorSliderAccessibilityStep == 0.2)
+        #expect(resolved.colorSliderAccessibilityPositionVisibility == .hidden)
+        #expect(resolved.colorSliderAccessibilityValueFormatter?(0.5, "red") == "red:50")
+    }
 }
