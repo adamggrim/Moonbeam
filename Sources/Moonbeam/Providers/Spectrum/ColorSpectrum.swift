@@ -14,18 +14,13 @@ public struct ColorSpectrum: ColorSliderProvider, Equatable {
             }
         }
     }
-
     private let configuration: SpectrumConfiguration
-
     /// The color space for the spectrum.
     public var colorSpace: ColorSpace { configuration.colorSpace }
-
     /// The target RGB color gamut for the spectrum.
     public var gamut: ColorSliderGamut { configuration.gamut }
-
     /// The localized strings for VoiceOver color descriptions.
     public let accessibilityStrings: AccessibilityStrings
-
     /// The Metal shader that renders the spectrum.
     public let track: ColorSliderTrack
 
@@ -145,12 +140,9 @@ public struct ColorSpectrum: ColorSliderProvider, Equatable {
 public extension ColorSliderProvider where Self == ColorSpectrum {
     /// A default HSB spectrum covering the full hue range.
     static var hsb: ColorSpectrum { Self.hsb() }
-
     /// A default Oklch spectrum covering the full hue range.
     static var oklch: ColorSpectrum { Self.oklch() }
-
-    /// Creates a dynamically generated spectrum based on the HSB (Hue,
-    /// Saturation, Brightness) color space.
+    /// Creates a dynamically generated spectrum based on the HSB color space.
     static func hsb(
         startSections: [ColorSpectrum.MonochromeSection] = [],
         endSections: [ColorSpectrum.MonochromeSection] = [],
@@ -158,10 +150,10 @@ public extension ColorSliderProvider where Self == ColorSpectrum {
         endHue: Double = 1.0,
         saturation: Double = 1.0,
         brightness: Double = 1.0,
-        gamut: ColorSliderGamut = .displayP3,
-        accessibilityStrings: ColorSpectrum.AccessibilityStrings = .default,
         saturationBends: [ColorSpectrum.BendSection] = [],
-        brightnessBends: [ColorSpectrum.BendSection] = []
+        brightnessBends: [ColorSpectrum.BendSection] = [],
+        gamut: ColorSliderGamut = .displayP3,
+        accessibilityStrings: ColorSpectrum.AccessibilityStrings = .default
     ) -> ColorSpectrum {
         ColorSpectrum(
             colorSpace: .hsb,
@@ -179,7 +171,6 @@ public extension ColorSliderProvider where Self == ColorSpectrum {
             accessibilityStrings: accessibilityStrings
         )
     }
-
     /// Creates a dynamically generated spectrum based on the perceptually
     /// uniform Oklch color space.
     static func oklch(
@@ -189,10 +180,10 @@ public extension ColorSliderProvider where Self == ColorSpectrum {
         chroma: Double = 0.15,
         startHue: Double = 0.0,
         endHue: Double = 1.0,
-        gamut: ColorSliderGamut = .displayP3,
-        accessibilityStrings: ColorSpectrum.AccessibilityStrings = .default,
         lightnessBends: [ColorSpectrum.BendSection] = [],
-        chromaBends: [ColorSpectrum.BendSection] = []
+        chromaBends: [ColorSpectrum.BendSection] = [],
+        gamut: ColorSliderGamut = .displayP3,
+        accessibilityStrings: ColorSpectrum.AccessibilityStrings = .default
     ) -> ColorSpectrum {
         ColorSpectrum(
             colorSpace: .oklch,

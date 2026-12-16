@@ -197,10 +197,10 @@ import SwiftUI
                 startHue: startHue,
                 saturation: 0.85,
                 brightness: 0.9,
-                gamut: gamut,
-                accessibilityStrings: accessibilityStrings,
                 saturationBends: [saturationBend],
-                brightnessBends: [.twoWay(startHue: 0.3, endHue: 0.6, target: 0.4)]
+                brightnessBends: [.twoWay(startHue: 0.3, endHue: 0.6, target: 0.4)],
+                gamut: gamut,
+                accessibilityStrings: accessibilityStrings
             )
         }
 

@@ -148,7 +148,6 @@ import Testing
             endSections: [.white(fraction: 0.1)],
             startHue: 0.0,
             endHue: 1.0,
-            gamut: .sRGB,
             saturationBends: [
                 .oneWay(startHue: 0.0, endHue: 0.2, target: 0.4),
                 .twoWay(startHue: 0.35, endHue: 0.65, target: 0.3)
@@ -156,7 +155,8 @@ import Testing
             brightnessBends: [
                 .twoWay(startHue: 0.5, endHue: 0.8, target: 0.4),
                 .oneWay(startHue: 0.85, endHue: 1.0, target: 0.5)
-            ]
+            ],
+            gamut: .sRGB
         )
 
         try assertShaderParity(for: provider, axis: .horizontal)
@@ -169,13 +169,13 @@ import Testing
             endSections: [.white(fraction: 0.15)],
             startHue: 0.0,
             endHue: 1.0,
-            gamut: .sRGB,
             saturationBends: [
                 .oneWay(startHue: 0.0, endHue: 1.0, target: 0.2)
             ],
             brightnessBends: [
                 .oneWay(startHue: 0.0, endHue: 1.0, target: 0.3)
-            ]
+            ],
+            gamut: .sRGB
         )
 
         try assertShaderParity(for: provider, axis: .horizontal)
@@ -186,11 +186,11 @@ import Testing
         let provider = ColorSpectrum.hsb(
             startHue: 0.9,
             endHue: 0.1,
-            gamut: .sRGB,
             saturationBends: [
                 .oneWay(startHue: 0.5, endHue: 0.9, target: 0.25),
                 .oneWay(startHue: 0.5, endHue: 0.1, target: 0.35)
-            ]
+            ],
+            gamut: .sRGB
         )
 
         try assertShaderParity(for: provider, axis: .horizontal)
@@ -208,13 +208,13 @@ import Testing
             chroma: 0.3,
             startHue: 0.0,
             endHue: 1.0,
-            gamut: gamut,
             lightnessBends: [
                 .twoWay(startHue: 0.2, endHue: 0.5, target: 0.8)
             ],
             chromaBends: [
                 .oneWay(startHue: 0.0, endHue: 0.25, target: 0.05)
-            ]
+            ],
+            gamut: gamut
         )
 
         try assertShaderParity(for: provider, axis: .horizontal)
