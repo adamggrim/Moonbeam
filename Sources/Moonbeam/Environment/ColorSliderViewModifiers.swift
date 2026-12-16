@@ -107,6 +107,27 @@ public extension View {
         }
     }
 
+    /// Customizes the spacing and corner radius of individual segments on
+    /// hard-edge sliders.
+    ///
+    /// Spacing is subtracted from the discrete color blocks so the slider's
+    /// total track length remains unchanged.
+    ///
+    /// - Parameters:
+    ///   - spacing: The gap between adjacent discrete color segments.
+    ///   - cornerRadius: The continuous corner radius of each discrete segment.
+    func colorSliderSegmentDimensions(
+        spacing: CGFloat? = nil,
+        cornerRadius: CGFloat? = nil
+    ) -> some View {
+        transformEnvironment(\.colorSliderDimensions) { dimensions in
+            dimensions.merge(
+                segmentSpacing: spacing,
+                segmentCornerRadius: cornerRadius
+            )
+        }
+    }
+
     /// Sets the scale applied to the thumb during an active drag interaction.
     func colorSliderThumbDragScale(_ scale: CGFloat) -> some View {
         environment(\.colorSliderThumbDragScale, scale)

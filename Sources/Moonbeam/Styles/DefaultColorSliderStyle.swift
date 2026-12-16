@@ -381,7 +381,8 @@ private struct DefaultColorSliderStyleView: View {
     }
 
     /// Resolves the rounded-rectangle geometry for a `.colorOutline` thumb so
-    /// corner radius transitions remain animatable.
+    /// corner radius transitions remain animatable and concentric with either
+    /// flush tracks or rounded discrete segments.
     private func resolvedColorOutlineShape(
         lineWidth: CGFloat,
         padding: CGFloat,
@@ -389,29 +390,58 @@ private struct DefaultColorSliderStyleView: View {
     ) -> UnevenRoundedRectangle {
         let discreteColorCount = configuration.discreteColorCount
         let value = normalizedValue ?? configuration.value
-        let baseRadius = dimensions.sanitizedCornerRadius ?? (dimensions.resolvedTrackThickness(for: controlSize) / 2)
+        let trackThickness = dimensions.resolvedTrackThickness(for: controlSize)
         let strokeWidth = ColorSliderDimensions.sanitized(style.thumbStroke?.lineWidth ?? lineWidth)
         let safePadding = ColorSliderDimensions.sanitized(padding)
-        let radius = baseRadius + safePadding + (strokeWidth / 2)
+        let outlineGrowth = safePadding + (strokeWidth / 2)
+
+        let trackLength = configuration.axis == .horizontal
+            ? configuration.trackSize.width
+            : configuration.trackSize.height
+        let maxSpacing = (discreteColorCount > 1 && trackLength > 0)
+            ? (trackLength / CGFloat(discreteColorCount - 1))
+            : 0
+        let effectiveSpacing = min(dimensions.sanitizedSegmentSpacing, maxSpacing)
+        let blockLength: CGFloat = discreteColorCount > 0
+            ? max(
+                0,
+                (trackLength - effectiveSpacing * CGFloat(discreteColorCount - 1))
+                    / CGFloat(discreteColorCount)
+            )
+            : trackThickness
+
+        let innerRadius: CGFloat
+        if let rawSegmentRadius = dimensions.sanitizedSegmentCornerRadius {
+            let maxSegmentRadius = blockLength > 0
+                ? (min(blockLength, trackThickness) / 2)
+                : (trackThickness / 2)
+            let clampedSegmentRadius = min(rawSegmentRadius, max(0, maxSegmentRadius))
+            innerRadius = clampedSegmentRadius > 0 ? (clampedSegmentRadius + outlineGrowth) : 0
+        } else {
+            innerRadius = 0
+        }
+
+        let baseRadius = dimensions.sanitizedCornerRadius ?? (trackThickness / 2)
+        let outerRadius = max(innerRadius, baseRadius > 0 ? (baseRadius + outlineGrowth) : 0)
 
         if discreteColorCount <= 1 {
             return UnevenRoundedRectangle(
-                topLeadingRadius: radius,
-                bottomLeadingRadius: radius,
-                bottomTrailingRadius: radius,
-                topTrailingRadius: radius,
+                topLeadingRadius: outerRadius,
+                bottomLeadingRadius: outerRadius,
+                bottomTrailingRadius: outerRadius,
+                topTrailingRadius: outerRadius,
                 style: .continuous
             )
         }
 
-        // Morph the outer corners from rounded to sharp.
+        // Morph the outer corners from the outer track radius to the interior segment radius.
         let firstBlockMultiplier = max(0.0, min(1.0, 2.0 * (1.0 - (value * Double(discreteColorCount)))))
         let lastBlockMultiplier = max(
             0.0, min(1.0, 2.0 * ((value * Double(discreteColorCount)) - Double(discreteColorCount - 1)))
         )
 
-        let firstRadius = radius * firstBlockMultiplier
-        let lastRadius = radius * lastBlockMultiplier
+        let firstRadius = innerRadius + (outerRadius - innerRadius) * firstBlockMultiplier
+        let lastRadius = innerRadius + (outerRadius - innerRadius) * lastBlockMultiplier
 
         if configuration.axis == .horizontal {
             return UnevenRoundedRectangle(

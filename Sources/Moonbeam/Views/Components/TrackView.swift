@@ -18,7 +18,7 @@ internal struct TrackView: View {
         Group {
             switch provider.colorTrack {
             case .discrete(let colors):
-                discreteTrackView(colors: colors)
+                discreteTrackView(colors: colors, length: length)
             case .shader(let shaderGenerator):
                 Rectangle()
                     .fill(Color.white) // Pixels for Metal to paint on.
@@ -30,25 +30,59 @@ internal struct TrackView: View {
     }
 
     @ViewBuilder
-    private func discreteTrackView(colors: [Color]) -> some View {
+    private func discreteTrackView(colors: [Color], length: CGFloat) -> some View {
         if colors.isEmpty {
             Color.clear
         } else {
-            let isHorizontal = axis == .horizontal
-            let step = 1.0 / Double(colors.count)
+            let maxSpacing = (colors.count > 1 && length > 0)
+                ? (length / CGFloat(colors.count - 1))
+                : 0
+            let spacing = min(dimensions.sanitizedSegmentSpacing, maxSpacing)
+            let segmentRadius = dimensions.sanitizedSegmentCornerRadius
 
-            let stops: [Gradient.Stop] = colors.enumerated().flatMap { index, color in
-                [
-                    Gradient.Stop(color: color, location: step * Double(index)),
-                    Gradient.Stop(color: color, location: step * Double(index + 1))
-                ]
+            if spacing == 0 && segmentRadius == nil {
+                let isHorizontal = axis == .horizontal
+                let step = 1.0 / Double(colors.count)
+
+                let stops: [Gradient.Stop] = colors.enumerated().flatMap { index, color in
+                    [
+                        Gradient.Stop(color: color, location: step * Double(index)),
+                        Gradient.Stop(color: color, location: step * Double(index + 1))
+                    ]
+                }
+
+                LinearGradient(
+                    stops: stops,
+                    startPoint: isHorizontal ? .leading : .bottom,
+                    endPoint: isHorizontal ? .trailing : .top
+                )
+            } else {
+                let cornerRadius = segmentRadius ?? 0
+                if axis == .horizontal {
+                    HStack(spacing: spacing) {
+                        ForEach(colors.indices, id: \.self) { index in
+                            discreteSegment(color: colors[index], cornerRadius: cornerRadius)
+                        }
+                    }
+                } else {
+                    VStack(spacing: spacing) {
+                        ForEach(colors.indices.reversed(), id: \.self) { index in
+                            discreteSegment(color: colors[index], cornerRadius: cornerRadius)
+                        }
+                    }
+                }
             }
+        }
+    }
 
-            LinearGradient(
-                stops: stops,
-                startPoint: isHorizontal ? .leading : .bottom,
-                endPoint: isHorizontal ? .trailing : .top
-            )
+    @ViewBuilder
+    private func discreteSegment(color: Color, cornerRadius: CGFloat) -> some View {
+        if cornerRadius > 0 {
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(color)
+        } else {
+            Rectangle()
+                .fill(color)
         }
     }
 }

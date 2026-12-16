@@ -23,6 +23,27 @@ internal struct ColorSliderLayout {
     var resolvedTrackThickness: CGFloat { dimensions.resolvedTrackThickness(for: controlSize) }
     var resolvedPreviewSize: CGFloat { dimensions.resolvedPreviewSize(for: controlSize) }
 
+    /// The effective spacing between adjacent discrete blocks, clamped so total
+    /// gaps never exceed `resolvedLength`.
+    var resolvedSegmentSpacing: CGFloat {
+        guard discreteColorCount > 1, resolvedLength > 0 else { return 0 }
+        let maxSpacing = resolvedLength / CGFloat(discreteColorCount - 1)
+        return min(dimensions.sanitizedSegmentSpacing, maxSpacing)
+    }
+
+    /// The main-axis length of a single discrete color block after subtracting
+    /// inter-segment spacing.
+    var resolvedDiscreteBlockLength: CGFloat {
+        guard discreteColorCount > 0 else { return 0 }
+        let totalSpacing = resolvedSegmentSpacing * CGFloat(discreteColorCount - 1)
+        return max(0, (resolvedLength - totalSpacing) / CGFloat(discreteColorCount))
+    }
+
+    /// Center-to-center distance between adjacent discrete blocks (`block + gap`).
+    private var segmentStride: CGFloat {
+        resolvedDiscreteBlockLength + resolvedSegmentSpacing
+    }
+
     /// The thumb thickness along the slider's main axis.
     ///
     /// For `.colorOutline`, matches one discrete color block plus both sides'
@@ -33,7 +54,7 @@ internal struct ColorSliderLayout {
             let safeLineWidth = ColorSliderDimensions.sanitized(lineWidth)
             let safePadding = ColorSliderDimensions.sanitized(padding)
             let blockWidth = discreteColorCount > 0
-                ? (resolvedLength / CGFloat(discreteColorCount))
+                ? resolvedDiscreteBlockLength
                 : (dimensions.sanitizedThumbThickness ?? resolvedTrackThickness)
             return blockWidth + (safePadding * 2) + safeLineWidth
         case .standard:
@@ -179,16 +200,36 @@ internal struct ColorSliderLayout {
         return min(max(value, 0.0), 1.0)
     }
 
+    /// Maps a normalized slider value (`0...1`) to a point along the track.
+    private func trackPosition(for normalizedValue: Double) -> CGFloat {
+        let clamped = Self.clampedValue(normalizedValue)
+        guard discreteColorCount > 1, resolvedSegmentSpacing > 0 else {
+            return CGFloat(clamped) * resolvedLength
+        }
+        let blockIndex = (CGFloat(clamped) * CGFloat(discreteColorCount)) - 0.5
+        return (resolvedDiscreteBlockLength / 2) + (blockIndex * segmentStride)
+    }
+
+    /// Inverse of `trackPosition(for:)`: converts a track coordinate back into
+    /// a clamped `0...1` slider value.
+    private func normalizedValue(forTrackPosition position: CGFloat) -> Double {
+        guard resolvedLength > 0 else { return Self.clampedValue(value) }
+        guard discreteColorCount > 1, resolvedSegmentSpacing > 0, segmentStride > 0 else {
+            return Self.clampedValue(Double(position / resolvedLength))
+        }
+        let blockIndex = (position - (resolvedDiscreteBlockLength / 2)) / segmentStride
+        return Self.clampedValue(Double((blockIndex + 0.5) / CGFloat(discreteColorCount)))
+    }
+
     /// Calculates the resting leading-edge thumb position for a normalized
     /// slider value.
     func thumbPosition(for normalizedValue: Double) -> CGFloat {
         guard let bounds = thumbMainAxisBounds else {
             return collapsedThumbPosition
         }
-        let clamped = Self.clampedValue(normalizedValue)
-        let trackPosition = CGFloat(clamped) * resolvedLength
+        let pos = trackPosition(for: normalizedValue)
         return min(
-            max(trackPosition - halfThumbThickness, bounds.lowerBound),
+            max(pos - halfThumbThickness, bounds.lowerBound),
             bounds.upperBound
         )
     }
@@ -197,7 +238,7 @@ internal struct ColorSliderLayout {
     /// before applying the active drag translation.
     private var unclampedDragBasePosition: CGFloat {
         let baseValue = Self.clampedValue(state.isDragging ? (state.dragStartValue ?? value) : value)
-        return (CGFloat(baseValue) * resolvedLength) - halfThumbThickness
+        return trackPosition(for: baseValue) - halfThumbThickness
     }
 
     /// The unclamped main-axis position of the thumb's leading edge during an
@@ -224,7 +265,7 @@ internal struct ColorSliderLayout {
         guard resolvedLength > 0 else {
             return Self.clampedValue(value)
         }
-        return Self.clampedValue(Double(liveColorPosition / resolvedLength))
+        return normalizedValue(forTrackPosition: liveContainerThumbDrag + halfThumbThickness)
     }
 
     /// The asymptotic maximum displacement in points past an outer boundary,
@@ -328,7 +369,6 @@ internal struct ColorSliderLayout {
         )
     }
 
-
     /// The resting size of the thumb matching `ThumbView`.
     var thumbSize: CGSize {
         CGSize(
@@ -394,7 +434,7 @@ internal struct ColorSliderLayout {
             rawPosition = resolvedLength - location.y
         }
 
-        return Self.clampedValue(Double(rawPosition / resolvedLength))
+        return normalizedValue(forTrackPosition: rawPosition)
     }
 
     /// Clamps `rawValue` to `0.0...1.0` and optionally aligns it to the center
