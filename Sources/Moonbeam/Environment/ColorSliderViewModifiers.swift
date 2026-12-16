@@ -30,26 +30,29 @@ private struct AccessibilityFormatterKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    @Entry public internal(set) var colorSliderThumbStyle: ColorSliderThumbStyle? = nil
+    @Entry public internal(set) var colorSliderDimensions: ColorSliderDimensions = ColorSliderDimensions()
+
     @Entry public internal(set) var colorSliderThumbVisibility: Visibility = .automatic
-    @Entry public internal(set) var colorSliderSnapsToColor: Bool? = nil
-    @Entry public internal(set) var colorSliderAllowsRubberBanding: Bool? = nil
+    @Entry public internal(set) var colorSliderThumbStyle: ColorSliderThumbStyle? = nil
+    @Entry public internal(set) var colorSliderThumbDragScale: CGFloat = ColorSliderDefaults.thumbDragScale
+
+    @Entry public internal(set) var colorSliderPreviewVisibility: Visibility = .automatic
+    @Entry public internal(set) var colorSliderPreviewPosition: Edge? = nil
+    @Entry public internal(set) var colorSliderPreviewSpacing: CGFloat? = nil
+    @Entry public internal(set) var colorSliderPreviewHiddenScale: CGFloat = ColorSliderDefaults.previewHiddenScale
+
     @Entry public internal(set) var colorSliderAllowsTapToSeek: Bool? = nil
     @Entry public internal(set) var colorSliderAllowsTrackScrubbing: Bool? = nil
+    @Entry public internal(set) var colorSliderAllowsRubberBanding: Bool? = nil
+    @Entry public internal(set) var colorSliderSnapsToColor: Bool? = nil
+    @Entry public internal(set) var colorSliderDragMinimumDistance: CGFloat = 0
 
+    @Entry public internal(set) var colorSliderAccessibilityStep: Double = ColorSliderDefaults.accessibilityStep
+    @Entry public internal(set) var colorSliderAccessibilityPositionVisibility: Visibility = .automatic
     public internal(set) var colorSliderAccessibilityValueFormatter: (@Sendable (Double, String?) -> String)? {
         get { self[AccessibilityFormatterKey.self] }
         set { self[AccessibilityFormatterKey.self] = newValue }
     }
-    @Entry public internal(set) var colorSliderPreviewPosition: Edge? = nil
-    @Entry public internal(set) var colorSliderPreviewSpacing: CGFloat? = nil
-    @Entry public internal(set) var colorSliderPreviewVisibility: Visibility = .automatic
-    @Entry public internal(set) var colorSliderPreviewHiddenScale: CGFloat = ColorSliderDefaults.previewHiddenScale
-    @Entry public internal(set) var colorSliderThumbDragScale: CGFloat = ColorSliderDefaults.thumbDragScale
-    @Entry public internal(set) var colorSliderDimensions: ColorSliderDimensions = ColorSliderDimensions()
-    @Entry public internal(set) var colorSliderDragMinimumDistance: CGFloat = 0
-    @Entry public internal(set) var colorSliderAccessibilityStep: Double = ColorSliderDefaults.accessibilityStep
-    @Entry public internal(set) var colorSliderAccessibilityPositionVisibility: Visibility = .automatic
 }
 
 // MARK: - View modifiers
@@ -73,6 +76,28 @@ public extension View {
                 length: length,
                 thickness: thickness,
                 cornerRadius: cornerRadius
+            )
+        }
+    }
+
+    /// Customizes the spacing and corner radius of individual segments on
+    /// hard-edge sliders.
+    ///
+    /// Spacing is subtracted from the discrete color blocks so the slider's
+    /// total track length remains unchanged. Only non-`nil` parameters override
+    /// values inherited from ancestor views.
+    ///
+    /// - Parameters:
+    ///   - spacing: The gap between adjacent discrete color segments.
+    ///   - cornerRadius: The continuous corner radius of each discrete segment.
+    func colorSliderSegments(
+        spacing: CGFloat? = nil,
+        cornerRadius: CGFloat? = nil
+    ) -> some View {
+        transformEnvironment(\.colorSliderDimensions) { dimensions in
+            dimensions.merge(
+                segmentSpacing: spacing,
+                segmentCornerRadius: cornerRadius
             )
         }
     }
@@ -114,29 +139,7 @@ public extension View {
             .transformEnvironment(\.colorSliderThumbDragScale) {
                 if let dragScale { $0 = dragScale }
             }
-    }
-
-    /// Customizes the spacing and corner radius of individual segments on
-    /// hard-edge sliders.
-    ///
-    /// Spacing is subtracted from the discrete color blocks so the slider's
-    /// total track length remains unchanged. Only non-`nil` parameters override
-    /// values inherited from ancestor views.
-    ///
-    /// - Parameters:
-    ///   - spacing: The gap between adjacent discrete color segments.
-    ///   - cornerRadius: The continuous corner radius of each discrete segment.
-    func colorSliderSegments(
-        spacing: CGFloat? = nil,
-        cornerRadius: CGFloat? = nil
-    ) -> some View {
-        transformEnvironment(\.colorSliderDimensions) { dimensions in
-            dimensions.merge(
-                segmentSpacing: spacing,
-                segmentCornerRadius: cornerRadius
-            )
         }
-    }
 
     /// Customizes the visibility, placement, spacing, size and hidden scale of
     /// the floating color preview.
@@ -184,39 +187,39 @@ public extension View {
     /// Only non-`nil` parameters override values inherited from ancestor views.
     ///
     /// - Parameters:
-    ///   - snapsToColor: Whether discrete sliders snap to the center of the
-    ///     nearest color block when a drag or tap ends. Defaults to `true` for
-    ///     `.colorOutline` hard-edge sliders and `false` otherwise.
-    ///   - allowsRubberBanding: Whether dragging past the track bounds applies
-    ///     asymptotic rubber banding. Defaults to `true` for visible
-    ///     `.colorOutline` hard-edge sliders and `false` otherwise.
     ///   - allowsTapToSeek: Whether tapping directly on the track jumps to that
     ///     position. Defaults to `true` for hard-edge sliders and `false`
     ///     otherwise.
     ///   - allowsTrackScrubbing: Whether touching down and dragging anywhere on
     ///     the track scrubs continuously. Defaults to `true` when
     ///     `.colorSliderThumb(.hidden)` is applied and `false` otherwise.
+    ///   - allowsRubberBanding: Whether dragging past the track bounds applies
+    ///     asymptotic rubber banding. Defaults to `true` for visible
+    ///     `.colorOutline` hard-edge sliders and `false` otherwise.
+    ///   - snapsToColor: Whether discrete sliders snap to the center of the
+    ///     nearest color block when a drag or tap ends. Defaults to `true` for
+    ///     `.colorOutline` hard-edge sliders and `false` otherwise.
     ///   - minimumDragDistance: The minimum distance to drag before the slider
     ///     recognizes the gesture. Defaults to `0`.
     func colorSliderInteraction(
-        snapsToColor: Bool? = nil,
-        allowsRubberBanding: Bool? = nil,
         allowsTapToSeek: Bool? = nil,
         allowsTrackScrubbing: Bool? = nil,
+        allowsRubberBanding: Bool? = nil,
+        snapsToColor: Bool? = nil,
         minimumDragDistance: CGFloat? = nil
     ) -> some View {
         self
-            .transformEnvironment(\.colorSliderSnapsToColor) {
-                if let snapsToColor { $0 = snapsToColor }
-            }
-            .transformEnvironment(\.colorSliderAllowsRubberBanding) {
-                if let allowsRubberBanding { $0 = allowsRubberBanding }
-            }
             .transformEnvironment(\.colorSliderAllowsTapToSeek) {
                 if let allowsTapToSeek { $0 = allowsTapToSeek }
             }
             .transformEnvironment(\.colorSliderAllowsTrackScrubbing) {
                 if let allowsTrackScrubbing { $0 = allowsTrackScrubbing }
+            }
+            .transformEnvironment(\.colorSliderAllowsRubberBanding) {
+                if let allowsRubberBanding { $0 = allowsRubberBanding }
+            }
+            .transformEnvironment(\.colorSliderSnapsToColor) {
+                if let snapsToColor { $0 = snapsToColor }
             }
             .transformEnvironment(\.colorSliderDragMinimumDistance) {
                 if let minimumDragDistance { $0 = minimumDragDistance }

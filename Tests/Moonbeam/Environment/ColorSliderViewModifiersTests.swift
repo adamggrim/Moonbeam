@@ -112,15 +112,14 @@ import SwiftUI
 
         let box = EnvironmentBox()
         let view = EnvironmentCaptureView { box.values = $0 }
-            // Child overrides (nil parameters must preserve ancestor values).
             .colorSliderTrack(thickness: 28.0)
-            .colorSliderThumb(length: 44.0)
             .colorSliderSegments(cornerRadius: 8.0)
+            .colorSliderThumb(length: 44.0)
             .colorSliderPreview(size: 80.0)
             .colorSliderInteraction(allowsTapToSeek: false)
             .colorSliderAccessibility(step: 0.2)
-            // Ancestor configuration.
             .colorSliderTrack(length: 240.0, thickness: 20.0, cornerRadius: 6.0)
+            .colorSliderSegments(spacing: 4.0, cornerRadius: 3.0)
             .colorSliderThumb(
                 .visible,
                 style: .colorOutline(lineWidth: 3.0, padding: 5.0),
@@ -128,13 +127,12 @@ import SwiftUI
                 length: 36.0,
                 dragScale: 1.25
             )
-            .colorSliderSegments(spacing: 4.0, cornerRadius: 3.0)
             .colorSliderPreview(.visible, at: .bottom, spacing: 20.0, size: 64.0, hiddenScale: 0.4)
             .colorSliderInteraction(
-                snapsToColor: true,
-                allowsRubberBanding: true,
                 allowsTapToSeek: true,
                 allowsTrackScrubbing: false,
+                allowsRubberBanding: true,
+                snapsToColor: true,
                 minimumDragDistance: 8.0
             )
             .colorSliderAccessibility(

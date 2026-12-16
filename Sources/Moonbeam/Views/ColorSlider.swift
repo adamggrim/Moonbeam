@@ -17,25 +17,30 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
     @GestureState private var isGestureActive = false
 
     @Environment(\.self) private var environment
+    @Environment(\.controlSize) private var controlSize
+    @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     @Environment(\.colorSliderStyle) private var style
     @Environment(\.colorSliderDimensions) private var dimensions
-    @Environment(\.controlSize) private var controlSize
-    @Environment(\.colorSliderDragMinimumDistance) private var minimumDragDistance
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorSliderAccessibilityStep) private var accessibilityStep
-    @Environment(\.isEnabled) private var isEnabled
+
+    @Environment(\.colorSliderThumbVisibility) private var thumbVisibility
+    @Environment(\.colorSliderThumbStyle) private var thumbStyle
+
+    @Environment(\.colorSliderPreviewVisibility) private var previewVisibility
     @Environment(\.colorSliderPreviewPosition) private var previewPosition
     @Environment(\.colorSliderPreviewSpacing) private var previewSpacing
-    @Environment(\.colorSliderPreviewVisibility) private var previewVisibility
-    @Environment(\.colorSliderAccessibilityPositionVisibility) private var positionVisibility
-    @Environment(\.colorSliderAccessibilityValueFormatter) private var accessibilityFormatter
-    @Environment(\.layoutDirection) private var layoutDirection
-    @Environment(\.colorSliderThumbStyle) private var thumbStyle
-    @Environment(\.colorSliderThumbVisibility) private var thumbVisibility
-    @Environment(\.colorSliderSnapsToColor) private var snapsToColor
-    @Environment(\.colorSliderAllowsRubberBanding) private var allowsRubberBanding
+
     @Environment(\.colorSliderAllowsTapToSeek) private var allowsTapToSeek
     @Environment(\.colorSliderAllowsTrackScrubbing) private var allowsTrackScrubbing
+    @Environment(\.colorSliderAllowsRubberBanding) private var allowsRubberBanding
+    @Environment(\.colorSliderSnapsToColor) private var snapsToColor
+    @Environment(\.colorSliderDragMinimumDistance) private var minimumDragDistance
+
+    @Environment(\.colorSliderAccessibilityStep) private var accessibilityStep
+    @Environment(\.colorSliderAccessibilityPositionVisibility) private var positionVisibility
+    @Environment(\.colorSliderAccessibilityValueFormatter) private var accessibilityFormatter
 
     /// The layout orientation of the slider (`.horizontal` or `.vertical`).
     private var axis: Axis
