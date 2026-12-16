@@ -221,7 +221,7 @@ import SwiftUI
                 .colorSliderStyle(style)
                 .colorSliderTrack(length: 100.0, thickness: 20.0)
                 .colorSliderThumb(thickness: 20.0, length: 20.0)
-                .colorSliderPreview(visibility, at: .topLeading, spacing: 10.0, size: 20.0)
+                .colorSliderPreview(visibility, at: .top, spacing: 10.0, size: 20.0)
                 .padding(40.0)
             let rendered = try renderSRGB(of: view, isOpaque: false)
             let offset = (20 * rendered.width + 90) * 4

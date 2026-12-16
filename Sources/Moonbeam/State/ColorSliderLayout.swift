@@ -8,7 +8,7 @@ internal struct ColorSliderLayout {
     let axis: Axis
     let controlSize: ControlSize
     let dimensions: ColorSliderDimensions
-    let previewPosition: ColorSliderPreviewPosition?
+    let previewPosition: Edge?
     let previewSpacing: CGFloat?
 
     var layoutDirection: LayoutDirection = .leftToRight
@@ -83,12 +83,17 @@ internal struct ColorSliderLayout {
     /// The signed cross-axis offset from the track center to the floating color
     /// preview.
     ///
-    /// Negative values place the preview on the `.topLeading` (default) side;
-    /// positive values place it on the `.bottomTrailing` side.
+    /// Negative values place the preview on the `.top`/`.leading` (default)
+    /// side; positive values place it on the `.bottom`/`.trailing` side.
     var resolvedPreviewOffset: CGFloat {
         let spacing = abs(previewSpacing ?? ColorSliderDefaults.previewSpacing(for: controlSize))
         let spacingOffset = (resolvedCrossAxisLength / 2) + (resolvedPreviewSize / 2) + spacing
-        return previewPosition == .bottomTrailing ? spacingOffset : -spacingOffset
+        switch previewPosition {
+        case .bottom, .trailing:
+            return spacingOffset
+        case .top, .leading, nil:
+            return -spacingOffset
+        }
     }
 
     var halfThumbThickness: CGFloat { resolvedThumbThickness / 2 }

@@ -1,16 +1,5 @@
 import SwiftUI
 
-/// The position of the floating color preview relative to the slider.
-public enum ColorSliderPreviewPosition: Sendable, Hashable {
-    /// Positions the floating color preview above a horizontal slider, or on
-    /// the leading side of a vertical slider.
-    case topLeading
-
-    /// Positions the floating color preview below a horizontal slider, or on
-    /// the trailing side of a vertical slider.
-    case bottomTrailing
-}
-
 /// Determines the rendering style of the draggable thumb.
 public enum ColorSliderThumbStyle: Sendable, Hashable {
     /// The standard solid draggable thumb shape.
@@ -52,7 +41,7 @@ extension EnvironmentValues {
         get { self[AccessibilityFormatterKey.self] }
         set { self[AccessibilityFormatterKey.self] = newValue }
     }
-    @Entry public internal(set) var colorSliderPreviewPosition: ColorSliderPreviewPosition? = nil
+    @Entry public internal(set) var colorSliderPreviewPosition: Edge? = nil
     @Entry public internal(set) var colorSliderPreviewSpacing: CGFloat? = nil
     @Entry public internal(set) var colorSliderPreviewVisibility: Visibility = .automatic
     @Entry public internal(set) var colorSliderPreviewHiddenScale: CGFloat = ColorSliderDefaults.previewHiddenScale
@@ -153,17 +142,21 @@ public extension View {
     /// the floating color preview.
     ///
     /// Only non-`nil` parameters override values inherited from ancestor views.
+    /// For horizontal sliders, `.top` and `.leading` place the preview above
+    /// the track, while `.bottom` and `.trailing` place it below. For vertical
+    /// sliders, `.top` and `.leading` place it on the leading side, while
+    /// `.bottom` and `.trailing` place it on the trailing side.
     ///
     /// - Parameters:
     ///   - visibility: The visibility of the floating color preview.
-    ///   - position: The placement of the floating color preview relative to
+    ///   - edge: The edge where the floating color preview appears relative to
     ///     the slider.
     ///   - spacing: The gap between the slider's outer edge and the preview.
     ///   - size: The width and height of the floating color preview.
     ///   - hiddenScale: The scale of the floating color preview when hidden.
     func colorSliderPreview(
         _ visibility: Visibility? = nil,
-        at position: ColorSliderPreviewPosition? = nil,
+        at edge: Edge? = nil,
         spacing: CGFloat? = nil,
         size: CGFloat? = nil,
         hiddenScale: CGFloat? = nil
@@ -173,7 +166,7 @@ public extension View {
                 if let visibility { $0 = visibility }
             }
             .transformEnvironment(\.colorSliderPreviewPosition) {
-                if let position { $0 = position }
+                if let edge { $0 = edge }
             }
             .transformEnvironment(\.colorSliderPreviewSpacing) {
                 if let spacing { $0 = spacing }

@@ -47,7 +47,7 @@ import SwiftUI
             axis: .horizontal
         )
         .colorSliderTrack(length: 200, thickness: 40)
-        .colorSliderPreview(at: .topLeading, spacing: 20, size: 100)
+        .colorSliderPreview(at: .top, spacing: 20, size: 100)
     }
 }
 
