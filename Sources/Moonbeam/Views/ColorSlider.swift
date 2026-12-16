@@ -356,6 +356,19 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
             .opacity(isEnabled ? 1.0 : 0.5)
             .grayscale(isEnabled ? 0.0 : 0.99)
             .sensoryFeedback(.selection, trigger: discreteIndex(layout: layout))
+            .frame(
+                width: axis == .vertical ? resolvedCrossAxisLength : dimensions.sanitizedLength,
+                height: axis == .horizontal ? resolvedCrossAxisLength : dimensions.sanitizedLength
+            )
+            .frame(
+                maxWidth: axis == .horizontal && dimensions.length == nil ? .infinity : nil,
+                maxHeight: axis == .vertical && dimensions.length == nil ? .infinity : nil
+            )
+            .onGeometryChange(for: CGFloat.self) { [axis] proxy in
+                axis == .horizontal ? proxy.size.width : proxy.size.height
+            } action: { newLength in
+                measuredLength = newLength
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityValue(
                 Text(
@@ -370,19 +383,6 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
             )
             .accessibilityAdjustableAction(accessibilityAdjust)
             .accessibilityLabel(Text(Self.defaultAccessibilityLabel))
-            .frame(
-                width: axis == .vertical ? resolvedCrossAxisLength : dimensions.sanitizedLength,
-                height: axis == .horizontal ? resolvedCrossAxisLength : dimensions.sanitizedLength
-            )
-            .frame(
-                maxWidth: axis == .horizontal && dimensions.length == nil ? .infinity : nil,
-                maxHeight: axis == .vertical && dimensions.length == nil ? .infinity : nil
-            )
-            .onGeometryChange(for: CGFloat.self) { [axis] proxy in
-                axis == .horizontal ? proxy.size.width : proxy.size.height
-            } action: { newLength in
-                measuredLength = newLength
-            }
             .focusable(isEnabled)
             .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, .home, .end]) { press in
                 handleKeyPress(press)
