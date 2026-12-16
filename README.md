@@ -283,8 +283,8 @@ Apply these SwiftUI environment modifiers to a single `ColorSlider` or its paren
 - `.colorSliderTrack(length:thickness:cornerRadius:)`
 - `.colorSliderThumb(_:style:thickness:length:dragScale:)` *(style defaults to `.colorOutline()` for hard-edge sliders, otherwise `.standard`)*
 - `.colorSliderSegments(spacing:cornerRadius:)`
-- `.colorSliderPreview(_:at:spacing:size:hiddenScale:)`
-- `.colorSliderInteraction(snapsToColor:allowsRubberBanding:allowsTapToSeek:allowsTrackScrubbing:minimumDragDistance:)`
+- `.colorSliderPreview(_:at:spacing:size:hiddenScale:)` *(accepts `SwiftUI.Edge` for `at`)*
+- `.colorSliderInteraction(snapsToColor:allowsRubberBanding:allowsTapToSeek:allowsTrackScrubbing:minimumDragDistance:)` *(tap-to-seek defaults to `true` for hard-edge sliders; track scrubbing defaults to `true` when the thumb is `.hidden`)*
 - `.colorSliderAccessibility(step:positionVisibility:valueFormatter:)`
 
 ## Accessibility
