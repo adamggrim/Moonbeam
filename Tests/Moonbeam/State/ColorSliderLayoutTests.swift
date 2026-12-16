@@ -113,6 +113,29 @@ import SwiftUI
         )
 
         #expect(lastBlockLayout.thumbOffsetSize == CGSize(width: 195.0, height: 0.0))
+
+        let spacedDimensions = ColorSliderDimensions(length: 204.0, thickness: 20.0, segmentSpacing: 4.0)
+        let spacedLayout = ColorSliderLayout(
+            state: ColorSliderState(),
+            value: 0.125,
+            axis: .horizontal,
+            controlSize: .regular,
+            dimensions: spacedDimensions,
+            previewPosition: nil,
+            previewSpacing: nil,
+            thumbStyle: thumbStyle,
+            discreteColorCount: 4
+        )
+        #expect(spacedLayout.resolvedSegmentSpacing == 4.0)
+        #expect(spacedLayout.resolvedDiscreteBlockLength == 48.0)
+
+        let overSpaced = ColorSliderLayout.discreteSegmentGeometry(
+            trackLength: 60.0,
+            discreteColorCount: 4,
+            segmentSpacing: 50.0
+        )
+        #expect(overSpaced.spacing == 20.0)
+        #expect(overSpaced.blockLength == 0.0)
     }
 
     @Test("Tap-to-seek clamps track locations across orientations and directions")

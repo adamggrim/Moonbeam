@@ -369,27 +369,16 @@ private struct DefaultColorSliderStyleView: View {
         let safePadding = ColorSliderDimensions.sanitized(padding)
         let outlineGrowth = safePadding + (strokeWidth / 2)
 
-        let trackLength = configuration.axis == .horizontal
-            ? configuration.trackSize.width
-            : configuration.trackSize.height
-        let maxSpacing = (discreteColorCount > 1 && trackLength > 0)
-            ? (trackLength / CGFloat(discreteColorCount - 1))
-            : 0
-        let effectiveSpacing = min(dimensions.sanitizedSegmentSpacing, maxSpacing)
         let blockLength: CGFloat = discreteColorCount > 0
-            ? max(
-                0,
-                (trackLength - effectiveSpacing * CGFloat(discreteColorCount - 1))
-                    / CGFloat(discreteColorCount)
-            )
+            ? configuration.discreteBlockLength
             : trackThickness
 
         let innerRadius: CGFloat
         if let rawSegmentRadius = dimensions.sanitizedSegmentCornerRadius {
-            let maxSegmentRadius = blockLength > 0
+            let maximumSegmentRadius = blockLength > 0
                 ? (min(blockLength, trackThickness) / 2)
                 : (trackThickness / 2)
-            let clampedSegmentRadius = min(rawSegmentRadius, max(0, maxSegmentRadius))
+            let clampedSegmentRadius = min(rawSegmentRadius, max(0, maximumSegmentRadius))
             innerRadius = clampedSegmentRadius > 0 ? (clampedSegmentRadius + outlineGrowth) : 0
         } else {
             innerRadius = 0

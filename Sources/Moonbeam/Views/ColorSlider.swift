@@ -286,6 +286,8 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
             previewOffset: layout.previewOffsetSize,
             previewScaleAnchor: layout.previewScaleAnchor,
             discreteColorCount: discreteColorCount,
+            discreteBlockLength: layout.resolvedDiscreteBlockLength,
+            segmentSpacing: layout.resolvedSegmentSpacing,
             track: ColorSliderStyleConfiguration.Track(
                 applyingTrackInteraction(
                     to: TrackView(

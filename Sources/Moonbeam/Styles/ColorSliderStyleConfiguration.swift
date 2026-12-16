@@ -52,6 +52,14 @@ public struct ColorSliderStyleConfiguration {
     /// sliders.
     public let discreteColorCount: Int
 
+    /// The main-axis length of a single discrete color block, or `0` for
+    /// continuous sliders.
+    public let discreteBlockLength: CGFloat
+
+    /// The clamped spacing between adjacent discrete color blocks, or `0` for
+    /// continuous sliders.
+    public let segmentSpacing: CGFloat
+
     /// The slider track.
     public let track: Track
 

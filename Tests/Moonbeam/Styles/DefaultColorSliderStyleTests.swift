@@ -143,6 +143,8 @@ import SwiftUI
                 previewOffset: .zero,
                 previewScaleAnchor: .center,
                 discreteColorCount: 0,
+                discreteBlockLength: 0,
+                segmentSpacing: 0,
                 track: ColorSliderStyleConfiguration.Track(
                     Color.clear.frame(width: 100.0, height: 20.0)
                 ),

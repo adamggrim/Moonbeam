@@ -23,20 +23,50 @@ internal struct ColorSliderLayout {
     var resolvedTrackThickness: CGFloat { dimensions.resolvedTrackThickness(for: controlSize) }
     var resolvedPreviewSize: CGFloat { dimensions.resolvedPreviewSize(for: controlSize) }
 
+    internal struct DiscreteSegmentGeometry: Equatable, Sendable {
+        let spacing: CGFloat
+        let blockLength: CGFloat
+    }
+
+    /// Computes clamped inter-segment spacing and per-block main-axis length
+    /// for a discrete track.
+    internal static func discreteSegmentGeometry(
+        trackLength: CGFloat,
+        discreteColorCount: Int,
+        segmentSpacing: CGFloat
+    ) -> DiscreteSegmentGeometry {
+        guard discreteColorCount > 0 else {
+            return DiscreteSegmentGeometry(spacing: 0, blockLength: 0)
+        }
+        let safeLength = ColorSliderDimensions.sanitized(trackLength)
+        let safeSpacing = ColorSliderDimensions.sanitized(segmentSpacing)
+        let maximumSpacing: CGFloat = (discreteColorCount > 1 && safeLength > 0)
+            ? (safeLength / CGFloat(discreteColorCount - 1))
+            : 0
+        let spacing = min(safeSpacing, maximumSpacing)
+        let totalSpacing = spacing * CGFloat(discreteColorCount - 1)
+        let blockLength = max(0, (safeLength - totalSpacing) / CGFloat(discreteColorCount))
+        return DiscreteSegmentGeometry(spacing: spacing, blockLength: blockLength)
+    }
+
+    var discreteSegmentGeometry: DiscreteSegmentGeometry {
+        Self.discreteSegmentGeometry(
+            trackLength: resolvedLength,
+            discreteColorCount: discreteColorCount,
+            segmentSpacing: dimensions.sanitizedSegmentSpacing
+        )
+    }
+
     /// The effective spacing between adjacent discrete blocks, clamped so total
     /// gaps never exceed `resolvedLength`.
     var resolvedSegmentSpacing: CGFloat {
-        guard discreteColorCount > 1, resolvedLength > 0 else { return 0 }
-        let maxSpacing = resolvedLength / CGFloat(discreteColorCount - 1)
-        return min(dimensions.sanitizedSegmentSpacing, maxSpacing)
+        discreteSegmentGeometry.spacing
     }
 
     /// The main-axis length of a single discrete color block after subtracting
     /// inter-segment spacing.
     var resolvedDiscreteBlockLength: CGFloat {
-        guard discreteColorCount > 0 else { return 0 }
-        let totalSpacing = resolvedSegmentSpacing * CGFloat(discreteColorCount - 1)
-        return max(0, (resolvedLength - totalSpacing) / CGFloat(discreteColorCount))
+        discreteSegmentGeometry.blockLength
     }
 
     /// Center-to-center distance between adjacent discrete blocks (`block + gap`).

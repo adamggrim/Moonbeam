@@ -34,10 +34,11 @@ internal struct TrackView: View {
         if colors.isEmpty {
             Color.clear
         } else {
-            let maxSpacing = (colors.count > 1 && length > 0)
-                ? (length / CGFloat(colors.count - 1))
-                : 0
-            let spacing = min(dimensions.sanitizedSegmentSpacing, maxSpacing)
+            let spacing = ColorSliderLayout.discreteSegmentGeometry(
+                trackLength: length,
+                discreteColorCount: colors.count,
+                segmentSpacing: dimensions.sanitizedSegmentSpacing
+            ).spacing
             let segmentRadius = dimensions.sanitizedSegmentCornerRadius
 
             if spacing == 0 && segmentRadius == nil {
