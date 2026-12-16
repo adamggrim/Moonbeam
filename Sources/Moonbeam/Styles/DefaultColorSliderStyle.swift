@@ -10,7 +10,7 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
         /// Always renders the draggable thumb with a glass effect.
         case always
         /// Only renders the glass effect during an active drag.
-        case dragging
+        case whileDragging
         /// Never renders the draggable thumb with a glass effect.
         case never
     }
@@ -50,7 +50,7 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
         self.thumbFill = AnyShapeStyle(.white)
         self.thumbStroke = nil
         self.thumbShadow = Shadow()
-        self.glassThumb = .dragging
+        self.glassThumb = .whileDragging
         self.previewShape = nil
         self.previewStroke = nil
         self.previewShadow = Shadow()
@@ -156,9 +156,9 @@ public extension DefaultColorSliderStyle {
     }
 
     /// Sets when the draggable thumb renders with a glass effect.
-    func glassThumb(_ mode: GlassThumb) -> Self {
+    func glassThumb(_ behavior: GlassThumb) -> Self {
         var copy = self
-        copy.glassThumb = mode
+        copy.glassThumb = behavior
         return copy
     }
 
@@ -270,7 +270,7 @@ private struct DefaultColorSliderStyleView: View {
                                     let isGlassActive: Bool = {
                                         if #available(iOS 26.0, macOS 26.0, *) {
                                             return style.glassThumb == .always
-                                                || (style.glassThumb == .dragging && configuration.isDragging)
+                                                || (style.glassThumb == .whileDragging && configuration.isDragging)
                                         }
                                         return false
                                     }()

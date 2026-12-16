@@ -7,7 +7,7 @@ import SwiftUI
     func gradientInterpolation() {
         let gradient = ColorGradient(colors: [.black, .white], colorSpace: .rgb)
 
-        guard case .shader = gradient.colorTrack else {
+        guard case .shader = gradient.track else {
             Issue.record("Expected shader based color track.")
             return
         }
@@ -22,7 +22,7 @@ import SwiftUI
     func gradientInterpolationProperties() {
         let gradient = ColorGradient(colors: [.black, .white], colorSpace: .rgb)
 
-        guard case .shader = gradient.colorTrack else {
+        guard case .shader = gradient.track else {
             Issue.record("Expected shader based color track.")
             return
         }

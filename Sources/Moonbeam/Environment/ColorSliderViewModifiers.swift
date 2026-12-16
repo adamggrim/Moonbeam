@@ -2,12 +2,12 @@ import SwiftUI
 
 /// The position of the floating color preview relative to the slider.
 public enum ColorSliderPreviewPosition: Sendable, Hashable {
-    /// Positions the floating color preview above a horizontal slider, or to
-    /// the left of a vertical slider.
+    /// Positions the floating color preview above a horizontal slider, or on
+    /// the leading side of a vertical slider.
     case topLeading
 
-    /// Positions the floating color preview below a horizontal slider, or to
-    /// the right of a vertical slider.
+    /// Positions the floating color preview below a horizontal slider, or on
+    /// the trailing side of a vertical slider.
     case bottomTrailing
 }
 
@@ -48,7 +48,7 @@ extension EnvironmentValues {
     @Entry public internal(set) var colorSliderAllowsTapToSeek: Bool? = nil
     @Entry public internal(set) var colorSliderAllowsTrackScrubbing: Bool? = nil
 
-    public internal(set) var colorSliderAccessibilityFormatter: (@Sendable (Double, String?) -> String)? {
+    public internal(set) var colorSliderAccessibilityValueFormatter: (@Sendable (Double, String?) -> String)? {
         get { self[AccessibilityFormatterKey.self] }
         set { self[AccessibilityFormatterKey.self] = newValue }
     }
@@ -184,8 +184,8 @@ public extension View {
     }
 
     /// Sets a custom VoiceOver formatter to override default descriptions.
-    func colorSliderAccessibilityFormatter(_ formatter: @escaping @Sendable (Double, String?) -> String) -> some View {
-        environment(\.colorSliderAccessibilityFormatter, formatter)
+    func colorSliderAccessibilityValueFormatter(_ formatter: @escaping @Sendable (Double, String?) -> String) -> some View {
+        environment(\.colorSliderAccessibilityValueFormatter, formatter)
     }
 
     /// Sets the visual style of the draggable thumb.

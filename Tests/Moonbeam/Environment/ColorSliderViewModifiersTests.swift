@@ -90,6 +90,6 @@ import SwiftUI
         let environment = EnvironmentValues()
         #expect(environment.colorSliderDragMinimumDistance == 0.0)
         #expect(environment.colorSliderAccessibilityStep == ColorSliderDefaults.accessibilityStep)
-        #expect(environment.colorSliderAccessibilityFormatter == nil)
+        #expect(environment.colorSliderAccessibilityValueFormatter == nil)
     }
 }

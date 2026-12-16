@@ -47,7 +47,7 @@ import SwiftUI
         brightnessBends: [
             .twoWay(startHue: 200.0 / 360, endHue: 300.0 / 360, target: 0.4)
         ]
-    ).hardEdge(into: 8)
+    ).hardEdge(steps: 8)
 
     PreviewContainer { selection, progress in
         ColorSlider(

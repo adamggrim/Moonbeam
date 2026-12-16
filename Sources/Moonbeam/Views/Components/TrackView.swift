@@ -16,13 +16,13 @@ internal struct TrackView: View {
         )
 
         Group {
-            switch provider.colorTrack {
+            switch provider.track {
             case .discrete(let colors):
                 discreteTrackView(colors: colors, length: length)
             case .shader(let shaderGenerator):
                 Rectangle()
                     .fill(Color.white) // Pixels for Metal to paint on.
-                    .colorEffect(shaderGenerator(size, axis == .vertical))
+                    .colorEffect(shaderGenerator(size, axis))
                     .flipsForRightToLeftLayoutDirection(true)
             }
         }

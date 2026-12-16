@@ -207,13 +207,13 @@ float calculateBend(
 
     for (uint bendIndex = 0; bendIndex < totalBends; bendIndex++) {
         float bendType = bendsData[bendIndex].data0.x;
-        float startHue = bendsData[bendIndex].data0.y;
-        float endHue = bendsData[bendIndex].data0.z;
+        float bendStartHue = bendsData[bendIndex].data0.y;
+        float bendEndHue = bendsData[bendIndex].data0.z;
         float target = bendsData[bendIndex].data0.w;
         float hueSpan = bendsData[bendIndex].data1.x;
 
-        float minBendHue = min(startHue, endHue);
-        float maxBendHue = max(startHue, endHue);
+        float minBendHue = min(bendStartHue, bendEndHue);
+        float maxBendHue = max(bendStartHue, bendEndHue);
 
         if (currentHue >= minBendHue && currentHue <= maxBendHue) {
             float valueDifference = defaultValue - target;

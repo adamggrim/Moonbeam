@@ -7,8 +7,8 @@ import SwiftUI
     func boundsValidation() {
         let gradient = ColorGradient(colors: [.black, .white])
 
-        let edgeZero = gradient.hardEdge(into: 0)
-        let edgeOne = gradient.hardEdge(into: 1)
+        let edgeZero = gradient.hardEdge(steps: 0)
+        let edgeOne = gradient.hardEdge(steps: 1)
 
         #expect(edgeZero.colors.isEmpty)
         #expect(edgeOne.colors.isEmpty)
@@ -17,11 +17,11 @@ import SwiftUI
     @Test("Hard-edge modifier converts array")
     func modifierConversion() {
         let gradient = ColorGradient(colors: [.black, .white])
-        let hardEdgeProvider = gradient.hardEdge(into: 4)
+        let hardEdgeProvider = gradient.hardEdge(steps: 4)
 
         #expect(hardEdgeProvider.colors.count == 4)
 
-        guard case .discrete(let sourceColors) = hardEdgeProvider.colorTrack else {
+        guard case .discrete(let sourceColors) = hardEdgeProvider.track else {
             Issue.record("Expected converted color track to be discrete.")
             return
         }
@@ -34,7 +34,7 @@ import SwiftUI
         let initialColors: [Color] = [.red, .blue, .green]
         let originalProvider = HardEdgeColors(colors: initialColors)
 
-        let modifiedProvider = originalProvider.hardEdge(into: 10)
+        let modifiedProvider = originalProvider.hardEdge(steps: 10)
 
         // Return the original array when the source was already hard-edge.
         #expect(modifiedProvider.colors.count == 3)
@@ -50,8 +50,8 @@ import SwiftUI
         var darkEnvironment = EnvironmentValues()
         darkEnvironment.colorScheme = .dark
 
-        let lightHardEdge = gradient.hardEdge(into: 4, in: lightEnvironment)
-        let darkHardEdge = gradient.hardEdge(into: 4, in: darkEnvironment)
+        let lightHardEdge = gradient.hardEdge(steps: 4, in: lightEnvironment)
+        let darkHardEdge = gradient.hardEdge(steps: 4, in: darkEnvironment)
 
         let lightLab = ColorSpaceConverter.colorToOklab(lightHardEdge.colors[0], in: lightEnvironment)
         let darkLab = ColorSpaceConverter.colorToOklab(darkHardEdge.colors[0], in: darkEnvironment)
@@ -70,13 +70,13 @@ import SwiftUI
             saturation: 0.6,
             brightness: 0.6
         )
-        let hardEdge = spectrum.hardEdge(into: 6)
+        let hardEdge = spectrum.hardEdge(steps: 6)
 
         #expect(hardEdge.accessibilityColorName(at: 0.5 / 6.0) == ColorSpectrum.AccessibilityStrings.default.red)
         #expect(hardEdge.accessibilityColorName(at: 1.5 / 6.0) == ColorSpectrum.AccessibilityStrings.default.orange)
         #expect(hardEdge.accessibilityColorName(at: 2.5 / 6.0) == ColorSpectrum.AccessibilityStrings.default.yellow)
 
-        let bypassed = hardEdge.hardEdge(into: 12)
+        let bypassed = hardEdge.hardEdge(steps: 12)
         #expect(bypassed.accessibilityColorName(at: 1.5 / 6.0) == ColorSpectrum.AccessibilityStrings.default.orange)
 
         #expect(hardEdge.accessibilityColorName(at: -0.5) == hardEdge.accessibilityColorName(at: 0.0))
@@ -96,7 +96,7 @@ import SwiftUI
             endHue: 0.5,
             saturation: 0.6,
             brightness: 0.6
-        ).hardEdge(into: 6)
+        ).hardEdge(steps: 6)
         let explicit = HardEdgeColors(colors: [.green, .yellow, .orange, .red, .purple, .blue])
 
         let secondStop = 1.5 / 6.0
@@ -174,9 +174,9 @@ import SwiftUI
         #expect(explicit == identicalExplicit)
         #expect(explicit != reorderedExplicit)
 
-        let implicit = ColorSpectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
-        let identicalImplicit = ColorSpectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
-        let differentSteps = ColorSpectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 6)
+        let implicit = ColorSpectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(steps: 4)
+        let identicalImplicit = ColorSpectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(steps: 4)
+        let differentSteps = ColorSpectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(steps: 6)
         let explicitWithSameColors = HardEdgeColors(colors: implicit.colors)
 
         #expect(implicit == identicalImplicit)
@@ -186,7 +186,7 @@ import SwiftUI
 
     @Test("HardEdgeColors maps NaN and negative infinity to first stop and positive infinity to last stop")
     func nonFinitePositionClamping() {
-        let hardEdge = ColorSpectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(into: 4)
+        let hardEdge = ColorSpectrum.hsb(startHue: 0.0, endHue: 0.5).hardEdge(steps: 4)
 
         #expect(hardEdge.color(at: .nan) == hardEdge.colors.first)
         #expect(hardEdge.color(at: -.infinity) == hardEdge.colors.first)

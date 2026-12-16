@@ -14,7 +14,7 @@ import SwiftUI
         #expect(style.thumbShape == nil)
         #expect(style.thumbStroke == nil)
         #expect(style.thumbShadow == DefaultColorSliderStyle.Shadow())
-        #expect(style.glassThumb == .dragging)
+        #expect(style.glassThumb == .whileDragging)
         #expect(style.previewShape == nil)
         #expect(style.previewStroke == nil)
         #expect(style.previewShadow == DefaultColorSliderStyle.Shadow())

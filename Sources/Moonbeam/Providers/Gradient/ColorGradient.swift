@@ -20,7 +20,7 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
     public let gamut: ColorSliderGamut
 
     /// The Metal shader that renders the gradient.
-    public let colorTrack: ColorSliderTrack
+    public let track: ColorSliderTrack
 
     /// A flag indicating whether to inset the interpolation bounds so all colors
     /// occupy equal visual widths.
@@ -60,7 +60,7 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
         self.distributesEvenly = distributesEvenly
         self.gamut = gamut
 
-        self.colorTrack = .shader { size, isVertical in
+        self.track = .shader { size, axis in
             let spaceFlag: Float
             switch colorSpace {
             case .oklch: spaceFlag = Float(ColorSpaceOklch.rawValue)
@@ -70,7 +70,7 @@ public struct ColorGradient: ColorSliderProvider, Equatable {
             var shader = ShaderLibrary.bundle(.module).gradientShader(
                 .float2(size.width, size.height),
                 .colorArray(shaderColors),
-                .float(isVertical ? 1.0 : 0.0),
+                .float(axis == .vertical ? 1.0 : 0.0),
                 .float(spaceFlag),
                 .float(distributesEvenly ? 1.0 : 0.0),
                 .float(Float(gamut.shaderFlag))

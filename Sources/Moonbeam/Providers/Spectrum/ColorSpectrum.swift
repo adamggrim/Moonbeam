@@ -27,7 +27,7 @@ public struct ColorSpectrum: ColorSliderProvider, Equatable {
     public let accessibilityStrings: AccessibilityStrings
 
     /// The Metal shader that renders the spectrum.
-    public let colorTrack: ColorSliderTrack
+    public let track: ColorSliderTrack
 
     public static func == (lhs: ColorSpectrum, rhs: ColorSpectrum) -> Bool {
         lhs.configuration == rhs.configuration
@@ -118,11 +118,11 @@ public struct ColorSpectrum: ColorSliderProvider, Equatable {
         let nonEmptySecondaryBends = secondaryBendsMapped.isEmpty ? [ShaderBend.empty] : secondaryBendsMapped
         let secondaryBendsData = nonEmptySecondaryBends.withUnsafeBufferPointer { Data(buffer: $0) }
 
-        self.colorTrack = .shader { size, isVertical in
+        self.track = .shader { size, axis in
             var shader = ShaderLibrary.bundle(.module)
                 .spectrumShader(
                     .float2(size.width, size.height),
-                    .float(isVertical ? 1.0 : 0.0),
+                    .float(axis == .vertical ? 1.0 : 0.0),
                     .data(shaderData),
                     .data(startSectionsData),
                     .data(endSectionsData),

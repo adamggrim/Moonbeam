@@ -3,12 +3,12 @@ import SwiftUI
 /// A customizable, interactive view that enables selection from a dynamically
 /// generated spectrum or gradient.
 @MainActor
-public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
+public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
     /// The position of the slider, normalized to a range from 0.0 to 1.0.
     @Binding internal var value: Double
 
     /// The data source driving the slider's colors.
-    internal var provider: Source
+    internal var provider: Provider
 
     private static var dragCoordinateSpace: NamedCoordinateSpace { .named("MoonbeamColorSliderDragSpace") }
 
@@ -28,7 +28,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     @Environment(\.colorSliderPreviewSpacing) private var previewSpacing
     @Environment(\.colorSliderPreviewVisibility) private var previewVisibility
     @Environment(\.colorSliderAccessibilityPositionVisibility) private var positionVisibility
-    @Environment(\.colorSliderAccessibilityFormatter) private var accessibilityFormatter
+    @Environment(\.colorSliderAccessibilityValueFormatter) private var accessibilityFormatter
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.colorSliderThumbStyle) private var thumbStyle
     @Environment(\.colorSliderThumbVisibility) private var thumbVisibility
@@ -67,7 +67,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
         value: Binding<V>,
         in bounds: ClosedRange<V> = 0...1,
         selection: Binding<Color>? = nil,
-        provider: Source,
+        provider: Provider,
         axis: Axis = .horizontal,
         onEditingChanged: @escaping (Bool) -> Void = { _ in },
         @ViewBuilder preview: @escaping @MainActor (Color) -> Preview
@@ -84,7 +84,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     internal init(
         value: Binding<Double>,
         selection: Binding<Color>?,
-        provider: Source,
+        provider: Provider,
         axis: Axis,
         onEditingChanged: @escaping (Bool) -> Void,
         previewBuilder: (@MainActor (Color) -> Preview)?
@@ -127,7 +127,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     }
 
     private var discreteColorCount: Int {
-        if case .discrete(let colors) = provider.colorTrack {
+        if case .discrete(let colors) = provider.track {
             return colors.count
         }
         return 0
@@ -233,7 +233,7 @@ public struct ColorSlider<Source: ColorSliderProvider, Preview: View>: View {
     /// Calculates the discrete index of the slider (used to trigger haptics on
     /// hard-edge sliders).
     private func discreteIndex(layout: ColorSliderLayout) -> Int? {
-        guard case .discrete(let colors) = provider.colorTrack, !colors.isEmpty else {
+        guard case .discrete(let colors) = provider.track, !colors.isEmpty else {
             return nil
         }
 

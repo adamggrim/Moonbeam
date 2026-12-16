@@ -17,7 +17,7 @@ public extension ColorSlider where Preview == ColorSliderPreview {
         value: Binding<V>,
         in bounds: ClosedRange<V> = 0...1,
         selection: Binding<Color>? = nil,
-        provider: Source,
+        provider: Provider,
         axis: Axis = .horizontal,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
@@ -32,7 +32,7 @@ public extension ColorSlider where Preview == ColorSliderPreview {
     }
 }
 
-public extension ColorSlider where Source == ColorSpectrum {
+public extension ColorSlider where Provider == ColorSpectrum {
     /// Initializes a customizable color slider with a default HSB spectrum and
     /// custom preview view.
     ///
@@ -67,7 +67,7 @@ public extension ColorSlider where Source == ColorSpectrum {
     }
 }
 
-public extension ColorSlider where Source == ColorSpectrum, Preview == ColorSliderPreview {
+public extension ColorSlider where Provider == ColorSpectrum, Preview == ColorSliderPreview {
     /// Initializes a customizable color slider with a default HSB spectrum.
     ///
     /// - Parameters:

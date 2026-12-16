@@ -3,7 +3,7 @@ import Testing
 import SwiftUI
 
 private struct CustomFunctionProvider: ColorSliderProvider {
-    let colorTrack: ColorSliderTrack = .shader { _, _ in
+    let track: ColorSliderTrack = .shader { _, _ in
         var shader = Shader(function: .init(library: .bundle(.module), name: "gradientShader"), arguments: [])
         shader.dithersColor = true
         return shader
@@ -37,7 +37,7 @@ private struct CustomFunctionProvider: ColorSliderProvider {
     @Test("Convert into center-sampled hard-edge stops")
     func functionProviderHardEdgeConversion() {
         let provider = CustomFunctionProvider()
-        let hardEdge = provider.hardEdge(into: 4)
+        let hardEdge = provider.hardEdge(steps: 4)
 
         #expect(hardEdge.colors.count == 4)
         #expect(hardEdge.colors[0] == Color(red: 0.125, green: 0.875, blue: 0.5))

@@ -21,7 +21,7 @@
 
 - **For spectrum sliders:** Use either the HSB or Oklch color space. To improve the legibility of certain colors, you can bend saturation and brightness (HSB) or lightness and chroma (Oklch) in specific sections using the `saturationBends`, `brightnessBends`, `lightnessBends` or `chromaBends` parameters. `Moonbeam` also supports starting or ending spectrum sliders with `.black` or `.white` monochrome sections via `startSections` and `endSections`.
 - **For gradient sliders:** Create a precise gradient across two or more colors using the RGB, Oklab or Oklch color space.
-- **For hard-edge sliders:** Create a slider with discrete color blocks by providing an explicit array of colors or adding the `.hardEdge(into:)` modifier to an existing slider.
+- **For hard-edge sliders:** Create a slider with discrete color blocks by providing an explicit array of colors or adding the `.hardEdge(steps:)` modifier to an existing slider.
 
 `Moonbeam` also offers gamut, layout and thumb style customization:
 
@@ -144,13 +144,13 @@ var body: some View {
 
 ### Implicit
 
-Add the `.hardEdge(into:)` modifier to a gradient or spectrum provider to automatically sample discrete blocks:
+Add the `.hardEdge(steps:)` modifier to a gradient or spectrum provider to automatically sample discrete blocks:
 
 ```swift
 @State private var progress: Double = 0.0
 
 private let discreteGradient = ColorGradient(colors: [.red, .blue], colorSpace: .rgb)
-    .hardEdge(into: 6)
+    .hardEdge(steps: 6)
 
 var selectedColor: Color {
     discreteGradient.color(at: progress)
@@ -296,13 +296,13 @@ Apply these SwiftUI environment modifiers to a single `ColorSlider` or its paren
 - `.colorSliderDragMinimumDistance(_:)`
 - `.colorSliderAccessibilityStep(_:)`
 - `.colorSliderAccessibilityPositionVisibility(_:)`
-- `.colorSliderAccessibilityFormatter(_:)`
+- `.colorSliderAccessibilityValueFormatter(_:)`
 
 ## Accessibility
 
 Moonbeam features built-in VoiceOver support. Sliders announce their current position (percentage for continuous sliders; one-based index for hard-edge sliders) and, for spectrum providers, a descriptive color name (e.g., `"dark blue, 45%"`; `"orange, 2 of 6"`).
 
-Replace the default `"Color Slider"` label with SwiftUI's `.accessibilityLabel(_:)`, adjust the VoiceOver increment with `.colorSliderAccessibilityStep(_:)`, hide positions with `.colorSliderAccessibilityPositionVisibility(.hidden)` or supply custom descriptions with `.colorSliderAccessibilityFormatter(_:)`.
+Replace the default `"Color Slider"` label with SwiftUI's `.accessibilityLabel(_:)`, adjust the VoiceOver increment with `.colorSliderAccessibilityStep(_:)`, hide positions with `.colorSliderAccessibilityPositionVisibility(.hidden)` or supply custom descriptions with `.colorSliderAccessibilityValueFormatter(_:)`.
 
 ### Localization
 

@@ -113,8 +113,8 @@ import Testing
         }
         #expect(singleGradient.contains("ColorGradient"))
 
-        let invalidHardEdge = await captureTelemetry(containing: "hardEdge(into:)") {
-            _ = ColorGradient(colors: [.black, .white]).hardEdge(into: 1)
+        let invalidHardEdge = await captureTelemetry(containing: "hardEdge(steps:)") {
+            _ = ColorGradient(colors: [.black, .white]).hardEdge(steps: 1)
         }
         #expect(invalidHardEdge.contains("received 1"))
 

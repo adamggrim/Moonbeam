@@ -32,14 +32,14 @@ public enum ColorSliderTrack: Sendable {
     case discrete([Color])
 
     /// Renders the track using a Metal shader.
-    case shader(@Sendable (_ size: CGSize, _ isVertical: Bool) -> Shader)
+    case shader(@Sendable (_ size: CGSize, _ axis: Axis) -> Shader)
 }
 
 /// Protocol shared by `ColorSpectrum`, `ColorGradient` and `HardEdgeColors`.
 public protocol ColorSliderProvider: Sendable {
 
     /// The slider track.
-    var colorTrack: ColorSliderTrack { get }
+    var track: ColorSliderTrack { get }
 
     /// A descriptive color name for VoiceOver at a normalized position (0.0 to
     /// 1.0).

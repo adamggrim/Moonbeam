@@ -6,7 +6,7 @@ import SwiftUI
 /// Supports explicit and implicit hard-edge sliders:
 /// 1. **Explicit**: Initialize the slider using a custom array of `Color`
 ///   objects.
-/// 2. **Implicit**: Apply the `.hardEdge(into:)` modifier to convert a
+/// 2. **Implicit**: Apply the `.hardEdge(steps:)` modifier to convert a
 ///   `ColorSpectrum.hsb`, `ColorSpectrum.oklch` or `ColorGradient` into
 ///   discrete color blocks sampled from the center of each block.
 public struct HardEdgeColors: ColorSliderProvider, Equatable {
@@ -14,7 +14,7 @@ public struct HardEdgeColors: ColorSliderProvider, Equatable {
     public let colors: [Color]
 
     /// The color array for rendering the track as discrete blocks.
-    public let colorTrack: ColorSliderTrack
+    public let track: ColorSliderTrack
 
     private let accessibilityColorNames: [String?]
 
@@ -29,13 +29,13 @@ public struct HardEdgeColors: ColorSliderProvider, Equatable {
     ///   blocks.
     public init(colors: [Color]) {
         self.colors = colors
-        self.colorTrack = .discrete(colors)
+        self.track = .discrete(colors)
         self.accessibilityColorNames = []
     }
 
     internal init(colors: [Color], accessibilityColorNames: [String?]) {
         self.colors = colors
-        self.colorTrack = .discrete(colors)
+        self.track = .discrete(colors)
         self.accessibilityColorNames = accessibilityColorNames
     }
 
@@ -73,17 +73,17 @@ public extension ColorSliderProvider {
     ///     Defaults to `EnvironmentValues()`.
     /// - Returns: A `HardEdgeColors` provider containing the sampled colors.
     func hardEdge(
-        into steps: Int,
+        steps: Int,
         in environment: EnvironmentValues = EnvironmentValues()
     ) -> HardEdgeColors {
         guard steps > 1 else {
             MoonbeamTelemetry.reportNonFatalError(
-                "hardEdge(into:) requires at least 2 steps (received \(steps)). Returning an empty color array."
+                "hardEdge(steps:) requires at least 2 steps (received \(steps)). Returning an empty color array."
             )
             return HardEdgeColors(colors: [])
         }
 
-        switch self.colorTrack {
+        switch self.track {
         case .discrete(let colors):
             if let existing = self as? HardEdgeColors {
                 return existing
