@@ -286,7 +286,7 @@ import SwiftUI
                     && overshot.squashedSize.width < configuration.thumbSize.width
                     && abs((overshot.squashedSize.width * overshot.squashedSize.height) - restingArea) < 0.001
 
-                let disabledSquash = configuration.thumbBoundaryState(for: -12.0, maxSquash: 0.0)
+                let disabledSquash = configuration.thumbBoundaryState(for: -12.0, maximumSquash: 0.0)
                 let overrideMatches = disabledSquash.clampedOffset == -12.0
                     && disabledSquash.squashedSize == configuration.thumbSize
                     && disabledSquash.alignment == .center

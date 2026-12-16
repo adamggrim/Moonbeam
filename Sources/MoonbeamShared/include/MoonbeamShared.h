@@ -72,8 +72,8 @@ typedef struct {
 typedef struct {
     float startSectionBoundary;
     float hueSectionBoundary;
-    float minimumHue;
-    float maximumHue;
+    float startHue;
+    float endHue;
     float baseSaturation;
     float baseBrightness;
     uint32_t colorSpaceFlag;

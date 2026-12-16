@@ -131,12 +131,12 @@ internal struct ColorSliderLayout {
         bounds: ClosedRange<CGFloat>?,
         thumbSize: CGSize,
         axis: Axis,
-        maxSquash: CGFloat
+        maximumSquash: CGFloat
     ) -> ColorSliderStyleConfiguration.ThumbBoundaryState {
         let restingMain = axis == .horizontal ? thumbSize.width : thumbSize.height
         let restingCross = axis == .horizontal ? thumbSize.height : thumbSize.width
 
-        guard let bounds, maxSquash > 0, restingMain > 0, restingCross > 0 else {
+        guard let bounds, maximumSquash > 0, restingMain > 0, restingCross > 0 else {
             return ColorSliderStyleConfiguration.ThumbBoundaryState(
                 clampedOffset: mainAxisOffset,
                 squashedSize: thumbSize,
@@ -164,7 +164,7 @@ internal struct ColorSliderLayout {
             )
         }
 
-        let maxDelta = restingMain * maxSquash
+        let maxDelta = restingMain * maximumSquash
         let delta = rubberBandOffset(
             overflow,
             limit: maxDelta,
@@ -385,7 +385,7 @@ internal struct ColorSliderLayout {
             bounds: thumbMainAxisBounds,
             thumbSize: thumbSize,
             axis: axis,
-            maxSquash: allowsRubberBanding ? ColorSliderDefaults.maxSquashFraction : 0
+            maximumSquash: allowsRubberBanding ? ColorSliderDefaults.maximumSquashFraction : 0
         )
     }
 

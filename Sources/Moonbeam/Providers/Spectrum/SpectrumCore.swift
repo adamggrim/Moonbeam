@@ -147,8 +147,8 @@ internal func encodeSpectrumData(
     var shaderData = SpectrumShaderData(
         startSectionBoundary: Float(startFraction),
         hueSectionBoundary: Float(1.0 - endFraction),
-        minimumHue: Float(startHue),
-        maximumHue: Float(endHue),
+        startHue: Float(startHue),
+        endHue: Float(endHue),
         baseSaturation: Float(primaryValue),
         baseBrightness: Float(secondaryValue),
         colorSpaceFlag: shaderFlag,

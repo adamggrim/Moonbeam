@@ -434,7 +434,7 @@ import SwiftUI
             bounds: bounds,
             thumbSize: restingSize,
             axis: .horizontal,
-            maxSquash: 0.16
+            maximumSquash: 0.16
         )
         #expect(inBounds.clampedOffset == 80.0)
         #expect(inBounds.squashedSize == restingSize)
@@ -445,7 +445,7 @@ import SwiftUI
             bounds: bounds,
             thumbSize: restingSize,
             axis: .horizontal,
-            maxSquash: 0.0
+            maximumSquash: 0.0
         )
         #expect(disabled.clampedOffset == -20.0)
         #expect(disabled.squashedSize == restingSize)
@@ -456,7 +456,7 @@ import SwiftUI
             bounds: nil,
             thumbSize: restingSize,
             axis: .horizontal,
-            maxSquash: 0.16
+            maximumSquash: 0.16
         )
         #expect(missingBounds.clampedOffset == -20.0)
         #expect(missingBounds.squashedSize == restingSize)
@@ -474,7 +474,7 @@ import SwiftUI
             bounds: bounds,
             thumbSize: horizontalSize,
             axis: .horizontal,
-            maxSquash: 0.16
+            maximumSquash: 0.16
         )
         #expect(leadingHit.clampedOffset == -5.0)
         #expect(leadingHit.alignment == .leading)
@@ -487,7 +487,7 @@ import SwiftUI
             bounds: bounds,
             thumbSize: horizontalSize,
             axis: .horizontal,
-            maxSquash: 0.16
+            maximumSquash: 0.16
         )
         #expect(trailingHit.clampedOffset == 195.0)
         #expect(trailingHit.alignment == .trailing)
@@ -502,7 +502,7 @@ import SwiftUI
             bounds: bounds,
             thumbSize: verticalSize,
             axis: .vertical,
-            maxSquash: 0.16
+            maximumSquash: 0.16
         )
         #expect(bottomHit.clampedOffset == -5.0)
         #expect(bottomHit.alignment == .bottom)
@@ -515,7 +515,7 @@ import SwiftUI
             bounds: bounds,
             thumbSize: verticalSize,
             axis: .vertical,
-            maxSquash: 0.16
+            maximumSquash: 0.16
         )
         #expect(topHit.clampedOffset == 195.0)
         #expect(topHit.alignment == .top)
@@ -523,34 +523,34 @@ import SwiftUI
         #expect(abs(topHit.squashedSize.height - bottomHit.squashedSize.height) < 0.0001)
     }
 
-    @Test("Thumb outer boundary squash increases monotonically and approaches maxSquash asymptotically")
+    @Test("Thumb outer boundary squash increases monotonically and approaches maximumSquash asymptotically")
     func thumbOuterBoundarySquashAsymptoticBounds() {
         let restingSize = CGSize(width: 50.0, height: 30.0)
         let restingArea = restingSize.width * restingSize.height
         let bounds: ClosedRange<CGFloat> = 0.0...200.0
-        let maxSquash: CGFloat = 0.16
-        let minMainAxis = restingSize.width * (1.0 - maxSquash)
+        let maximumSquash: CGFloat = 0.16
+        let minMainAxis = restingSize.width * (1.0 - maximumSquash)
 
         let lightHit = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: -4.0,
             bounds: bounds,
             thumbSize: restingSize,
             axis: .horizontal,
-            maxSquash: maxSquash
+            maximumSquash: maximumSquash
         )
         let heavyHit = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: -40.0,
             bounds: bounds,
             thumbSize: restingSize,
             axis: .horizontal,
-            maxSquash: maxSquash
+            maximumSquash: maximumSquash
         )
         let extremeHit = ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: -10_000.0,
             bounds: bounds,
             thumbSize: restingSize,
             axis: .horizontal,
-            maxSquash: maxSquash
+            maximumSquash: maximumSquash
         )
 
         #expect(lightHit.squashedSize.width > heavyHit.squashedSize.width)

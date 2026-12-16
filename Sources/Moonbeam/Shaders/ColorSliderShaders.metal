@@ -199,11 +199,11 @@ float calculateBend(
     float defaultValue,
     device const ShaderBend* bendsData,
     uint totalBends,
-    float minimumHue,
-    float maximumHue,
+    float spectrumStartHue,
+    float spectrumEndHue,
     uint colorSpaceFlag
 ) {
-    bool isReversedSpectrum = minimumHue > maximumHue;
+    bool isReversedSpectrum = spectrumStartHue > spectrumEndHue;
 
     for (uint bendIndex = 0; bendIndex < totalBends; bendIndex++) {
         float bendType = bendsData[bendIndex].data0.x;
@@ -222,7 +222,7 @@ float calculateBend(
             float normalizedPosition = clamp((hueSpan != 0.0f) ? (hueOffset / hueSpan) : 0.0f, 0.0f, 1.0f);
 
             if (bendType == float(MoonbeamBendTypeOneWay)) { // One-way bend
-                if (abs(entryHue - minimumHue) < hueComparisonTolerance) {
+                if (abs(entryHue - spectrumStartHue) < hueComparisonTolerance) {
                     float easeOut = normalizedPosition * (1.0f + normalizedPosition * (1.0f - normalizedPosition));
                     return target + (valueDifference * easeOut);
                 } else {
@@ -252,8 +252,8 @@ inline float2 calculateMonochromeFade(
     float baseSaturation,
     float baseBrightness,
     uint colorSpaceFlag,
-    float minimumHue,
-    float maximumHue,
+    float spectrumStartHue,
+    float spectrumEndHue,
     bool isReversedSpectrum,
     device const ShaderBend* saturationBendsData,
     uint saturationBendsCount,
@@ -270,8 +270,8 @@ inline float2 calculateMonochromeFade(
         float endHue = saturationBendsData[bendIndex].data0.z;
         float leadingEdge = isReversedSpectrum ? max(startHue, endHue) : min(startHue, endHue);
         float trailingEdge = isReversedSpectrum ? min(startHue, endHue) : max(startHue, endHue);
-        bool matchesStart = abs(leadingEdge - minimumHue) < hueComparisonTolerance;
-        bool matchesEnd = !matchesStart && abs(trailingEdge - maximumHue) < hueComparisonTolerance;
+        bool matchesStart = abs(leadingEdge - spectrumStartHue) < hueComparisonTolerance;
+        bool matchesEnd = !matchesStart && abs(trailingEdge - spectrumEndHue) < hueComparisonTolerance;
         if (isStartBend ? matchesStart : matchesEnd) {
             finalSaturation = isWhiteSection == 1.0
                 ? fadeFactor * saturationBendsData[bendIndex].data0.w
@@ -285,8 +285,8 @@ inline float2 calculateMonochromeFade(
         float endHue = brightnessBendsData[bendIndex].data0.z;
         float leadingEdge = isReversedSpectrum ? max(startHue, endHue) : min(startHue, endHue);
         float trailingEdge = isReversedSpectrum ? min(startHue, endHue) : max(startHue, endHue);
-        bool matchesStart = abs(leadingEdge - minimumHue) < hueComparisonTolerance;
-        bool matchesEnd = !matchesStart && abs(trailingEdge - maximumHue) < hueComparisonTolerance;
+        bool matchesStart = abs(leadingEdge - spectrumStartHue) < hueComparisonTolerance;
+        bool matchesEnd = !matchesStart && abs(trailingEdge - spectrumEndHue) < hueComparisonTolerance;
         if (isStartBend ? matchesStart : matchesEnd) {
             finalBrightness = isWhiteSection == 1.0
                 ? brightnessBendsData[bendIndex].data0.w
@@ -450,8 +450,8 @@ half4 spectrumShader(
 
     float startSectionBoundary = data->startSectionBoundary;
     float hueSectionBoundary = data->hueSectionBoundary;
-    float minimumHue = data->minimumHue;
-    float maximumHue = data->maximumHue;
+    float startHue = data->startHue;
+    float endHue = data->endHue;
     float baseSaturation = data->baseSaturation;
     float baseBrightness = data->baseBrightness;
     uint colorSpaceFlag = data->colorSpaceFlag;
@@ -475,7 +475,7 @@ half4 spectrumShader(
     uint saturationBendsCount = min(data->saturationBendsCount, maxSaturationBends);
     uint brightnessBendsCount = min(data->brightnessBendsCount, maxBrightnessBends);
 
-    bool isReversedSpectrum = minimumHue > maximumHue;
+    bool isReversedSpectrum = startHue > endHue;
 
     if (normalizedPosition < startSectionBoundary) {
         float cumulativeStartPosition = 0.0;
@@ -499,12 +499,12 @@ half4 spectrumShader(
                         : rawFade * (1.0f + rawFade * (1.0f - rawFade));
                     float2 fade = calculateMonochromeFade(
                         isWhiteSection, easedFade, baseSaturation, baseBrightness,
-                        colorSpaceFlag, minimumHue, maximumHue, isReversedSpectrum,
+                        colorSpaceFlag, startHue, endHue, isReversedSpectrum,
                         saturationBendsData, saturationBendsCount,
                         brightnessBendsData, brightnessBendsCount, true
                     );
                     return half4(
-                        half3(resolveColor(colorSpaceFlag, gamutFlag, minimumHue, fade.x, fade.y))
+                        half3(resolveColor(colorSpaceFlag, gamutFlag, startHue, fade.x, fade.y))
                             * currentColor.a,
                         currentColor.a
                     );
@@ -516,7 +516,7 @@ half4 spectrumShader(
                     float smoothRel = smoothstep(0.0f, 1.0f, relativePositionInSection);
                     float interpolatedBrightness = startingBrightness + brightnessDelta * smoothRel;
                     return half4(
-                        half3(resolveColor(colorSpaceFlag, gamutFlag, minimumHue, 0.0, interpolatedBrightness))
+                        half3(resolveColor(colorSpaceFlag, gamutFlag, startHue, 0.0, interpolatedBrightness))
                             * currentColor.a,
                         currentColor.a
                     );
@@ -531,16 +531,16 @@ half4 spectrumShader(
         float relativeHuePosition = (hueSectionBoundary > startSectionBoundary)
             ? (distanceFromStart / hueSectionWidth)
             : 0.0;
-        float rawHue = minimumHue + relativeHuePosition * (maximumHue - minimumHue);
-        float currentHue = clamp(rawHue, min(minimumHue, maximumHue), max(minimumHue, maximumHue));
+        float rawHue = startHue + relativeHuePosition * (endHue - startHue);
+        float currentHue = clamp(rawHue, min(startHue, endHue), max(startHue, endHue));
 
         float calculatedSaturation = calculateBend(
             currentHue,
             baseSaturation,
             saturationBendsData,
             saturationBendsCount,
-            minimumHue,
-            maximumHue,
+            startHue,
+            endHue,
             colorSpaceFlag
         );
         float calculatedBrightness = calculateBend(
@@ -548,8 +548,8 @@ half4 spectrumShader(
             baseBrightness,
             brightnessBendsData,
             brightnessBendsCount,
-            minimumHue,
-            maximumHue,
+            startHue,
+            endHue,
             colorSpaceFlag
         );
 
@@ -580,12 +580,12 @@ half4 spectrumShader(
                         : rawFade * (1.0f + rawFade * (1.0f - rawFade));
                     float2 fade = calculateMonochromeFade(
                         isWhiteSection, easedFade, baseSaturation, baseBrightness,
-                        colorSpaceFlag, minimumHue, maximumHue, isReversedSpectrum,
+                        colorSpaceFlag, startHue, endHue, isReversedSpectrum,
                         saturationBendsData, saturationBendsCount,
                         brightnessBendsData, brightnessBendsCount, false
                     );
                     return half4(
-                        half3(resolveColor(colorSpaceFlag, gamutFlag, maximumHue, fade.x, fade.y))
+                        half3(resolveColor(colorSpaceFlag, gamutFlag, endHue, fade.x, fade.y))
                             * currentColor.a,
                         currentColor.a
                     );
@@ -597,7 +597,7 @@ half4 spectrumShader(
                     float smoothRel = smoothstep(0.0f, 1.0f, relativePositionInSection);
                     float interpolatedBrightness = startingBrightness + brightnessDelta * smoothRel;
                     return half4(
-                        half3(resolveColor(colorSpaceFlag, gamutFlag, maximumHue, 0.0, interpolatedBrightness))
+                        half3(resolveColor(colorSpaceFlag, gamutFlag, endHue, 0.0, interpolatedBrightness))
                             * currentColor.a,
                         currentColor.a
                     );

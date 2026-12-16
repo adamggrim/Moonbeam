@@ -113,21 +113,21 @@ public struct ColorSliderStyleConfiguration {
     /// - Parameters:
     ///   - mainAxisOffset: The main-axis offset to evaluate. Defaults to
     ///     `thumbMainAxisOffset`.
-    ///   - maxSquash: The asymptotic maximum squash fraction. Defaults to
-    ///     `ColorSliderDefaults.maxSquashFraction` when `allowsRubberBanding` is
+    ///   - maximumSquash: The asymptotic maximum squash fraction. Defaults to
+    ///     `ColorSliderDefaults.maximumSquashFraction` when `allowsRubberBanding` is
     ///     enabled, otherwise `0`.
     /// - Returns: The resolved outer boundary clamping and squash geometry.
     public func thumbBoundaryState(
         for mainAxisOffset: CGFloat? = nil,
-        maxSquash: CGFloat? = nil
+        maximumSquash: CGFloat? = nil
     ) -> ThumbBoundaryState {
-        let resolvedMaxSquash = maxSquash ?? (allowsRubberBanding ? ColorSliderDefaults.maxSquashFraction : 0)
+        let resolvedMaximumSquash = maximumSquash ?? (allowsRubberBanding ? ColorSliderDefaults.maximumSquashFraction : 0)
         return ColorSliderLayout.thumbOuterBoundaryState(
             mainAxisOffset: mainAxisOffset ?? thumbMainAxisOffset,
             bounds: thumbMainAxisBounds,
             thumbSize: thumbSize,
             axis: axis,
-            maxSquash: resolvedMaxSquash
+            maximumSquash: resolvedMaximumSquash
         )
     }
 }

@@ -25,8 +25,8 @@ import MoonbeamShared
         data.withUnsafeBytes { rawBuffer in
             let shaderData = rawBuffer.load(as: SpectrumShaderData.self)
 
-            #expect(shaderData.minimumHue == 0.1)
-            #expect(shaderData.maximumHue == 0.9)
+            #expect(shaderData.startHue == 0.1)
+            #expect(shaderData.endHue == 0.9)
             #expect(shaderData.baseSaturation == 0.8)
             #expect(shaderData.baseBrightness == 0.9)
             #expect(shaderData.startSectionsCount == 1)
