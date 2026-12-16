@@ -131,7 +131,7 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
         )
     }
 
-    private var discreteColorCount: Int {
+    private var colorBlockCount: Int {
         if case .discrete(let colors) = provider.track {
             return colors.count
         }
@@ -141,7 +141,7 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
     /// The resolved thumb style, defaulting to `.colorOutline()` for
     /// hard-edge sliders and `.standard` for continuous sliders.
     private var resolvedThumbStyle: ColorSliderThumbStyle {
-        ColorSliderThumbStyle.resolved(thumbStyle, discreteColorCount: discreteColorCount)
+        ColorSliderThumbStyle.resolved(thumbStyle, colorBlockCount: colorBlockCount)
     }
 
     private var isThumbHidden: Bool { thumbVisibility == .hidden }
@@ -152,7 +152,7 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
     private var resolvedAllowsRubberBanding: Bool {
         if let allowsRubberBanding { return allowsRubberBanding }
         guard !isThumbHidden else { return false }
-        if case .colorOutline = resolvedThumbStyle, discreteColorCount > 0 { return true }
+        if case .colorOutline = resolvedThumbStyle, colorBlockCount > 0 { return true }
         return false
     }
 
@@ -166,25 +166,25 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
         )
     }
 
-    /// Whether the slider snaps to discrete color blocks. Defaults to `true`
-    /// for `.colorOutline` hard-edge sliders, otherwise `false`.
+    /// Whether the slider snaps to color blocks. Defaults to `true` for
+    /// `.colorOutline` hard-edge sliders, otherwise `false`.
     private var shouldSnapToColor: Bool {
         if let explicitlySet = snapsToColor { return explicitlySet }
-        if case .colorOutline = resolvedThumbStyle, discreteColorCount > 0 { return true }
+        if case .colorOutline = resolvedThumbStyle, colorBlockCount > 0 { return true }
         return false
     }
 
     /// Whether tapping directly on the slider track jumps to that position.
     /// Defaults to `true` for hard-edge sliders and `false` otherwise.
     private var resolvedAllowsTapToSeek: Bool {
-        Self.resolvedAllowsTapToSeek(allowsTapToSeek, discreteColorCount: discreteColorCount)
+        Self.resolvedAllowsTapToSeek(allowsTapToSeek, colorBlockCount: colorBlockCount)
     }
 
     nonisolated internal static func resolvedAllowsTapToSeek(
         _ explicitValue: Bool?,
-        discreteColorCount: Int
+        colorBlockCount: Int
     ) -> Bool {
-        explicitValue ?? (discreteColorCount > 0)
+        explicitValue ?? (colorBlockCount > 0)
     }
 
     /// Whether touching down and dragging anywhere on the slider track scrubs
@@ -264,7 +264,7 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
             layoutDirection: layoutDirection,
             thumbStyle: resolvedThumbStyle,
             thumbVisibility: thumbVisibility,
-            discreteColorCount: discreteColorCount,
+            colorBlockCount: colorBlockCount,
             allowsRubberBanding: resolvedAllowsRubberBanding
         )
 
@@ -285,9 +285,9 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
             allowsRubberBanding: resolvedAllowsRubberBanding,
             previewOffset: layout.previewOffsetSize,
             previewScaleAnchor: layout.previewScaleAnchor,
-            discreteColorCount: discreteColorCount,
-            discreteBlockLength: layout.resolvedDiscreteBlockLength,
-            segmentSpacing: layout.resolvedSegmentSpacing,
+            colorBlockCount: colorBlockCount,
+            colorBlockLength: layout.resolvedColorBlockLength,
+            colorBlockSpacing: layout.resolvedColorBlockSpacing,
             track: ColorSliderStyleConfiguration.Track(
                 applyingTrackInteraction(
                     to: TrackView(
@@ -382,7 +382,7 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
                     Self.formattedAccessibilityValue(
                         value: value,
                         colorName: provider.accessibilityColorName(at: value),
-                        discreteColorCount: discreteColorCount,
+                        colorBlockCount: colorBlockCount,
                         positionVisibility: positionVisibility,
                         formatter: accessibilityFormatter
                     )
@@ -552,14 +552,14 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
         from value: Double,
         by steps: Int,
         stepSize: Double,
-        discreteColorCount: Int,
+        colorBlockCount: Int,
         shouldSnapToColor: Bool
     ) -> Double {
         let clamped = ColorSliderLayout.clampedValue(value)
-        if shouldSnapToColor, discreteColorCount > 0 {
-            let currentIndex = min(max(0, Int(clamped * Double(discreteColorCount))), discreteColorCount - 1)
-            let nextIndex = min(max(0, currentIndex + steps), discreteColorCount - 1)
-            return (Double(nextIndex) + 0.5) / Double(discreteColorCount)
+        if shouldSnapToColor, colorBlockCount > 0 {
+            let currentIndex = min(max(0, Int(clamped * Double(colorBlockCount))), colorBlockCount - 1)
+            let nextIndex = min(max(0, currentIndex + steps), colorBlockCount - 1)
+            return (Double(nextIndex) + 0.5) / Double(colorBlockCount)
         }
         let validStep = stepSize.isFinite ? abs(stepSize) : ColorSliderDefaults.accessibilityStep
         return ColorSliderLayout.clampedValue(clamped + (Double(steps) * validStep))
@@ -567,13 +567,13 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
 
     nonisolated internal static func jumpToBoundary(
         _ boundary: Double,
-        discreteColorCount: Int,
+        colorBlockCount: Int,
         shouldSnapToColor: Bool
     ) -> Double {
         let clamped = ColorSliderLayout.clampedValue(boundary)
-        if shouldSnapToColor, discreteColorCount > 0 {
-            let index = clamped <= 0.0 ? 0 : (discreteColorCount - 1)
-            return (Double(index) + 0.5) / Double(discreteColorCount)
+        if shouldSnapToColor, colorBlockCount > 0 {
+            let index = clamped <= 0.0 ? 0 : (colorBlockCount - 1)
+            return (Double(index) + 0.5) / Double(colorBlockCount)
         }
         return clamped
     }
@@ -592,7 +592,7 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
                 from: value,
                 by: steps,
                 stepSize: accessibilityStep,
-                discreteColorCount: discreteColorCount,
+                colorBlockCount: colorBlockCount,
                 shouldSnapToColor: shouldSnapToColor
             )
         )
@@ -602,7 +602,7 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
         commitValue(
             Self.jumpToBoundary(
                 boundary,
-                discreteColorCount: discreteColorCount,
+                colorBlockCount: colorBlockCount,
                 shouldSnapToColor: shouldSnapToColor
             )
         )
@@ -640,7 +640,7 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
     nonisolated internal static func formattedAccessibilityValue(
         value: Double,
         colorName: String?,
-        discreteColorCount: Int,
+        colorBlockCount: Int,
         positionVisibility: Visibility,
         formatter: (@Sendable (Double, String?) -> String)?
     ) -> String {
@@ -654,13 +654,13 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
 
         let clamped = ColorSliderLayout.clampedValue(value)
         let positionDescription: String
-        if discreteColorCount > 0 {
-            let index = min(max(0, Int(clamped * Double(discreteColorCount))), discreteColorCount - 1)
+        if colorBlockCount > 0 {
+            let index = min(max(0, Int(clamped * Double(colorBlockCount))), colorBlockCount - 1)
             let format = ColorSpectrum.AccessibilityStrings.localized(
                 "moonbeam.format.slider_position",
                 defaultValue: "%1$lld of %2$lld"
             )
-            positionDescription = String(format: format, Int64(index + 1), Int64(discreteColorCount))
+            positionDescription = String(format: format, Int64(index + 1), Int64(colorBlockCount))
         } else {
             positionDescription = clamped.formatted(.percent)
         }

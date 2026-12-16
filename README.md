@@ -281,7 +281,7 @@ ColorSlider(
 Apply these SwiftUI environment modifiers to a single `ColorSlider` or its parent view. All parameters are optional and default to `nil`, preserving values inherited from ancestor views:
 
 - `.colorSliderTrack(length:thickness:cornerRadius:)`
-- `.colorSliderSegments(spacing:cornerRadius:)`
+- `.colorSliderColorBlocks(spacing:cornerRadius:)`
 - `.colorSliderThumb(_:style:thickness:length:dragScale:)` *(style defaults to `.colorOutline()` for hard-edge sliders, otherwise `.standard`)*
 - `.colorSliderPreview(_:at:spacing:size:hiddenScale:)` *(accepts `SwiftUI.Edge` for `at`)*
 - `.colorSliderInteraction(allowsTapToSeek:allowsTrackScrubbing:allowsRubberBanding:snapsToColor:minimumDragDistance:)` *(tap-to-seek defaults to `true` for hard-edge sliders; track scrubbing defaults to `true` when the thumb is `.hidden`)*

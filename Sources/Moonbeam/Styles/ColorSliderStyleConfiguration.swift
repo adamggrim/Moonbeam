@@ -48,17 +48,17 @@ public struct ColorSliderStyleConfiguration {
     /// The anchor point for animating the floating color preview out of the thumb.
     public let previewScaleAnchor: UnitPoint
 
-    /// The number of discrete colors in the data source, or `0` for continuous
+    /// The number of color blocks in the data source, or `0` for continuous
     /// sliders.
-    public let discreteColorCount: Int
+    public let colorBlockCount: Int
 
-    /// The main-axis length of a single discrete color block, or `0` for
-    /// continuous sliders.
-    public let discreteBlockLength: CGFloat
+    /// The main-axis length of a single color block, or `0` for continuous
+    /// sliders.
+    public let colorBlockLength: CGFloat
 
-    /// The clamped spacing between adjacent discrete color blocks, or `0` for
-    /// continuous sliders.
-    public let segmentSpacing: CGFloat
+    /// The clamped spacing between adjacent color blocks, or `0` for continuous
+    /// sliders.
+    public let colorBlockSpacing: CGFloat
 
     /// The slider track.
     public let track: Track

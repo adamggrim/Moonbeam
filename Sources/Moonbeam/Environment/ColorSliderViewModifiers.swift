@@ -17,9 +17,9 @@ public enum ColorSliderThumbStyle: Sendable, Hashable {
     /// hard-edge sliders and `.standard` for continuous sliders.
     internal static func resolved(
         _ explicitStyle: ColorSliderThumbStyle?,
-        discreteColorCount: Int
+        colorBlockCount: Int
     ) -> ColorSliderThumbStyle {
-        explicitStyle ?? (discreteColorCount > 0 ? .colorOutline() : .standard)
+        explicitStyle ?? (colorBlockCount > 0 ? .colorOutline() : .standard)
     }
 }
 
@@ -80,24 +80,24 @@ public extension View {
         }
     }
 
-    /// Customizes the spacing and corner radius of individual segments on
+    /// Customizes the spacing and corner radius of individual color blocks on
     /// hard-edge sliders.
     ///
-    /// Spacing is subtracted from the discrete color blocks so the slider's
-    /// total track length remains unchanged. Only non-`nil` parameters override
-    /// values inherited from ancestor views.
+    /// Spacing is subtracted from the color blocks so the slider's total track
+    /// length remains unchanged. Only non-`nil` parameters override values
+    /// inherited from ancestor views.
     ///
     /// - Parameters:
-    ///   - spacing: The gap between adjacent discrete color segments.
-    ///   - cornerRadius: The continuous corner radius of each discrete segment.
-    func colorSliderSegments(
+    ///   - spacing: The gap between adjacent color blocks.
+    ///   - cornerRadius: The continuous corner radius of each color block.
+    func colorSliderColorBlocks(
         spacing: CGFloat? = nil,
         cornerRadius: CGFloat? = nil
     ) -> some View {
         transformEnvironment(\.colorSliderDimensions) { dimensions in
             dimensions.merge(
-                segmentSpacing: spacing,
-                segmentCornerRadius: cornerRadius
+                colorBlockSpacing: spacing,
+                colorBlockCornerRadius: cornerRadius
             )
         }
     }

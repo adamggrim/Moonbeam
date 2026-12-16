@@ -14,7 +14,7 @@ internal struct ColorSliderLayout {
     var layoutDirection: LayoutDirection = .leftToRight
     var thumbStyle: ColorSliderThumbStyle = .standard
     var thumbVisibility: Visibility = .automatic
-    var discreteColorCount: Int = 0
+    var colorBlockCount: Int = 0
     var allowsRubberBanding: Bool = false
 
     private var isThumbHidden: Bool { thumbVisibility == .hidden }
@@ -23,68 +23,68 @@ internal struct ColorSliderLayout {
     var resolvedTrackThickness: CGFloat { dimensions.resolvedTrackThickness(for: controlSize) }
     var resolvedPreviewSize: CGFloat { dimensions.resolvedPreviewSize(for: controlSize) }
 
-    internal struct DiscreteSegmentGeometry: Equatable, Sendable {
+    internal struct ColorBlockGeometry: Equatable, Sendable {
+        let length: CGFloat
         let spacing: CGFloat
-        let blockLength: CGFloat
     }
 
-    /// Computes clamped inter-segment spacing and per-block main-axis length
-    /// for a discrete track.
-    internal static func discreteSegmentGeometry(
+    /// Computes clamped inter-block spacing and per-block main-axis length
+    /// for a hard-edge track.
+    internal static func colorBlockGeometry(
         trackLength: CGFloat,
-        discreteColorCount: Int,
-        segmentSpacing: CGFloat
-    ) -> DiscreteSegmentGeometry {
-        guard discreteColorCount > 0 else {
-            return DiscreteSegmentGeometry(spacing: 0, blockLength: 0)
+        colorBlockCount: Int,
+        colorBlockSpacing: CGFloat
+    ) -> ColorBlockGeometry {
+        guard colorBlockCount > 0 else {
+            return ColorBlockGeometry(length: 0, spacing: 0)
         }
         let safeLength = ColorSliderDimensions.sanitized(trackLength)
-        let safeSpacing = ColorSliderDimensions.sanitized(segmentSpacing)
-        let maximumSpacing: CGFloat = (discreteColorCount > 1 && safeLength > 0)
-            ? (safeLength / CGFloat(discreteColorCount - 1))
+        let safeSpacing = ColorSliderDimensions.sanitized(colorBlockSpacing)
+        let maximumSpacing: CGFloat = (colorBlockCount > 1 && safeLength > 0)
+            ? (safeLength / CGFloat(colorBlockCount - 1))
             : 0
         let spacing = min(safeSpacing, maximumSpacing)
-        let totalSpacing = spacing * CGFloat(discreteColorCount - 1)
-        let blockLength = max(0, (safeLength - totalSpacing) / CGFloat(discreteColorCount))
-        return DiscreteSegmentGeometry(spacing: spacing, blockLength: blockLength)
+        let totalSpacing = spacing * CGFloat(colorBlockCount - 1)
+        let length = max(0, (safeLength - totalSpacing) / CGFloat(colorBlockCount))
+        return ColorBlockGeometry(length: length, spacing: spacing)
     }
 
-    var discreteSegmentGeometry: DiscreteSegmentGeometry {
-        Self.discreteSegmentGeometry(
+    var colorBlockGeometry: ColorBlockGeometry {
+        Self.colorBlockGeometry(
             trackLength: resolvedLength,
-            discreteColorCount: discreteColorCount,
-            segmentSpacing: dimensions.sanitizedSegmentSpacing
+            colorBlockCount: colorBlockCount,
+            colorBlockSpacing: dimensions.sanitizedColorBlockSpacing
         )
     }
 
-    /// The effective spacing between adjacent discrete blocks, clamped so total
+    /// The main-axis length of a single color block after subtracting
+    /// inter-block spacing.
+    var resolvedColorBlockLength: CGFloat {
+        colorBlockGeometry.length
+    }
+
+    /// The effective spacing between adjacent color blocks, clamped so total
     /// gaps never exceed `resolvedLength`.
-    var resolvedSegmentSpacing: CGFloat {
-        discreteSegmentGeometry.spacing
+    var resolvedColorBlockSpacing: CGFloat {
+        colorBlockGeometry.spacing
     }
 
-    /// The main-axis length of a single discrete color block after subtracting
-    /// inter-segment spacing.
-    var resolvedDiscreteBlockLength: CGFloat {
-        discreteSegmentGeometry.blockLength
-    }
-
-    /// Center-to-center distance between adjacent discrete blocks (`block + gap`).
-    private var segmentStride: CGFloat {
-        resolvedDiscreteBlockLength + resolvedSegmentSpacing
+    /// Center-to-center distance between adjacent color blocks (`length + spacing`).
+    private var colorBlockStride: CGFloat {
+        resolvedColorBlockLength + resolvedColorBlockSpacing
     }
 
     /// The thumb thickness along the slider's main axis.
     ///
-    /// For `.colorOutline`, matches one discrete color block plus both sides'
-    /// outline padding and stroke width.
+    /// For `.colorOutline`, matches one color block plus both sides' outline
+    /// padding and stroke width.
     var resolvedThumbThickness: CGFloat {
         switch thumbStyle {
         case .colorOutline(let lineWidth, let padding):
             let safeLineWidth = ColorSliderDimensions.sanitized(lineWidth)
             let safePadding = ColorSliderDimensions.sanitized(padding)
-            let blockWidth = discreteColorCount > 0
-                ? resolvedDiscreteBlockLength
+            let blockWidth = colorBlockCount > 0
+                ? resolvedColorBlockLength
                 : (dimensions.sanitizedThumbThickness ?? resolvedTrackThickness)
             return blockWidth + (safePadding * 2) + safeLineWidth
         case .standard:
@@ -238,22 +238,22 @@ internal struct ColorSliderLayout {
     /// Maps a normalized slider value (`0...1`) to a point along the track.
     private func trackPosition(for normalizedValue: Double) -> CGFloat {
         let clamped = Self.clampedValue(normalizedValue)
-        guard discreteColorCount > 1, resolvedSegmentSpacing > 0 else {
+        guard colorBlockCount > 1, resolvedColorBlockSpacing > 0 else {
             return CGFloat(clamped) * resolvedLength
         }
-        let blockIndex = (CGFloat(clamped) * CGFloat(discreteColorCount)) - 0.5
-        return (resolvedDiscreteBlockLength / 2) + (blockIndex * segmentStride)
+        let blockIndex = (CGFloat(clamped) * CGFloat(colorBlockCount)) - 0.5
+        return (resolvedColorBlockLength / 2) + (blockIndex * colorBlockStride)
     }
 
     /// Inverse of `trackPosition(for:)`: converts a track coordinate back into
     /// a clamped `0...1` slider value.
     private func normalizedValue(forTrackPosition position: CGFloat) -> Double {
         guard resolvedLength > 0 else { return Self.clampedValue(value) }
-        guard discreteColorCount > 1, resolvedSegmentSpacing > 0, segmentStride > 0 else {
+        guard colorBlockCount > 1, resolvedColorBlockSpacing > 0, colorBlockStride > 0 else {
             return Self.clampedValue(Double(position / resolvedLength))
         }
-        let blockIndex = (position - (resolvedDiscreteBlockLength / 2)) / segmentStride
-        return Self.clampedValue(Double((blockIndex + 0.5) / CGFloat(discreteColorCount)))
+        let blockIndex = (position - (resolvedColorBlockLength / 2)) / colorBlockStride
+        return Self.clampedValue(Double((blockIndex + 0.5) / CGFloat(colorBlockCount)))
     }
 
     /// Calculates the resting leading-edge thumb position for a normalized
@@ -473,11 +473,11 @@ internal struct ColorSliderLayout {
     }
 
     /// Clamps `rawValue` to `0.0...1.0` and optionally aligns it to the center
-    /// of the corresponding discrete color block.
+    /// of the corresponding color block.
     func snappedValue(for rawValue: Double, snapsToColor: Bool) -> Double {
         let clamped = Self.clampedValue(rawValue)
-        guard snapsToColor, discreteColorCount > 0 else { return clamped }
-        let index = min(max(0, Int(clamped * Double(discreteColorCount))), discreteColorCount - 1)
-        return (Double(index) + 0.5) / Double(discreteColorCount)
+        guard snapsToColor, colorBlockCount > 0 else { return clamped }
+        let index = min(max(0, Int(clamped * Double(colorBlockCount))), colorBlockCount - 1)
+        return (Double(index) + 0.5) / Double(colorBlockCount)
     }
 }

@@ -5,15 +5,15 @@ import SwiftUI
 @Suite struct ColorSliderViewModifiersTests {
     @Test("Thumb style resolves to colorOutline for hard-edge sliders and standard for continuous sliders")
     func thumbStyleDefaultResolution() {
-        #expect(ColorSliderThumbStyle.resolved(nil, discreteColorCount: 0) == .standard)
-        #expect(ColorSliderThumbStyle.resolved(nil, discreteColorCount: 6) == .colorOutline())
+        #expect(ColorSliderThumbStyle.resolved(nil, colorBlockCount: 0) == .standard)
+        #expect(ColorSliderThumbStyle.resolved(nil, colorBlockCount: 6) == .colorOutline())
     }
 
     @Test("Explicit thumb style overrides default resolution")
     func explicitThumbStyleOverridesDefault() {
-        #expect(ColorSliderThumbStyle.resolved(.standard, discreteColorCount: 6) == .standard)
+        #expect(ColorSliderThumbStyle.resolved(.standard, colorBlockCount: 6) == .standard)
         #expect(
-            ColorSliderThumbStyle.resolved(.colorOutline(lineWidth: 3.0, padding: 6.0), discreteColorCount: 0)
+            ColorSliderThumbStyle.resolved(.colorOutline(lineWidth: 3.0, padding: 6.0), colorBlockCount: 0)
                 == .colorOutline(lineWidth: 3.0, padding: 6.0)
         )
     }
@@ -29,14 +29,14 @@ import SwiftUI
 
     @Test("Tap-to-seek defaults to true for hard-edge sliders and false for continuous sliders")
     func allowsTapToSeekDefaultResolution() {
-        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedAllowsTapToSeek(nil, discreteColorCount: 0) == false)
-        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedAllowsTapToSeek(nil, discreteColorCount: 6) == true)
+        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedAllowsTapToSeek(nil, colorBlockCount: 0) == false)
+        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedAllowsTapToSeek(nil, colorBlockCount: 6) == true)
     }
 
     @Test("Explicit tap-to-seek overrides default resolution")
     func explicitAllowsTapToSeekOverridesDefault() {
-        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedAllowsTapToSeek(true, discreteColorCount: 0) == true)
-        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedAllowsTapToSeek(false, discreteColorCount: 6) == false)
+        #expect(ColorSlider<ColorSpectrum, ColorSliderPreview>.resolvedAllowsTapToSeek(true, colorBlockCount: 0) == true)
+        #expect(ColorSlider<HardEdgeColors, ColorSliderPreview>.resolvedAllowsTapToSeek(false, colorBlockCount: 6) == false)
     }
 
     @Test("Thumb visibility environment defaults to automatic")
@@ -113,13 +113,13 @@ import SwiftUI
         let box = EnvironmentBox()
         let view = EnvironmentCaptureView { box.values = $0 }
             .colorSliderTrack(thickness: 28.0)
-            .colorSliderSegments(cornerRadius: 8.0)
+            .colorSliderColorBlocks(cornerRadius: 8.0)
             .colorSliderThumb(length: 44.0)
             .colorSliderPreview(size: 80.0)
             .colorSliderInteraction(allowsTapToSeek: false)
             .colorSliderAccessibility(step: 0.2)
             .colorSliderTrack(length: 240.0, thickness: 20.0, cornerRadius: 6.0)
-            .colorSliderSegments(spacing: 4.0, cornerRadius: 3.0)
+            .colorSliderColorBlocks(spacing: 4.0, cornerRadius: 3.0)
             .colorSliderThumb(
                 .visible,
                 style: .colorOutline(lineWidth: 3.0, padding: 5.0),
@@ -151,8 +151,8 @@ import SwiftUI
         #expect(resolved.colorSliderDimensions.cornerRadius == 6.0)
         #expect(resolved.colorSliderDimensions.thumbThickness == 18.0)
         #expect(resolved.colorSliderDimensions.thumbLength == 44.0)
-        #expect(resolved.colorSliderDimensions.segmentSpacing == 4.0)
-        #expect(resolved.colorSliderDimensions.segmentCornerRadius == 8.0)
+        #expect(resolved.colorSliderDimensions.colorBlockSpacing == 4.0)
+        #expect(resolved.colorSliderDimensions.colorBlockCornerRadius == 8.0)
         #expect(resolved.colorSliderDimensions.previewSize == 80.0)
 
         #expect(resolved.colorSliderThumbVisibility == .visible)

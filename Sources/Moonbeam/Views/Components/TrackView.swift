@@ -34,14 +34,14 @@ internal struct TrackView: View {
         if colors.isEmpty {
             Color.clear
         } else {
-            let spacing = ColorSliderLayout.discreteSegmentGeometry(
+            let spacing = ColorSliderLayout.colorBlockGeometry(
                 trackLength: length,
-                discreteColorCount: colors.count,
-                segmentSpacing: dimensions.sanitizedSegmentSpacing
+                colorBlockCount: colors.count,
+                colorBlockSpacing: dimensions.sanitizedColorBlockSpacing
             ).spacing
-            let segmentRadius = dimensions.sanitizedSegmentCornerRadius
+            let colorBlockRadius = dimensions.sanitizedColorBlockCornerRadius
 
-            if spacing == 0 && segmentRadius == nil {
+            if spacing == 0 && colorBlockRadius == nil {
                 let isHorizontal = axis == .horizontal
                 let step = 1.0 / Double(colors.count)
 
@@ -58,17 +58,17 @@ internal struct TrackView: View {
                     endPoint: isHorizontal ? .trailing : .top
                 )
             } else {
-                let cornerRadius = segmentRadius ?? 0
+                let cornerRadius = colorBlockRadius ?? 0
                 if axis == .horizontal {
                     HStack(spacing: spacing) {
                         ForEach(colors.indices, id: \.self) { index in
-                            discreteSegment(color: colors[index], cornerRadius: cornerRadius)
+                            colorBlock(color: colors[index], cornerRadius: cornerRadius)
                         }
                     }
                 } else {
                     VStack(spacing: spacing) {
                         ForEach(colors.indices.reversed(), id: \.self) { index in
-                            discreteSegment(color: colors[index], cornerRadius: cornerRadius)
+                            colorBlock(color: colors[index], cornerRadius: cornerRadius)
                         }
                     }
                 }
@@ -77,7 +77,7 @@ internal struct TrackView: View {
     }
 
     @ViewBuilder
-    private func discreteSegment(color: Color, cornerRadius: CGFloat) -> some View {
+    private func colorBlock(color: Color, cornerRadius: CGFloat) -> some View {
         if cornerRadius > 0 {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .fill(color)

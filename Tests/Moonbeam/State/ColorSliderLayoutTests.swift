@@ -92,7 +92,7 @@ import SwiftUI
             previewPosition: nil,
             previewSpacing: nil,
             thumbStyle: thumbStyle,
-            discreteColorCount: 6
+            colorBlockCount: 6
         )
 
         #expect(firstBlockLayout.resolvedThumbThickness == 50.0)
@@ -109,12 +109,12 @@ import SwiftUI
             previewPosition: nil,
             previewSpacing: nil,
             thumbStyle: thumbStyle,
-            discreteColorCount: 6
+            colorBlockCount: 6
         )
 
         #expect(lastBlockLayout.thumbOffsetSize == CGSize(width: 195.0, height: 0.0))
 
-        let spacedDimensions = ColorSliderDimensions(length: 204.0, thickness: 20.0, segmentSpacing: 4.0)
+        let spacedDimensions = ColorSliderDimensions(length: 204.0, thickness: 20.0, colorBlockSpacing: 4.0)
         let spacedLayout = ColorSliderLayout(
             state: ColorSliderState(),
             value: 0.125,
@@ -124,18 +124,18 @@ import SwiftUI
             previewPosition: nil,
             previewSpacing: nil,
             thumbStyle: thumbStyle,
-            discreteColorCount: 4
+            colorBlockCount: 4
         )
-        #expect(spacedLayout.resolvedSegmentSpacing == 4.0)
-        #expect(spacedLayout.resolvedDiscreteBlockLength == 48.0)
+        #expect(spacedLayout.resolvedColorBlockSpacing == 4.0)
+        #expect(spacedLayout.resolvedColorBlockLength == 48.0)
 
-        let overSpaced = ColorSliderLayout.discreteSegmentGeometry(
+        let overSpaced = ColorSliderLayout.colorBlockGeometry(
             trackLength: 60.0,
-            discreteColorCount: 4,
-            segmentSpacing: 50.0
+            colorBlockCount: 4,
+            colorBlockSpacing: 50.0
         )
         #expect(overSpaced.spacing == 20.0)
-        #expect(overSpaced.blockLength == 0.0)
+        #expect(overSpaced.length == 0.0)
     }
 
     @Test("Tap-to-seek clamps track locations across orientations and directions")
@@ -192,7 +192,7 @@ import SwiftUI
             dimensions: ColorSliderDimensions(length: 200.0),
             previewPosition: nil,
             previewSpacing: nil,
-            discreteColorCount: 4
+            colorBlockCount: 4
         )
 
         #expect(layout.snappedValue(for: 0.0, snapsToColor: true) == 0.125)
@@ -471,7 +471,7 @@ import SwiftUI
             previewPosition: .top,
             previewSpacing: 12.0,
             thumbStyle: .colorOutline(lineWidth: 2.0, padding: 4.0),
-            discreteColorCount: 4
+            colorBlockCount: 4
         )
         #expect(colorOutlineTop.resolvedPreviewOffset == -58.0)
     }
@@ -675,7 +675,7 @@ import SwiftUI
             previewPosition: nil,
             previewSpacing: nil,
             thumbStyle: .colorOutline(lineWidth: 2.0, padding: 4.0),
-            discreteColorCount: 6,
+            colorBlockCount: 6,
             allowsRubberBanding: true
         )
 

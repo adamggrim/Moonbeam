@@ -27,12 +27,15 @@ public struct ColorSliderDimensions: Sendable, Hashable {
     /// to the native control size.
     public var previewSize: CGFloat? = nil
 
-    /// The spacing between adjacent blocks on hard-edge sliders.
-    /// Subtracted from block lengths so the total track `length` stays fixed.
-    public var segmentSpacing: CGFloat? = nil
+    /// The spacing between adjacent color blocks on hard-edge sliders.
+    ///
+    /// Subtracted from color block lengths so the total track `length` stays
+    /// fixed.
+    public var colorBlockSpacing: CGFloat? = nil
 
-    /// The corner radius applied to each individual block on hard-edge sliders.
-    public var segmentCornerRadius: CGFloat? = nil
+    /// The corner radius applied to each individual color block on hard-edge
+    /// sliders.
+    public var colorBlockCornerRadius: CGFloat? = nil
 
     /// Initializes layout dimensions for a color slider.
     public init(
@@ -42,8 +45,8 @@ public struct ColorSliderDimensions: Sendable, Hashable {
         thumbThickness: CGFloat? = nil,
         thumbLength: CGFloat? = nil,
         previewSize: CGFloat? = nil,
-        segmentSpacing: CGFloat? = nil,
-        segmentCornerRadius: CGFloat? = nil
+        colorBlockSpacing: CGFloat? = nil,
+        colorBlockCornerRadius: CGFloat? = nil
     ) {
         self.length = length
         self.thickness = thickness
@@ -51,8 +54,8 @@ public struct ColorSliderDimensions: Sendable, Hashable {
         self.thumbThickness = thumbThickness
         self.thumbLength = thumbLength
         self.previewSize = previewSize
-        self.segmentSpacing = segmentSpacing
-        self.segmentCornerRadius = segmentCornerRadius
+        self.colorBlockSpacing = colorBlockSpacing
+        self.colorBlockCornerRadius = colorBlockCornerRadius
     }
 
     /// Clamps a dimension to a finite, non-negative value, mapping negative or
@@ -74,12 +77,12 @@ public struct ColorSliderDimensions: Sendable, Hashable {
         thumbThickness.map(Self.sanitized)
     }
 
-    internal var sanitizedSegmentSpacing: CGFloat {
-        segmentSpacing.map(Self.sanitized) ?? 0
+    internal var sanitizedColorBlockSpacing: CGFloat {
+        colorBlockSpacing.map(Self.sanitized) ?? 0
     }
 
-    internal var sanitizedSegmentCornerRadius: CGFloat? {
-        segmentCornerRadius.map(Self.sanitized)
+    internal var sanitizedColorBlockCornerRadius: CGFloat? {
+        colorBlockCornerRadius.map(Self.sanitized)
     }
 
     internal func resolvedPreviewSize(for controlSize: ControlSize) -> CGFloat {
@@ -161,8 +164,8 @@ public struct ColorSliderDimensions: Sendable, Hashable {
         thumbThickness: CGFloat? = nil,
         thumbLength: CGFloat? = nil,
         previewSize: CGFloat? = nil,
-        segmentSpacing: CGFloat? = nil,
-        segmentCornerRadius: CGFloat? = nil
+        colorBlockSpacing: CGFloat? = nil,
+        colorBlockCornerRadius: CGFloat? = nil
     ) {
         if let length { self.length = length }
         if let thickness { self.thickness = thickness }
@@ -170,7 +173,7 @@ public struct ColorSliderDimensions: Sendable, Hashable {
         if let thumbThickness { self.thumbThickness = thumbThickness }
         if let thumbLength { self.thumbLength = thumbLength }
         if let previewSize { self.previewSize = previewSize }
-        if let segmentSpacing { self.segmentSpacing = segmentSpacing }
-        if let segmentCornerRadius { self.segmentCornerRadius = segmentCornerRadius }
+        if let colorBlockSpacing { self.colorBlockSpacing = colorBlockSpacing }
+        if let colorBlockCornerRadius { self.colorBlockCornerRadius = colorBlockCornerRadius }
     }
 }

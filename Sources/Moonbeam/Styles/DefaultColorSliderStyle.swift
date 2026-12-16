@@ -341,7 +341,7 @@ private struct DefaultColorSliderStyleView: View {
     /// Maps the live main-axis thumb offset back to a normalized slider value
     /// so outline corner radii morph in lockstep with thumb motion.
     private func effectiveNormalizedValue(for offset: CGFloat) -> Double {
-        guard configuration.discreteColorCount > 1,
+        guard configuration.colorBlockCount > 1,
               let bounds = configuration.thumbMainAxisBounds,
               bounds.upperBound > bounds.lowerBound
         else {
@@ -350,36 +350,36 @@ private struct DefaultColorSliderStyleView: View {
 
         let progress = Double((offset - bounds.lowerBound) / (bounds.upperBound - bounds.lowerBound))
         let clampedProgress = min(max(progress, 0.0), 1.0)
-        let blockIndex = clampedProgress * Double(configuration.discreteColorCount - 1)
-        return (blockIndex + 0.5) / Double(configuration.discreteColorCount)
+        let blockIndex = clampedProgress * Double(configuration.colorBlockCount - 1)
+        return (blockIndex + 0.5) / Double(configuration.colorBlockCount)
     }
 
     /// Resolves the rounded-rectangle geometry for a `.colorOutline` thumb so
     /// corner radius transitions remain animatable and concentric with either
-    /// flush tracks or rounded discrete segments.
+    /// flush tracks or rounded color blocks.
     private func resolvedColorOutlineShape(
         lineWidth: CGFloat,
         padding: CGFloat,
         normalizedValue: Double? = nil
     ) -> UnevenRoundedRectangle {
-        let discreteColorCount = configuration.discreteColorCount
+        let colorBlockCount = configuration.colorBlockCount
         let value = normalizedValue ?? configuration.value
         let trackThickness = dimensions.resolvedTrackThickness(for: controlSize)
         let strokeWidth = ColorSliderDimensions.sanitized(style.thumbStroke?.lineWidth ?? lineWidth)
         let safePadding = ColorSliderDimensions.sanitized(padding)
         let outlineGrowth = safePadding + (strokeWidth / 2)
 
-        let blockLength: CGFloat = discreteColorCount > 0
-            ? configuration.discreteBlockLength
+        let colorBlockLength: CGFloat = colorBlockCount > 0
+            ? configuration.colorBlockLength
             : trackThickness
 
         let innerRadius: CGFloat
-        if let rawSegmentRadius = dimensions.sanitizedSegmentCornerRadius {
-            let maximumSegmentRadius = blockLength > 0
-                ? (min(blockLength, trackThickness) / 2)
+        if let rawColorBlockRadius = dimensions.sanitizedColorBlockCornerRadius {
+            let maximumColorBlockRadius = colorBlockLength > 0
+                ? (min(colorBlockLength, trackThickness) / 2)
                 : (trackThickness / 2)
-            let clampedSegmentRadius = min(rawSegmentRadius, max(0, maximumSegmentRadius))
-            innerRadius = clampedSegmentRadius > 0 ? (clampedSegmentRadius + outlineGrowth) : 0
+            let clampedColorBlockRadius = min(rawColorBlockRadius, max(0, maximumColorBlockRadius))
+            innerRadius = clampedColorBlockRadius > 0 ? (clampedColorBlockRadius + outlineGrowth) : 0
         } else {
             innerRadius = 0
         }
@@ -387,7 +387,7 @@ private struct DefaultColorSliderStyleView: View {
         let baseRadius = dimensions.sanitizedCornerRadius ?? (trackThickness / 2)
         let outerRadius = max(innerRadius, baseRadius > 0 ? (baseRadius + outlineGrowth) : 0)
 
-        if discreteColorCount <= 1 {
+        if colorBlockCount <= 1 {
             return UnevenRoundedRectangle(
                 topLeadingRadius: outerRadius,
                 bottomLeadingRadius: outerRadius,
@@ -397,10 +397,10 @@ private struct DefaultColorSliderStyleView: View {
             )
         }
 
-        // Morph the outer corners from the outer track radius to the interior segment radius.
-        let firstBlockMultiplier = max(0.0, min(1.0, 2.0 * (1.0 - (value * Double(discreteColorCount)))))
+        // Morph the outer corners from the outer track radius to the interior color block radius.
+        let firstBlockMultiplier = max(0.0, min(1.0, 2.0 * (1.0 - (value * Double(colorBlockCount)))))
         let lastBlockMultiplier = max(
-            0.0, min(1.0, 2.0 * ((value * Double(discreteColorCount)) - Double(discreteColorCount - 1)))
+            0.0, min(1.0, 2.0 * ((value * Double(colorBlockCount)) - Double(colorBlockCount - 1)))
         )
 
         let firstRadius = innerRadius + (outerRadius - innerRadius) * firstBlockMultiplier
