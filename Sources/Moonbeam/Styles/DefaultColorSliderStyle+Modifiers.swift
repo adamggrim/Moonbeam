@@ -10,7 +10,6 @@ public extension DefaultColorSliderStyle {
         /// (`LinearGradient`), hierarchical styles (`.secondary`) or background
         /// materials (`.ultraThinMaterial`).
         public var style: AnyShapeStyle
-
         /// The thickness of the stroke in points.
         public var lineWidth: CGFloat
 
@@ -33,13 +32,10 @@ public extension DefaultColorSliderStyle {
     struct Shadow: Sendable, Hashable {
         /// The color of the shadow.
         public var color: Color
-
         /// The blur radius of the shadow.
         public var radius: CGFloat
-
         /// The horizontal offset of the shadow.
         public var x: CGFloat
-
         /// The vertical offset of the shadow.
         public var y: CGFloat
 

@@ -61,12 +61,18 @@ public struct DefaultColorSliderStyle: ColorSliderStyle {
     }
 }
 
+private extension DefaultColorSliderStyle {
+    func setting<T>(_ keyPath: WritableKeyPath<Self, T>, to value: T) -> Self {
+        var copy = self
+        copy[keyPath: keyPath] = value
+        return copy
+    }
+}
+
 public extension DefaultColorSliderStyle {
     /// Sets a custom shape for the slider track.
     func trackShape(_ shape: some Shape) -> Self {
-        var copy = self
-        copy.trackShape = AnyShape(shape)
-        return copy
+        setting(\.trackShape, to: AnyShape(shape))
     }
 
     /// Sets the stroke applied to the slider track.
@@ -74,16 +80,12 @@ public extension DefaultColorSliderStyle {
         _ style: some ShapeStyle,
         lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
     ) -> Self {
-        var copy = self
-        copy.trackStroke = Stroke(style, lineWidth: lineWidth)
-        return copy
+        setting(\.trackStroke, to: Stroke(style, lineWidth: lineWidth))
     }
 
     /// Sets or removes the stroke applied to the slider track.
     func trackStroke(_ stroke: Stroke?) -> Self {
-        var copy = self
-        copy.trackStroke = stroke
-        return copy
+        setting(\.trackStroke, to: stroke)
     }
 
     /// Sets the shadow applied to the slider track.
@@ -93,30 +95,22 @@ public extension DefaultColorSliderStyle {
         x: CGFloat = 0.0,
         y: CGFloat = 0.0
     ) -> Self {
-        var copy = self
-        copy.trackShadow = Shadow(color: color, radius: radius, x: x, y: y)
-        return copy
+        setting(\.trackShadow, to: Shadow(color: color, radius: radius, x: x, y: y))
     }
 
     /// Sets or removes the shadow applied to the slider track.
     func trackShadow(_ shadow: Shadow?) -> Self {
-        var copy = self
-        copy.trackShadow = shadow
-        return copy
+        setting(\.trackShadow, to: shadow)
     }
 
     /// Sets a custom shape for the draggable thumb.
     func thumbShape(_ shape: some Shape) -> Self {
-        var copy = self
-        copy.thumbShape = AnyShape(shape)
-        return copy
+        setting(\.thumbShape, to: AnyShape(shape))
     }
 
     /// Sets the fill style of the draggable thumb.
     func thumbFill(_ style: some ShapeStyle) -> Self {
-        var copy = self
-        copy.thumbFill = AnyShapeStyle(style)
-        return copy
+        setting(\.thumbFill, to: AnyShapeStyle(style))
     }
 
     /// Sets the stroke applied to the draggable thumb.
@@ -124,16 +118,12 @@ public extension DefaultColorSliderStyle {
         _ style: some ShapeStyle,
         lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
     ) -> Self {
-        var copy = self
-        copy.thumbStroke = Stroke(style, lineWidth: lineWidth)
-        return copy
+        setting(\.thumbStroke, to: Stroke(style, lineWidth: lineWidth))
     }
 
     /// Sets or removes the stroke applied to the draggable thumb.
     func thumbStroke(_ stroke: Stroke?) -> Self {
-        var copy = self
-        copy.thumbStroke = stroke
-        return copy
+        setting(\.thumbStroke, to: stroke)
     }
 
     /// Sets the shadow applied to the draggable thumb.
@@ -143,30 +133,22 @@ public extension DefaultColorSliderStyle {
         x: CGFloat = 0.0,
         y: CGFloat = 0.0
     ) -> Self {
-        var copy = self
-        copy.thumbShadow = Shadow(color: color, radius: radius, x: x, y: y)
-        return copy
+        setting(\.thumbShadow, to: Shadow(color: color, radius: radius, x: x, y: y))
     }
 
     /// Sets or removes the shadow applied to the draggable thumb.
     func thumbShadow(_ shadow: Shadow?) -> Self {
-        var copy = self
-        copy.thumbShadow = shadow
-        return copy
+        setting(\.thumbShadow, to: shadow)
     }
 
     /// Sets when the draggable thumb renders with a glass effect.
     func glassThumb(_ behavior: GlassThumb) -> Self {
-        var copy = self
-        copy.glassThumb = behavior
-        return copy
+        setting(\.glassThumb, to: behavior)
     }
 
     /// Sets a custom shape for the floating color preview.
     func previewShape(_ shape: some Shape) -> Self {
-        var copy = self
-        copy.previewShape = AnyShape(shape)
-        return copy
+        setting(\.previewShape, to: AnyShape(shape))
     }
 
     /// Sets the stroke applied to the floating color preview.
@@ -174,16 +156,12 @@ public extension DefaultColorSliderStyle {
         _ style: some ShapeStyle,
         lineWidth: CGFloat = ColorSliderDefaults.strokeLineWidth
     ) -> Self {
-        var copy = self
-        copy.previewStroke = Stroke(style, lineWidth: lineWidth)
-        return copy
+        setting(\.previewStroke, to: Stroke(style, lineWidth: lineWidth))
     }
 
     /// Sets or removes the stroke applied to the floating color preview.
     func previewStroke(_ stroke: Stroke?) -> Self {
-        var copy = self
-        copy.previewStroke = stroke
-        return copy
+        setting(\.previewStroke, to: stroke)
     }
 
     /// Sets the shadow applied to the floating color preview.
@@ -193,16 +171,12 @@ public extension DefaultColorSliderStyle {
         x: CGFloat = 0.0,
         y: CGFloat = 0.0
     ) -> Self {
-        var copy = self
-        copy.previewShadow = Shadow(color: color, radius: radius, x: x, y: y)
-        return copy
+        setting(\.previewShadow, to: Shadow(color: color, radius: radius, x: x, y: y))
     }
 
     /// Sets or removes the shadow applied to the floating color preview.
     func previewShadow(_ shadow: Shadow?) -> Self {
-        var copy = self
-        copy.previewShadow = shadow
-        return copy
+        setting(\.previewShadow, to: shadow)
     }
 }
 
