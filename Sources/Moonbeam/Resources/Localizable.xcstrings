@@ -1,0 +1,234 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "moonbeam.accessibility.label" : {
+      "comment" : "Default VoiceOver accessibility label for a color slider.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color Slider"
+          }
+        }
+      }
+    },
+    "moonbeam.color.black" : {
+      "comment" : "VoiceOver color name for black.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "black"
+          }
+        }
+      }
+    },
+    "moonbeam.color.blue" : {
+      "comment" : "VoiceOver color name for blue.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "blue"
+          }
+        }
+      }
+    },
+    "moonbeam.color.cyan" : {
+      "comment" : "VoiceOver color name for cyan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cyan"
+          }
+        }
+      }
+    },
+    "moonbeam.color.gray" : {
+      "comment" : "VoiceOver color name for gray.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gray"
+          }
+        }
+      }
+    },
+    "moonbeam.color.green" : {
+      "comment" : "VoiceOver color name for green.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "green"
+          }
+        }
+      }
+    },
+    "moonbeam.color.orange" : {
+      "comment" : "VoiceOver color name for orange.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "orange"
+          }
+        }
+      }
+    },
+    "moonbeam.color.pink" : {
+      "comment" : "VoiceOver color name for pink.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pink"
+          }
+        }
+      }
+    },
+    "moonbeam.color.purple" : {
+      "comment" : "VoiceOver color name for purple.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "purple"
+          }
+        }
+      }
+    },
+    "moonbeam.color.red" : {
+      "comment" : "VoiceOver color name for red.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "red"
+          }
+        }
+      }
+    },
+    "moonbeam.color.white" : {
+      "comment" : "VoiceOver color name for white.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "white"
+          }
+        }
+      }
+    },
+    "moonbeam.color.yellow" : {
+      "comment" : "VoiceOver color name for yellow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yellow"
+          }
+        }
+      }
+    },
+    "moonbeam.format.color_name" : {
+      "comment" : "Format combining tone modifier (%1$@) and base color name (%2$@).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "moonbeam.format.slider_position" : {
+      "comment" : "Format for discrete color block index (%1$lld) out of total count (%2$lld).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "moonbeam.format.slider_value" : {
+      "comment" : "Format combining color name (%1$@) and slider position (%2$@).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "moonbeam.tone.bright" : {
+      "comment" : "VoiceOver tone modifier for bright colors.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bright"
+          }
+        }
+      }
+    },
+    "moonbeam.tone.dark" : {
+      "comment" : "VoiceOver tone modifier for dark colors.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dark"
+          }
+        }
+      }
+    },
+    "moonbeam.tone.dull" : {
+      "comment" : "VoiceOver tone modifier for dull colors.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dull"
+          }
+        }
+      }
+    },
+    "moonbeam.tone.light" : {
+      "comment" : "VoiceOver tone modifier for light colors.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "light"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -136,4 +136,38 @@ import Foundation
         #expect(defaults.dull == "dull")
         #expect(defaults.format == "%1$@ %2$@")
     }
+
+    @Test("Bundled string catalog in Bundle.module defines every accessibility key")
+    func bundledStringCatalogContainsAllKeys() {
+        let keys = [
+            "moonbeam.accessibility.label",
+            "moonbeam.color.black",
+            "moonbeam.color.white",
+            "moonbeam.color.gray",
+            "moonbeam.color.red",
+            "moonbeam.color.orange",
+            "moonbeam.color.yellow",
+            "moonbeam.color.green",
+            "moonbeam.color.cyan",
+            "moonbeam.color.blue",
+            "moonbeam.color.purple",
+            "moonbeam.color.pink",
+            "moonbeam.tone.light",
+            "moonbeam.tone.dark",
+            "moonbeam.tone.bright",
+            "moonbeam.tone.dull",
+            "moonbeam.format.color_name",
+            "moonbeam.format.slider_position",
+            "moonbeam.format.slider_value"
+        ]
+
+        for key in keys {
+            let resolved = ColorSpectrum.AccessibilityStrings.localized(key, bundle: .module)
+            #expect(resolved != key)
+            #expect(!resolved.isEmpty)
+        }
+
+        let missingKey = "moonbeam.unknown.key"
+        #expect(ColorSpectrum.AccessibilityStrings.localized(missingKey, bundle: .module) == missingKey)
+    }
 }

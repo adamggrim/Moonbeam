@@ -4,6 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "Moonbeam",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v18),
         .macOS(.v15)
@@ -21,6 +22,7 @@ let package = Package(
             name: "Moonbeam",
             dependencies: ["MoonbeamShared"],
             resources: [
+                .process("Resources"),
                 .process("Shaders")
             ]),
         .testTarget(

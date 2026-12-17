@@ -619,10 +619,7 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
     }
 
     nonisolated internal static var defaultAccessibilityLabel: String {
-        ColorSpectrum.AccessibilityStrings.localized(
-            "moonbeam.accessibility.label",
-            defaultValue: "Color Slider"
-        )
+        ColorSpectrum.AccessibilityStrings.localized("moonbeam.accessibility.label")
     }
 
     nonisolated internal static func formattedAccessibilityValue(
@@ -644,20 +641,14 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
         let positionDescription: String
         if colorBlockCount > 0 {
             let index = min(max(0, Int(clamped * Double(colorBlockCount))), colorBlockCount - 1)
-            let format = ColorSpectrum.AccessibilityStrings.localized(
-                "moonbeam.format.slider_position",
-                defaultValue: "%1$lld of %2$lld"
-            )
+            let format = ColorSpectrum.AccessibilityStrings.localized("moonbeam.format.slider_position")
             positionDescription = String(format: format, Int64(index + 1), Int64(colorBlockCount))
         } else {
             positionDescription = clamped.formatted(.percent)
         }
 
         if let colorName {
-            let format = ColorSpectrum.AccessibilityStrings.localized(
-                "moonbeam.format.slider_value",
-                defaultValue: "%1$@, %2$@"
-            )
+            let format = ColorSpectrum.AccessibilityStrings.localized("moonbeam.format.slider_value")
             return String(format: format, colorName, positionDescription)
         }
         return positionDescription

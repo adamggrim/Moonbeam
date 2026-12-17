@@ -295,7 +295,7 @@ Replace the default `"Color Slider"` label with SwiftUI's `.accessibilityLabel(_
 
 ### Localization
 
-By default, localization keys resolve from the host app's main bundle. Define any of the following custom localization keys:
+Localization keys resolve from the host app's main bundle first and fall back to the English strings in `Resources/Localizable.xcstrings`. Define any of the following custom localization keys:
 
 - **Default label:** `"moonbeam.accessibility.label"` (defaults to `"Color Slider"`)
 - **Colors:** `"moonbeam.color.black"`, `"moonbeam.color.white"`, `"moonbeam.color.gray"`, `"moonbeam.color.red"`, `"moonbeam.color.orange"`, `"moonbeam.color.yellow"`, `"moonbeam.color.green"`, `"moonbeam.color.cyan"`, `"moonbeam.color.blue"`, `"moonbeam.color.purple"`, `"moonbeam.color.pink"`
@@ -334,6 +334,8 @@ Moonbeam/
   │ │ │ └── SpectrumNameResolver.swift: Mapping utility that returns color names based on hue and intensity values
   │ │ ├── ColorSliderProvider.swift: Protocol and enums defining color providers, track rendering and gamuts
   │ │ └── ColorSpaceConverter.swift: Mathematical conversions between Oklch, Oklab and RGB
+  │ ├── Resources/
+  │ │ └── Localizable.xcstrings: Bundled default accessibility localization strings
   │ ├── Shaders/
   │ │ └── ColorSliderShaders.metal: Metal shaders for hardware-accelerated gradient and spectrum rendering
   │ ├── State/
