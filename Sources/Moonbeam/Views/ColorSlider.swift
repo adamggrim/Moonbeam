@@ -312,7 +312,7 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
                                 state = true
                             }
                             .onChanged { onDragChanged($0, layout: layout) }
-                            .onEnded { onDragEnded($0, layout: layout) }
+                            .onEnded { _ in finalizeDrag(layout: layout) }
                     )
                 ),
             preview: resolvedPreview(
@@ -351,7 +351,7 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
             }
             .onChange(of: isGestureActive) { _, isActive in
                 if !isActive, sliderState.isDragging {
-                    onDragCancelled(layout: layout)
+                    finalizeDrag(layout: layout)
                 }
             }
             .onDisappear {
@@ -451,27 +451,15 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
         self.value = layout.normalizedValue(for: sliderState)
     }
 
-    /// Finalizes the active drag gesture and animates the thumb to its resting
-    /// position.
-    private func onDragEnded(_: DragGesture.Value, layout: ColorSliderLayout) {
+    /// Finalizes or cancels the active drag gesture and animates the thumb to
+    /// its resting position.
+    private func finalizeDrag(layout: ColorSliderLayout) {
+        guard sliderState.isDragging else { return }
         let targetValue = resolvedTargetValue(for: value, layout: layout)
         let allowsOvershoot = !isOutOfBounds(in: layout)
         let releaseAnimation = settleAnimation(allowsOvershoot: allowsOvershoot)
 
         withAnimation(releaseAnimation) {
-            sliderState.finalizeDrag()
-            value = targetValue
-        }
-        onEditingChanged(false)
-    }
-
-    /// Resets drag state if the system interrupts or cancels an active drag
-    /// before `onEnded` fires.
-    private func onDragCancelled(layout: ColorSliderLayout) {
-        let targetValue = resolvedTargetValue(for: value, layout: layout)
-        let allowsOvershoot = !isOutOfBounds(in: layout)
-        let cancelAnimation = settleAnimation(allowsOvershoot: allowsOvershoot)
-        withAnimation(cancelAnimation) {
             sliderState.finalizeDrag()
             value = targetValue
         }
@@ -495,14 +483,14 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
                         state = true
                     }
                     .onChanged { onTrackDragChanged($0, layout: layout) }
-                    .onEnded { onDragEnded($0, layout: layout) },
+                    .onEnded { _ in finalizeDrag(layout: layout) },
                 including: resolvedAllowsTrackScrubbing ? .all : .none
             )
-            .gesture(
-                SpatialTapGesture(coordinateSpace: .local)
-                    .onEnded { onTrackTapped($0.location, layout: layout) },
-                including: enablesTrackTap ? .all : .none
-            )
+        .gesture(
+            SpatialTapGesture(coordinateSpace: .local)
+                .onEnded { onTrackTapped($0.location, layout: layout) },
+            including: enablesTrackTap ? .all : .none
+        )
     }
 
     /// Jumps to the initial touch-down track coordinate and tracks live
