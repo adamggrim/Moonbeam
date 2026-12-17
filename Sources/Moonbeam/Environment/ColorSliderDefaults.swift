@@ -74,9 +74,9 @@ internal enum ColorSliderDefaults {
     }
 
     /// Computes a normalized initial velocity relative to a critically damped
-    /// spring's angular frequency (`2π / duration`). Multipliers above `1.0`
-    /// produce a single overshoot with zero oscillation.
-    private static func singleReboundVelocity(
+    /// spring's angular frequency. Multipliers above `1.0` produce a single
+    /// overshoot with zero oscillation.
+    private static func normalizedVelocity(
         for spring: Spring,
         multiplier: Double
     ) -> Double {
@@ -100,18 +100,20 @@ internal enum ColorSliderDefaults {
     /// Critically damped spring for settling the thumb.
     internal static let settleSpring = Spring(duration: 0.35, bounce: 0.0)
     /// Baseline normalized initial velocity passed to `settleSpring`.
-    internal static let settleInitialVelocity: Double = singleReboundVelocity(
+    internal static let settleInitialVelocity: Double = normalizedVelocity(
         for: settleSpring,
         multiplier: 1.56
     )
-    /// Critically damped spring for releasing a thumb already compressed
-    /// against an outer boundary.
+    /// Normalized initial velocity range when settling the thumb on
+    /// drag release.
+    internal static let dragReleaseVelocityRange: ClosedRange<Double> = {
+        let lower = normalizedVelocity(for: settleSpring, multiplier: -1.0)
+        let upper = normalizedVelocity(for: settleSpring, multiplier: 2.6)
+        return lower...upper
+    }()
+    /// Critically damped spring for releasing a thumb compressed against an
+    /// outer boundary.
     internal static let boundaryReleaseSpring = Spring(duration: 0.30, bounce: 0.0)
-    /// Normalized initial velocity passed to `boundaryReleaseSpring`.
-    internal static let boundaryReleaseInitialVelocity: Double = singleReboundVelocity(
-        for: boundaryReleaseSpring,
-        multiplier: 2.0
-    )
     /// The multiplier applied to the thumb's main-axis thickness to compute
     /// asymptotic maximum displacement past an outer boundary.
     internal static let rubberBandLimitMultiplier: CGFloat = 1.0

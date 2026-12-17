@@ -843,4 +843,68 @@ import SwiftUI
         trackScrubState.updateDrag(translation: 10.0, currentValue: startValue)
         #expect(abs(leading.normalizedValue(for: trackScrubState) - 0.85) < 0.0001)
     }
+
+    @Test("Drag release velocity returns nil at outer boundaries and scales proportionally off-center")
+    func dragReleaseInitialVelocityBehavior() throws {
+        let dimensions = ColorSliderDimensions(length: 200.0, thickness: 20.0)
+        let thumbStyle = ColorSliderThumbStyle.colorOutline(lineWidth: 2.0, padding: 4.0)
+
+        func makeLayout(state: ColorSliderState, value: Double) -> ColorSliderLayout {
+            ColorSliderLayout(
+                state: state,
+                value: value,
+                axis: .horizontal,
+                controlSize: .regular,
+                dimensions: dimensions,
+                previewPosition: nil,
+                previewSpacing: nil,
+                thumbStyle: thumbStyle,
+                colorBlockCount: 4,
+                allowsRubberBanding: true
+            )
+        }
+
+        var outOfBoundsState = ColorSliderState()
+        outOfBoundsState.updateDrag(translation: -40.0, currentValue: 0.125)
+        let outOfBoundsLayout = makeLayout(state: outOfBoundsState, value: 0.0)
+        #expect(outOfBoundsLayout.isThumbOutOfBounds)
+        #expect(outOfBoundsLayout.dragReleaseInitialVelocity(for: 0.125, dragVelocity: 400.0) == nil)
+
+        var centeredState = ColorSliderState()
+        centeredState.updateDrag(translation: 50.0, currentValue: 0.125)
+        let centeredLayout = makeLayout(state: centeredState, value: 0.375)
+        #expect(!centeredLayout.isThumbOutOfBounds)
+        #expect(centeredLayout.dragReleaseInitialVelocity(for: 0.375, dragVelocity: 400.0) == nil)
+
+        var offCenterState = ColorSliderState()
+        offCenterState.updateDrag(translation: 35.0, currentValue: 0.125)
+        let offCenterLayout = makeLayout(state: offCenterState, value: 0.3)
+
+        let stationary = try #require(
+            offCenterLayout.dragReleaseInitialVelocity(for: 0.375, dragVelocity: 0.0)
+        )
+        let forwardDrag = try #require(
+            offCenterLayout.dragReleaseInitialVelocity(for: 0.375, dragVelocity: 200.0)
+        )
+        let extremeFlick = try #require(
+            offCenterLayout.dragReleaseInitialVelocity(for: 0.375, dragVelocity: 10_000.0)
+        )
+        let reverseDrag = try #require(
+            offCenterLayout.dragReleaseInitialVelocity(for: 0.375, dragVelocity: -600.0)
+        )
+        let extremeReverse = try #require(
+            offCenterLayout.dragReleaseInitialVelocity(for: 0.375, dragVelocity: -10_000.0)
+        )
+        let nonFinite = try #require(
+            offCenterLayout.dragReleaseInitialVelocity(for: 0.375, dragVelocity: .nan)
+        )
+
+        #expect(stationary == ColorSliderDefaults.settleInitialVelocity)
+        #expect(forwardDrag > stationary)
+        #expect(extremeFlick == ColorSliderDefaults.dragReleaseVelocityRange.upperBound)
+        #expect(reverseDrag < stationary)
+        #expect(reverseDrag >= ColorSliderDefaults.dragReleaseVelocityRange.lowerBound)
+        #expect(extremeReverse == ColorSliderDefaults.dragReleaseVelocityRange.lowerBound)
+        #expect(nonFinite == stationary)
+    }
 }

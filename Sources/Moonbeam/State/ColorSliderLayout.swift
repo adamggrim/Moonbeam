@@ -396,6 +396,44 @@ internal struct ColorSliderLayout {
         return maxPosition >= minPosition ? minPosition...maxPosition : nil
     }
 
+    /// Whether the thumb's live position currently extends beyond its resting
+    /// outer bounds.
+    var isThumbOutOfBounds: Bool {
+        guard let bounds = thumbMainAxisBounds else { return false }
+        return liveThumbPosition < bounds.lowerBound
+            || liveThumbPosition > bounds.upperBound
+    }
+
+    /// Computes the normalized initial velocity for `settleSpring` when
+    /// releasing a drag gesture.
+    ///
+    /// Returns `nil` when the thumb is compressed against an outer boundary or
+    /// already at its resting position. Otherwise, combines the baseline settle
+    /// velocity with `dragVelocity` scaled by the remaining distance.
+    func dragReleaseInitialVelocity(
+        for targetValue: Double,
+        dragVelocity: CGFloat
+    ) -> Double? {
+        guard !isThumbOutOfBounds else { return nil }
+
+        let delta = thumbPosition(for: targetValue) - liveThumbPosition
+        let distance = abs(delta)
+        guard distance > 0.5 else { return nil }
+
+        let safeVelocity = dragVelocity.isFinite ? dragVelocity : 0.0
+        let alignedVelocity = delta > 0 ? safeVelocity : -safeVelocity
+
+        let halfStride: CGFloat = colorBlockCount > 0
+            ? (colorBlockStride / 2.0)
+            : (resolvedThumbThickness / 2.0)
+        let referenceDistance = max(distance, max(halfStride * 0.5, 1.0))
+        let velocityContribution = Double(alignedVelocity / referenceDistance)
+
+        let combined = ColorSliderDefaults.settleInitialVelocity + velocityContribution
+        let range = ColorSliderDefaults.dragReleaseVelocityRange
+        return min(max(combined, range.lowerBound), range.upperBound)
+    }
+
     /// The resolved size of the slider track matching `TrackView`.
     var trackSize: CGSize {
         CGSize(

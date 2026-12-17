@@ -312,7 +312,12 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
                                 state = true
                             }
                             .onChanged { onDragChanged($0, layout: layout) }
-                            .onEnded { _ in finalizeDrag(layout: layout) }
+                            .onEnded {
+                                finalizeDrag(
+                                    layout: layout,
+                                    dragVelocity: mainAxisComponent(of: $0.velocity, layout: layout)
+                                )
+                            }
                     )
                 ),
             preview: resolvedPreview(
@@ -400,37 +405,37 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
         reduceMotion ? nil : ColorSliderDefaults.animation
     }
 
-    private func isOutOfBounds(in layout: ColorSliderLayout) -> Bool {
-        guard let bounds = layout.thumbMainAxisBounds else { return false }
-        return layout.liveThumbPosition < bounds.lowerBound
-            || layout.liveThumbPosition > bounds.upperBound
-    }
-
-    private func settleAnimation(allowsOvershoot: Bool = true) -> Animation? {
+    private func settleAnimation(
+        isOutOfBounds: Bool = false,
+        initialVelocity: Double? = nil
+    ) -> Animation? {
         guard !reduceMotion else { return nil }
         guard resolvedAllowsRubberBanding else {
             return ColorSliderDefaults.animation
         }
 
-        return allowsOvershoot
-            ? .interpolatingSpring(
-                ColorSliderDefaults.settleSpring,
-                initialVelocity: ColorSliderDefaults.settleInitialVelocity
-            )
-            : .interpolatingSpring(
+        if isOutOfBounds {
+            return .interpolatingSpring(
                 ColorSliderDefaults.boundaryReleaseSpring,
-                initialVelocity: ColorSliderDefaults.boundaryReleaseInitialVelocity
+                initialVelocity: 0.0
             )
+        }
+
+        let velocity = initialVelocity ?? ColorSliderDefaults.settleInitialVelocity
+        return .interpolatingSpring(
+            ColorSliderDefaults.settleSpring,
+            initialVelocity: velocity
+        )
     }
 
-    private func mainAxisTranslation(
-        for translation: CGSize,
+    private func mainAxisComponent(
+        of vector: CGSize,
         layout: ColorSliderLayout
     ) -> CGFloat {
         let horizontal = layout.layoutDirection == .rightToLeft
-            ? -translation.width
-            : translation.width
-        return axis == .horizontal ? horizontal : -translation.height
+            ? -vector.width
+            : vector.width
+        return axis == .horizontal ? horizontal : -vector.height
     }
 
     /// Updates the view's state when the position of the thumb `DragGesture`
@@ -440,7 +445,7 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
     ///   - dragValue: The current value of the `DragGesture`.
     ///   - layout: The layout context describing the dimensions of the active render pass.
     private func onDragChanged(_ dragValue: DragGesture.Value, layout: ColorSliderLayout) {
-        let translation = mainAxisTranslation(for: dragValue.translation, layout: layout)
+        let translation = mainAxisComponent(of: dragValue.translation, layout: layout)
 
         if !sliderState.isDragging {
             onEditingChanged(true)
@@ -453,11 +458,21 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
 
     /// Finalizes or cancels the active drag gesture and animates the thumb to
     /// its resting position.
-    private func finalizeDrag(layout: ColorSliderLayout) {
+    private func finalizeDrag(layout: ColorSliderLayout, dragVelocity: CGFloat = 0) {
         guard sliderState.isDragging else { return }
         let targetValue = resolvedTargetValue(for: value, layout: layout)
-        let allowsOvershoot = !isOutOfBounds(in: layout)
-        let releaseAnimation = settleAnimation(allowsOvershoot: allowsOvershoot)
+        let releaseAnimation: Animation?
+
+        if layout.isThumbOutOfBounds {
+            releaseAnimation = settleAnimation(isOutOfBounds: true)
+        } else if let releaseVelocity = layout.dragReleaseInitialVelocity(
+            for: targetValue,
+            dragVelocity: dragVelocity
+        ) {
+            releaseAnimation = settleAnimation(initialVelocity: releaseVelocity)
+        } else {
+            releaseAnimation = resolvedAnimation
+        }
 
         withAnimation(releaseAnimation) {
             sliderState.finalizeDrag()
@@ -483,20 +498,25 @@ public struct ColorSlider<Provider: ColorSliderProvider, Preview: View>: View {
                         state = true
                     }
                     .onChanged { onTrackDragChanged($0, layout: layout) }
-                    .onEnded { _ in finalizeDrag(layout: layout) },
+                    .onEnded {
+                        finalizeDrag(
+                            layout: layout,
+                            dragVelocity: mainAxisComponent(of: $0.velocity, layout: layout)
+                        )
+                    },
                 including: resolvedAllowsTrackScrubbing ? .all : .none
             )
-        .gesture(
-            SpatialTapGesture(coordinateSpace: .local)
-                .onEnded { onTrackTapped($0.location, layout: layout) },
-            including: enablesTrackTap ? .all : .none
-        )
+            .gesture(
+                SpatialTapGesture(coordinateSpace: .local)
+                    .onEnded { onTrackTapped($0.location, layout: layout) },
+                including: enablesTrackTap ? .all : .none
+            )
     }
 
     /// Jumps to the initial touch-down track coordinate and tracks live
     /// scrubbing movement when track scrubbing is enabled.
     private func onTrackDragChanged(_ dragValue: DragGesture.Value, layout: ColorSliderLayout) {
-        let translation = mainAxisTranslation(for: dragValue.translation, layout: layout)
+        let translation = mainAxisComponent(of: dragValue.translation, layout: layout)
 
         if !sliderState.isDragging {
             onEditingChanged(true)
