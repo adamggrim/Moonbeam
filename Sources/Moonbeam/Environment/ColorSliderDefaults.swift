@@ -125,8 +125,6 @@ internal enum ColorSliderDefaults {
     /// The minimum interactive hit target size in points.
 #if os(macOS)
     internal static let minimumTouchTarget: CGFloat = 20.0
-#elseif os(visionOS)
-    internal static let minimumTouchTarget: CGFloat = 60.0
 #else
     internal static let minimumTouchTarget: CGFloat = 44.0
 #endif
